@@ -153,3 +153,25 @@ for k, (f_, n_) in enumerate(((55, 4), (55, 2), (65.4, 2), (58.3, 4), (51.9, 4),
     if k % 2 == 0: parts.append((a_, bell(f_ * 8.06, 1.6, 3), .16))
 b_ = mix(L_ + .4, parts); wavout('music_boss', b_[:int(L_ * SR)], .55)
 print('ossify ok')
+
+# the Mullet Eagle, 2026-12-27: a proud falling scream, and somebody's guitar
+t = T(1.7); f_ = 2900 * np.exp(-t * .52) + 420 * np.exp(-t * 16) + 40 * np.sin(2 * np.pi * 31 * t); ph = 2 * np.pi * np.cumsum(f_) / SR
+wavout('screech', (np.tanh(1.6 * (np.sin(ph) + .35 * np.sin(2.01 * ph) + .5 * lp(ns(1.7), 3))) * np.clip(t * 30, 0, 1) * np.exp(-t * 1.5) * np.clip((1.7 - t) * 4, 0, 1)), .42)
+def pluck_(f, s, bend=0.0):
+    t_ = T(s); g_ = f * (1 + bend * np.clip(t_ * 5, 0, 1) + .006 * np.sin(2 * np.pi * 5.5 * t_) * np.clip(t_ * 3 - .6, 0, 1)); p_ = 2 * np.pi * np.cumsum(g_) / SR
+    return lp(np.tanh(3.2 * sum(np.sin(p_ * k + k) / k for k in (1, 2, 3, 4, 5))), 3) * np.exp(-t_ * 2.0) * np.clip(t_ * 200, 0, 1) * np.clip((s - t_) * 12, 0, 1)
+wavout('twang', mix(.8, [(0, pluck_(196, .8, .12), 1), (0, pluck_(294, .7, .12), .7)]), .45)
+wavout('lick', mix(2.6, [(0, pluck_(196, .22), .8), (.14, pluck_(233, .2), .8), (.28, pluck_(262, .3, .06), .9), (.52, pluck_(294, .22), .8), (.66, pluck_(349, .24), .9), (.84, pluck_(392, 1.7, .122), 1.1), (.84, pluck_(196, 1.6), .6)]), .5)
+print('eagle ok')
+
+# Lili, Sporetail and the Teenster, 2026-12-27
+t = T(.45); wavout('squirt', (lp(ns(.45), 3) * (np.exp(-((t - .1) * 16) ** 2) * 1.4 + np.exp(-((t - .27) * 11) ** 2)) + .35 * sweep(500, 1500, .45) * np.exp(-((t - .12) * 14) ** 2)), .4)
+t = T(.8); wavout('puff', lp(ns(.8), 11) * np.exp(-t * 5) * np.clip(t * 40, 0, 1) * 2 + sweep(170, 60, .8) * np.exp(-t * 9) * .7, .55)
+t = T(1.3); g_ = np.clip(np.sin(2 * np.pi * (6.5 + 2 * t) * t), 0, 1) ** .6; wavout('wheeze', (lp(ns(1.3), 4) * .8 + np.tanh(2 * np.sin(2 * np.pi * np.cumsum(330 - 90 * t + 40 * np.sin(2 * np.pi * 27 * t)) / SR)) * .35) * g_ * np.exp(-t * 1.4), .4)
+t = T(1.0); wavout('creak', lp(np.sign(np.sin(2 * np.pi * np.cumsum(38 + 34 * np.sin(2 * np.pi * .7 * t)) / SR)) * np.exp(-((SR * t) % 260) / 60), 5) * np.hanning(len(t)), .3)
+def vow_(f0, f1, s, a, b):
+    t_ = T(s); f = np.linspace(f0, f1, len(t_)) * (1 + .012 * np.sin(2 * np.pi * 6 * t_)); ph = 2 * np.pi * np.cumsum(f) / SR; o = np.zeros(len(t_)); m = np.linspace(0, 1, len(t_))
+    for k in range(1, 16): fk = f * k; o += np.sin(ph * k) / k ** .5 * sum(np.exp(-((fk - (x * (1 - m) + y * m)) / 170) ** 2) * q for x, y, q in zip(a, b, (1, .8, .5)))
+    return o * np.clip(t_ * 25, 0, 1) * np.clip((s - t_) * 12, 0, 1)
+wavout('teen', mix(.95, [(0, vow_(300, 420, .28, (500, 1500, 2500), (320, 2300, 3000)), .9), (.27, vow_(430, 230, .62, (330, 2200, 2900), (350, 850, 2300)), 1)]), .4) # eww
+print('three ok')

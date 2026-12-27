@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["flat", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -1382,7 +1382,7 @@ func part_runes() -> void:
 		main.look.tall = l[0]; main.look.build = l[1]; main.look.shape = l[2]; main.look.beard = 0; main.open_wizard(false, "body"); await wait(0.35); main.salon.spin = 0.35; await wait(0.2); await shot("33_worn_%d" % int(l[0] * 10)); main.salon.spin = 3.4; await wait(0.2); await shot("33_back_%d" % int(l[0] * 10)); main.finish_wizard(false); await wait(0.1)
 func part_sketch() -> void:
 	var o := await calm_field(); var h: Hobby = main.hobby; main.bag["sketchbook"] = 1; m.known = {}
-	var land_ := ["fairy", "bigfoot", "thig", "goohawk", "crab", "elk", "lion", "gnome", "troll", "shroomie", "porcubean", "yeti", "goblin", "wiztrap"]
+	var land_ := ["fairy", "bigfoot", "thig", "goohawk", "eagle", "crab", "elk", "lion", "gnome", "troll", "shroomie", "porcubean", "yeti", "goblin", "wiztrap"]
 	for k in h.kinds():
 		if not Beast.HP.has(k): print("no such beast ", k); continue
 		var y := dummy(k, o); y.set_process(false)
@@ -1899,6 +1899,15 @@ func duo_world(first: bool, ground0: float) -> void:
 		await wait(0.1); await meet("beast3"); print("beast now ", z.hp, " of ", z.HP.get(z.kind, 0)); ok("both see it hurt", z.hp < z.HP[z.kind])
 		if not first: z.hurt(999)
 		await meet("beast4"); ok("and gone for both", not z.alive)
+	# far apart, and then not
+	await wait(4.0); ok("being together teaches By Your Side", m.known.has("beside")); main.hud.fans.clear(); await meet("far0")
+	if first: main.land_at(Vector3(c.x + 420, 0, c.z)); p.position = Vector3(c.x + 420, main.land.y(c.x + 420, c.z) + 0.2, c.z); await wait(1.5)
+	await meet("far1"); await wait(0.5)
+	if not first:
+		ok("the friend is far", pal().goal.distance_to(p.position) > 300); print(net.where_to()); main.hp = 100; m.wait = {}; m.cast("beside", false, true); await wait(2.2)
+		print("landed ", p.position, " friend ", pal().goal); ok("and now beside them", p.position.distance_to(pal().goal) < 4.0 and p.position.y > main.land.y(p.position.x, p.position.z) - 0.3); face(pal().mid()); await wait(0.3); await shot("duo_beside")
+		m.wait = {}; ok("not when they are right there", not net.visit())
+	await meet("far2")
 	print("sent %d KB" % (net.sent_t / 1024)); await meet("end")
 func duo_fight(first: bool) -> void:
 	var net: Net = main.net
@@ -2127,3 +2136,188 @@ func part_hell11() -> void: # what is it that stops for a moment on the road?
 			last = n
 		if o: o.process_mode = Node.PROCESS_MODE_INHERIT; if o is CanvasItem: o.visible = true
 		print(w, ": ", out, " roam ", main.roam.worst / 1000.0)
+
+# ---------- the Mullet Eagle ----------
+func part_eagle1() -> void: # what it looks like, what it eats, and what it does for you
+	var o := await calm_field(); var p: Player = main.player; m.known.erase("party")
+	await at(o.x, o.z + 2.4, o.x, o.z, o.y + 0.7); var e := dummy("eagle", o) as Wild; e.set_process(false)
+	for q in [["front", PI], ["side", PI + 1.4], ["back", 0.4]]: e.rotation.y = q[1]; await wait(0.25); await shot("300_" + q[0])
+	for i in 3: var x := dummy("eagle", o + Vector3(i * 1.0 - 1.0, 0, 0.2)); x.set_process(false); x.rotation.y = PI + 0.4 - i * 0.4; main.herd.all.erase(x); x.name = "x%d" % i; x.set_meta("mine", 1)
+	e.visible = false; await wait(0.2); await shot("300_three"); for x in main.herd.get_children(): if x.has_meta("mine"): x.queue_free()
+	e.visible = true; e.set_process(true); await at(o.x, o.z + 3, o.x, o.z, o.y + 0.7)
+	main.give("pie", 3); main.give("blueapple", 1); main.hand = "blueapple"; e.use(); ok("close, but not that", e.trust == 0 and not e.tame); e.chew = 0
+	for i in 3: e.chew = 0; main.hand = "pie"; e.use()
+	ok("its favorite wins it over", e.tame); await wait(2.4); main.done_naming(); main.hand = ""
+	await at(o.x + 14, o.z + 9, o.x + 14, o.z - 3); await wait(3.0); ok("it comes along", e.position.distance_to(p.position) < 7); print(e.phase, " ", e.position - p.position)
+	face(e.mid()); await wait(0.1); await shot("301_along")
+	var g := dummy("lion", Vector3(p.position.x, 0, p.position.z - 9)) as Wild; g.mood = "angry"; g.mood_t = 20; var h0: float = g.hp; main.hp = 100; var seen := await until(func(): main.hp = 100; g.mood_t = 20; g.mood = "angry"; face(g.mid()); return e.phase == "dive", 9.0); await shot("302_dives"); ok("it dives for you", seen)
+	ok("and hits", await until(func(): main.hp = 100; g.mood = "angry"; g.mood_t = 20; return g.hp < h0, 12.0)); g.hurt(999); main.hp = 100
+	ok("then comes back to you", await until(func(): return e.position.distance_to(p.position) < 5 and e.phase != "climb", 10.0))
+	main.save(); main.start(-1); await wait(1.0); m = main.magic; b = main.build; ok("still yours after loading", main.herd.all.any(func(q): return q.kind == "eagle" and q.tame))
+func part_eagle2() -> void: # a wild one that has had enough of you, its spell, and what it leaves
+	var o := await calm_field(); var p: Player = main.player; m.known.erase("party")
+	await at(o.x, o.z + 5.0, o.x, o.z, o.y + 0.7); var e := dummy("eagle", o) as Wild
+	ok("it warns you first", await until(func(): face(e.mid()); return e.seen_t > 0.5, 4.0) and e.mood == "calm"); await shot("303_stares")
+	ok("then it has had enough", await until(func(): face(e.mid()); p.position = Vector3(e.position.x, p.position.y, e.position.z + 3.0); return e.mood == "angry", 12.0)); main.hp = 100
+	ok("it hangs in the air", await until(func(): face(e.mid()); return e.phase == "aim", 8.0)); await wait(0.25); face(e.mid()); await shot("304_aims")
+	ok("talons", await until(func(): return main.hp < 100, 10.0)); print("hp ", main.hp); main.hp = 100
+	var skid := await until(func(): # step aside at the last moment
+		face(e.mid()); e.mood = "angry"; e.mood_t = 9; main.hp = 100
+		if e.phase == "dive": p.position += p.basis.x * 0.16
+		return e.phase == "skid", 25.0)
+	ok("step aside and it lands on its face", skid); await wait(0.5); face(e.mid()); await shot("305_skid"); await wait(1.4); face(e.mid()); await shot("306_hair")
+	e.mood = "calm"; e.mood_t = 0; e.seen_t = 0; e.drop_to(on(o)); m.known.erase("party")
+	for i in 14: await at(e.position.x, e.position.z + 9.5, e.position.x, e.position.z, e.mid().y); await wait(0.9); main.hp = 100; if m.known.has("party"): break
+	ok("watching it teaches Party in the Back", m.known.has("party")); main.hud.fans.clear(); main.hp = 100
+	main.herd.all.erase(e); e.queue_free(); await at(o.x, o.z, o.x, o.z - 5); m.known["party"] = 12; ok("cast", zap_("party"))
+	var g := dummy("goblin", on(p.position + p.basis.z * 2.0)) as Wild; g.mood = "angry"; g.mood_t = 9; var h0 := g.hp; ok("what is behind you is thrown", await until(func(): return g.hp < h0, 3.0)); await wait(0.15); p.yaw += PI; p.rotation.y = p.yaw; await wait(0.05); await shot("307_party")
+	var w := dummy("eagle", o + Vector3(0, 0, -4)) as Wild; w.hurt(999); await wait(1.0); ok("it leaves something", main.drops.size() > 0 or main.count("proudfeather") > 0)
+	m.known = {"party": 5, "beside": 3, "backfire": 3, "home": 3}; main.open("spells"); main.hud.pages.school = 7; main.hud.pages.spell = "party"; await wait(2.0); await shot("308_party"); main.hud.pages.school = 1; main.hud.pages.spell = "beside"; await wait(1.7); await shot("308_beside"); main.play()
+	main.wheel_on = true; main.wheel_at = Vector2.from_angle(-PI / 2 + 7 * TAU / 8) * 100; await wait(0.5); await shot("309_wheel"); main.wheel_on = false
+	b.add_thing("eaglestatue", on(o + Vector3(0, 0, -2.4)), PI * 0.0); await at(o.x, o.z, o.x, o.z - 2.4, o.y + 0.9); await shot("310_statue")
+
+# ---------- JC's three from the notebook ----------
+func portrait(k: String, at_: Vector3, v: int, views: Array) -> Wild: # [name, camera from there, looking at there]
+	var e := bring(k, at_, v) as Wild; e.position = at_; e.rotation.y = PI; e.set_process(false)
+	var cam := Camera3D.new(); main.world.add_child(cam); cam.fov = 45; cam.current = true; main.hud.visible = false; main.player.visible = false
+	for q in views: cam.global_position = at_ + q[1]; cam.look_at(at_ + q[2]); await wait(0.2); await shot("%s_%s" % [k, q[0]])
+	cam.queue_free(); main.hud.visible = true; main.player.visible = true; main.player.cam.current = true; return e
+func part_pals() -> void: # the models, holding still
+	var o := await calm_field(); await at(o.x, o.z + 30, o.x, o.z)
+	var l := await portrait("lili", o + Vector3(0, 2.6, 0), 0, [["front", Vector3(0.6, 0.35, 4.3), Vector3(0, -0.95, 0)], ["side", Vector3(3.4, 1.3, 2.2), Vector3(0, -0.8, 0)], ["top", Vector3(0.3, 2.6, 1.6), Vector3(0, -0.1, 0)]])
+	for i in 2: l.limbs[i].rotation.z = (-0.75 if i else 0.75) * -1.0; l.limbs[2 + i].rotation = Vector3(1.7, 0, (0.35 if i else -0.35)); l.limbs[4 + i].rotation.x = 0.5
+	l.queue_free(); main.herd.all.erase(l)
+	var s := await portrait("sporetail", o, 0, [["front", Vector3(0.7, 0.75, 2.4), Vector3(0, 0.55, 0.3)], ["side", Vector3(-3.0, 1.0, 0.7), Vector3(0, 0.55, -0.1)], ["back", Vector3(1.6, 1.4, -2.7), Vector3(0, 0.6, -0.2)]]); s.queue_free(); main.herd.all.erase(s)
+	var t_ := await portrait("teenster", o, 0, [["side", Vector3(4.2, 1.5, 0.5), Vector3(0, 1.0, 0.0)], ["front", Vector3(1.4, 1.8, 3.2), Vector3(0, 1.15, 0.2)], ["face", Vector3(0.75, 1.95, 2.0), Vector3(0, 1.74, 0.75)], ["back", Vector3(-1.6, 2.2, -2.6), Vector3(0, 1.15, -0.2)]]); t_.queue_free()
+func leave(k: String, i: String) -> void: # hurt it to death: it leaves something
+	var w := dummy(k, main.player.position - main.player.global_basis.z * 3.0) as Wild; w.hurt(999); await wait(1.0); ok(k + " leaves something", main.drops.size() > 0 or main.count(i) > 0)
+func part_lili() -> void: # one lily pad is not a lily pad
+	main.clock = 0.42; main.demon.next = 999; var p: Player = main.player; m.known.erase("lilypad")
+	var o := await near_biome(Biomes.POND); clear_beasts(); var best := Vector3.INF
+	for i in 1600: # the deepest water round here
+		var a := i * 2.4; var r := sqrt(i) * 1.6; var q := Vector3(o.x + cos(a) * r, 0, o.z + sin(a) * r); var y: float = main.land.y(q.x, q.z)
+		if best == Vector3.INF or y < best.y: best = Vector3(q.x, y, q.z)
+		if y < -3.4: break
+	print("water ", best.y); var shore := best
+	for i in 60: shore = best + Vector3(cos(0.7), 0, sin(0.7)) * i * 0.7; if main.land.y(shore.x, shore.z) > 0.15: break
+	print("shore ", shore.distance_to(best)); await at(shore.x, shore.z, best.x, best.z, 0.0)
+	var e := bring("lili", Vector3(best.x, 0, best.z)) as Wild; e.home = e.position; ok("it fits there", main.herd.fits("lili", e.position)); await wait(1.2); face(e.position); await shot("400_pad")
+	var away := best.lerp(shore, minf(5.0 / shore.distance_to(best), 0.6)); p.position = Vector3(away.x, -0.9, away.z); print("under me ", main.land.y(away.x, away.z)); face(e.position + Vector3(0, -0.6, 0)); var d0 := e.position.distance_to(p.position); await wait(1.5); await shot("401_near"); print("watched ", d0, " to ", e.position.distance_to(p.position))
+	ok("it takes hold", await until(func(): p.position.y = maxf(p.position.y, -1.6); return main.grab.get("by") == e, 14.0)); print(e.phase, " ", e.position - p.position, " wet ", p.wet, " rest ", e.rest, " dread ", e.dread, " mood ", e.mood); await wait(0.9); face(e.mid()); await shot("402_held"); main.player.visible = false
+	var cam := Camera3D.new(); main.world.add_child(cam); cam.current = true; cam.global_position = e.position + e.basis * Vector3(2.6, -0.7, -2.2); cam.look_at(e.position + Vector3(0, -0.8, 0)); await wait(0.1); await shot("403_from_outside"); cam.queue_free(); p.cam.current = true; p.visible = true
+	ok("and it hurts", main.hp < 100)
+	for i in 30:
+		if main.grab.is_empty(): break
+		main.act(true, false); await wait(0.12)
+	ok("you can break free", main.grab.is_empty()); main.hp = 100; await wait(1.6); ok("it lets you be for a while", main.grab.is_empty()); clear_beasts()
+	m.known["lilypad"] = 10; await at(shore.x, shore.z, best.x, best.z, 0.0); var q := shore.lerp(best, minf(5.0 / shore.distance_to(best), 0.8)); face(Vector3(q.x, 0, q.z)); await wait(0.1); ok("Lilypad", zap_("lilypad")); await wait(0.3); await shot("404_spell")
+	var pad: Array = main.arts.temps.filter(func(t): return t.kind == "lilypad"); ok("a pad opened", pad.size() == 1)
+	if pad: p.position = pad[0].n.global_position + Vector3(0, 0.6, 0); await wait(0.8); ok("it holds you up", p.is_on_floor() and p.position.y > 0.05 and not p.wet)
+	await calm_field(); m.known = {"lilypad": 9, "sporecloud": 9, "clean": 9}; await leave("lili", "lilivine"); main.open("spells"); main.hud.pages.school = 7
+	for s in ["lilypad", "sporecloud", "clean"]: main.hud.pages.spell = s; await wait(1.6); await shot("405_" + s)
+	main.play()
+func part_sporetail() -> void:
+	var o := await calm_field(); var p: Player = main.player; m.known.erase("sporecloud"); main.arts.auras.clear()
+	await at(o.x, o.z + 9, o.x, o.z, o.y + 0.6); var e := dummy("sporetail", o) as Wild; main.hp = 100
+	ok("it warns you with its tail", await until(func(): face(e.mid()); return e.phase == "load", 12.0)); await wait(0.55); face(e.mid()); await shot("410_tail")
+	ok("poison", await until(func(): main.hp = maxf(main.hp, 40); face(e.mid()); return main.feel("poison"), 16.0)); await shot("411_cloud")
+	main.hp = 2.0; e.set_process(false); await wait(2.6); ok("poison never kills", main.mode != "dead" and main.hp >= 1.0); e.set_process(true); main.hp = 100
+	await until(func(): face(e.mid()); return e.phase == "hunt" and e.position.distance_to(p.position) < 9.0, 5.0); await shot("412_circles"); p.position = on(e.position + Vector3(0, 0, 4)); var d0 := 4.0
+	ok("it backs away from you", await until(func(): main.hp = 100; face(e.mid()); return e.position.distance_to(p.position) > d0 + 1.0, 6.0))
+	ok("watching it teaches Sporecloud", await until(func(): main.hp = 100; face(e.mid()); return m.known.has("sporecloud"), 30.0)); clear_beasts(); main.hud.fans.clear(); main.hp = 100
+	main.arts.auras.clear(); await at(o.x, o.z, o.x, o.z - 5); m.known["sporecloud"] = 12; var g := dummy("goblin", o + Vector3(0, 0, -5)) as Wild; g.set_process(false); var h0 := g.hp; face(g.mid()); ok("cast", zap_("sporecloud")); await wait(1.3); await shot("413_spell"); ok("it hurts them", g.hp < h0); clear_beasts(); await wait(1.0)
+	main.arts.spores(p.position + Vector3(0, 1, 0), 3); await wait(0.8); ok("your own spores leave you alone", not main.feel("poison"))
+	await leave("sporetail", "sporesac")
+func part_teenster() -> void:
+	var o := await calm_field(); var p: Player = main.player; m.known.erase("clean")
+	await at(o.x, o.z + 7, o.x, o.z, o.y + 1.2); var e := dummy("teenster", o) as Wild
+	ok("it comes to look at you", await until(func(): face(e.mid()); return e.position.distance_to(p.position) < 3.0, 9.0)); await wait(0.6); face(e.mid() + Vector3(0, 0.6, 0)); await shot("420_hello"); ok("and does no harm", main.hp >= 100)
+	main.hp = 50; main.arts.give("poison", 9.0); ok("it offers", e.prompt() != ""); e.use(); await wait(0.15); await shot("421_pump"); ok("washes off poison and heals", not main.feel("poison") and main.hp > 60); var h1: float = main.hp; e.use(); ok("not twice in a row", main.hp < h1 + 5)
+	ok("it loses interest", await until(func(): return e.bored > 12.0, 14.0)); ok("then walks off", await until(func(): return e.position.distance_to(p.position) > 5.0, 12.0)); await shot("422_leaves")
+	main.arts.auras.clear(); main.hp = 100; p.position = on(e.position + Vector3(0, 0, 6)); face(e.mid()); e.hurt(5); ok("do not hit it", e.mood == "angry")
+	ok("sanitizer in the eyes", await until(func(): face(e.mid()); return main.herd.shots.size() > 0, 6.0)); await shot("423_squirts"); ok("it hurts", await until(func(): face(e.mid()); return main.hp < 100, 8.0)); await wait(0.6); face(e.mid()); await shot("424_angry")
+	ok("watching it teaches Squeaky Clean", await until(func(): main.hp = 100; face(e.mid()); return m.known.has("clean"), 20.0)); clear_beasts(); main.hud.fans.clear(); main.arts.auras.clear()
+	await at(o.x, o.z, o.x, o.z - 5); m.known["clean"] = 12; var g := dummy("goblin", o + Vector3(0, 0, -4)) as Wild; g.mood = "angry"; face(g.mid()); ok("cast", zap_("clean")); await wait(0.2); await shot("425_spell"); ok("it slips", g.still > 0)
+	main.arts.poison(5.0); ok("clean means no poison", not main.feel("poison")); clear_beasts()
+	main.arts.smash("sporejar", o + Vector3(0, 0, -5), {}); main.arts.smash("soapjar", o + Vector3(2, 0, -5), {}); await wait(0.3); await leave("teenster", "cleangel")
+	b.add_thing("lilytable", on(o + Vector3(0, 0, -2.4)), 0.0); await at(o.x, o.z, o.x, o.z - 2.4, o.y + 0.4); await shot("426_table")
+	for k in ["lili", "sporetail", "teenster"]: print(k, " lives in ", Herd.LIVES.keys().filter(func(q): return Herd.LIVES[q].any(func(r): return r[0] == k)).size(), " lands")
+
+# ---------- the first day, and waving ----------
+func part_early() -> void: # a brand new world, from the crash
+	main.save_t = 1e9; await wait(1.0); var p: Player = main.player
+	for i in 4: p.position = Vector3(0, main.land.y(0, 0) + 0.2, 0); p.yaw = i * PI / 2 + 0.4; p.pitch = -0.05; await wait(0.6); await shot("430_look%d" % i)
+	var near_: Array = main.nature.near(Vector3.ZERO, 60.0).filter(func(d): return d.gone < 0); var by := {}
+	for d in near_: by[d.k] = by.get(d.k, 0) + 1
+	print("plants in 60 m: ", near_.size(), " ", by); print("beasts in 75 m: ", main.herd.all.filter(func(q): return q.position.length() < 75).map(func(q): return q.kind)); print("critters: ", main.critters.all.size())
+	ok("critters are about", main.critters.all.size() >= 10); ok("Thigs in sight", main.herd.all.any(func(q): return q.kind == "thig" and q.position.length() < 40)); ok("a Teenster somewhere", main.herd.all.any(func(q): return q.kind == "teenster"))
+	ok("nothing grows on the crash", main.nature.near(Vector3.ZERO, 12.0).filter(func(d): return d.i is Vector3i and d.i.z >= 100000).size() == 0)
+	await at(14, 14, 40, 40); await wait(0.8); await shot("431_walk"); print("fps ", Engine.get_frames_per_second())
+	main.made = true; main.ideas = []; main.bag = {}; main.fighting = 0; main.give("wood", 10); ok("it says you could make a Woodbench", main.ideas.size() == 1 and main.ideas[0][0] == "woodbench"); await wait(1.0); await shot("432_idea")
+	main.idea_t = 8.0; await wait(0.2); b.add_thing("woodbench", on(Vector3(16, 0, 18)), 0.0); main.give("fiber", 4); await wait(0.6); print(main.ideas); await shot("433_idea2"); main.ideas = []; main.give("wood", 5); ok("never twice", not main.ideas.any(func(q): return q[0] == "woodbench"))
+func part_wave() -> void:
+	var o := await calm_field(); await at(o.x, o.z + 2.4, o.x, o.z, o.y + 1.1)
+	var w := Wizard.new(); main.world.add_child(w); w.wear(main.look, ImageTexture.create_from_image(main.robe)); w.position = o; w.rotation.y = PI; await wait(0.3); await shot("440_rest")
+	w.wave(); main.wave(); ok("your hand is up", main.player.hi > 0)
+	for i in 6: await wait(0.26); await shot("441_%d" % i)
+	await wait(1.4); ok("and down again", main.player.hi <= 0 and w.hi <= 0); await shot("442_after")
+	var l := Limp.wizard(main, w, Vector3(0, 2, 0)); w.visible = false; await wait(1.2); await shot("443_falls"); ok("a limp arm still comes along", is_instance_valid(l)); l.queue_free(); w.queue_free()
+
+func part_flat() -> void: # surfaces that share a plane, in everything that is built
+	for k in Relics.KINDS.keys() + ["tyranny"]:
+		var w := Relics.raise(k, 5, func(_x, _z): return -0.6); var a := w.g.arrays(); var n := 0
+		for m in a: n += (a[m][Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+		var t0 := Time.get_ticks_usec(); var o := Geo.sort_flat(a); print("%-10s %6d triangles, %5d pairs overlap, %d ms" % [k, n, o, (Time.get_ticks_usec() - t0) / 1000])
+	ok("sorted", true)
+
+
+# Flicker: surfaces that fight over the same place. Each part looks from many random spots while the camera creeps along by less
+# than a dot. Best run with every triangle in one flat colour (see CLAUDE.md), so that only real fights count.
+func part_figa() -> void: await fights(["school"], 22, 1)
+func part_figb() -> void: await fights(["church"], 22, 2)
+func part_figc() -> void: await fights(["school"], 22, 3)
+func part_figd() -> void: await fights(["church"], 22, 4)
+func part_fige() -> void: await fights(["castle", "shack", "galleon"], 12, 5)
+func part_figf() -> void: await fights(["trawler", "boathouse", "treehouse", "outhouse"], 9, 6)
+func part_figg() -> void: await to_hell(Vector2(0, 100), Vector2(0, 60)); await wait(4.0); await fights_in("tyranny", main.sites.up[main.land.bio.hell].xf, Vector2(33, 50), 26, 7)
+func part_figh() -> void: await furnish(); await fights_in("house", Transform3D(Basis(), Vector3(c.x, main.land.y(c.x, c.z), c.z)), Vector2(6, 6), 14, 8); await fights_in("crash", Transform3D(Basis(), Vector3(0, main.land.y(0, 0), 0)), Vector2(8, 8), 8, 9)
+func fights(kinds: Array, views: int, sd: int) -> void:
+	for kind in kinds:
+		main.clock = 0.45; var q := find_site(kind); if q == Sites.NONE: print("no ", kind); continue
+		var pl: Dictionary = main.sites.plans[q]
+		main.player.position = pl.p + Vector3(0, 30, 0); main.land_at(Vector3(pl.p.x, 30, pl.p.z))
+		for i in 90: await get_tree().process_frame; if main.roam.todo.is_empty(): break
+		await wait(0.6); await fights_in(kind, main.sites.up[q].xf, pl.half, views, sd)
+func fights_in(kind: String, xf: Transform3D, half: Vector2, views: int, sd: int) -> void:
+	var cam := Camera3D.new(); main.world.add_child(cam); cam.fov = 72; cam.near = 0.06; cam.far = 700; var r := RandomNumberGenerator.new(); r.seed = sd; var W := 320; var H := 180
+	main.player.visible = false; main.hud.visible = false; main.critters.visible = false; main.herd.visible = false; Engine.time_scale = 0.001; cam.current = true
+	var space: PhysicsDirectSpaceState3D = main.world.get_world_3d().direct_space_state; var n := 0; var all := 0; var bad := 0; var tries := 0; var worst := 0
+	while n < views and tries < 900:
+		tries += 1
+		var out_: bool = n % 4 == 3; var k := 1.6 if out_ else 0.85
+		var from: Vector3 = xf * Vector3(r.randf_range(-1, 1) * half.x * k, 1.7 if tries % 3 else 5.0, r.randf_range(-1, 1) * half.y * k)
+		var down: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from - Vector3(0, 12, 0), 5)); if down.is_empty(): continue
+		from = down.position + Vector3(0, 1.62, 0); var yaw := r.randf() * TAU
+		if out_: var to: Vector3 = xf.origin - from; yaw = atan2(-to.x, -to.z)
+		var way := Vector3(-sin(yaw), 0, -cos(yaw)); var ahead: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way * 1.6, 5))
+		if not ahead.is_empty(): continue
+		cam.rotation = Vector3(r.randf_range(-0.4, 0.15), yaw, 0); var side := cam.global_basis.x; var ims := []
+		for j in 7:
+			cam.global_position = from + side * j * 0.0006 + way * j * 0.0004
+			await get_tree().process_frame; await get_tree().process_frame; RenderingServer.force_draw(false); RenderingServer.force_draw(false)
+			var im := get_viewport().get_texture().get_image(); im.resize(W, H, Image.INTERPOLATE_NEAREST); im.convert(Image.FORMAT_RGB8); ims.append(im.get_data())
+		var fl := PackedByteArray(); fl.resize(W * H)
+		for i in W * H:
+			var t := 0
+			for j in 6: if absi(ims[j][i * 3] - ims[j + 1][i * 3]) + absi(ims[j][i * 3 + 1] - ims[j + 1][i * 3 + 1]) + absi(ims[j][i * 3 + 2] - ims[j + 1][i * 3 + 2]) > 40: t += 1
+			if t >= 2: fl[i] = 1
+		var out: Image = Image.create_from_data(W, H, false, Image.FORMAT_RGB8, ims[0]); var hit := 0
+		for y in range(2, H - 2):
+			for x in range(2, W - 2):
+				if fl[y * W + x] == 0: continue
+				var t := 0
+				for dy in range(-2, 3): for dx in range(-2, 3): t += fl[(y + dy) * W + x + dx]
+				if t >= 15: hit += 1; out.set_pixel(x, y, Color(1, 0, 1))
+		all += hit; n += 1; worst = maxi(worst, hit); if hit > 25: bad += 1
+		out.save_png(dir + "/fight_%s_%d%02d_%d.png" % [kind, sd, n, hit])
+	print("%-10s %6d pixels in patches, %2d of %d views bad, worst %d" % [kind, all, bad, n, worst]); Engine.time_scale = 1.0; ok("looked at " + kind, n > 0)

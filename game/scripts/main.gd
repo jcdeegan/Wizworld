@@ -192,7 +192,7 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 		s = f.get_var(); new_seed = s.seed
 	if world: world.free()
 	world = Node3D.new(); view.add_child(world)
-	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
+	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; ideas = []; idea_t = 0.0; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
 	notes.pages = {}; notes.spread = 0; notes.caret = {}
 	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
 	nature.told = net.prop; land.told = net.corner; nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
@@ -345,11 +345,10 @@ func give(k: String, n: int, show := true) -> void:
 	if n > 0 and show:
 		if Kit.sorted_as(k, "raw"): last_got = k
 		if k == "sand": magic.deed("glass", n)
-		hud.gain(k, n); Kit.sfx("pick", -8)
+		hud.gain(k, n); Kit.sfx("pick", -8); think_of(k)
 	if hand == k and count(k) == 0: hand = ""
 	if n > 0 and Kit.ITEMS[k][1] == "part": tip("part", "That would look good on your staff. Press C")
 	if k == "wood" and n > 0: tip("build", "Your staff can build. Press B")
-	if k == "stone" and count("stone") >= 5: tip("pot", "Five stones make a cauldron. Press B, then 7")
 func say(t: String, s := 3.2) -> void: hud.say(t, s)
 func staff_talk(kind: String, now := false) -> void: # feelings only. Nothing out here speaks
 	if mood_t > 0 and not now: return
@@ -365,6 +364,28 @@ func finish_wizard(first: bool) -> void:
 	if first: say("Your spell went wrong. This is not Volcania", 6.0)
 	else: tip("dressed", "Looking good")
 	save_t = 3
+func wave() -> void: # hello, to anybody at all
+	if player.hi > 0.4 or grab or sites.riding != Sites.NONE: return
+	player.wave(); Kit.sfx("cast", -16, 1.9); net.tell(["wave"])
+	for b in herd.all: # your friends wave back, in their own way
+		if b.tame and b.alive and b.position.distance_to(player.position) < 13.0 and b is Wild: b.cry(1.15, -3); magic.burst(b.mid() + Vector3(0, 0.5, 0), Color(1, 0.6, 0.7), 4, 1.2)
+# ---------- you could make this now ----------
+var ideas := [] # [what, its name, where]
+var idea_t := 0.0
+func think_of(k: String) -> void: # k just went into your satchel. Is it the last thing you needed?
+	if not made or not mode in ["play", "wheel"] or ideas.size() > 2: return
+	for s in Craft.ORDER:
+		if Craft.about(s)[1].has(k) and not tips.has("can:" + s) and craft.has_for(s):
+			tips["can:" + s] = true
+			if not build.things.any(func(t): return t.kind == s): ideas.append([s, Craft.about(s)[0], "Press B, then 7"]); return
+	for s in ["woodbench", "stonecutter", "hobbytable", "camerabench", "forge"]:
+		if not build.things.any(func(t): return t.kind == s): continue
+		for r in (craft.pages() if s == "woodbench" else craft.list(s)):
+			var need: Dictionary = Craft.needs(r[2]) if r[2] is Array else r[2]
+			if not need.has(k) or tips.has("can:" + r[0]) or r[2] is Array and Craft.big(r[2]) > craft.side: continue
+			if not need.keys().all(func(q): return count(q) >= need[q]): continue
+			tips["can:" + r[0]] = true
+			if count(r[0]) == 0: ideas.append([r[0], Kit.ITEMS[r[0]][0], "At your " + Craft.about(s)[0]]); return
 func tip(id: String, t: String) -> void:
 	if tips.has(id): return
 	tips[id] = true; hud.say(t, 6.0)
@@ -891,6 +912,7 @@ func key(e: InputEventKey) -> void:
 		return
 	if k >= KEY_1 and k <= KEY_9: choose(k - KEY_1); return
 	match k:
+		KEY_H: wave()
 		KEY_X: player.sit_low(not player.duck)
 		KEY_F:
 			if building: say("Put the building tools away first (B)")

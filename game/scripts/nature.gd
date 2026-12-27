@@ -492,6 +492,9 @@ func grow(c: Vector2i) -> void:
 		var list: Array = Sprouts.GROWS.get(b, []).duplicate()
 		list.sort_custom(func(x, y): return int(Sprouts.POOLS.has(x[0])) > int(Sprouts.POOLS.has(y[0]))) # pools first, so that nothing grows in them
 		for q in list: for t in int(q[1]) + int(r2.randf() < q[1] - int(q[1])): rest.append([b, q])
+	if Biomes.HOME in kinds and Land.tile_mid(c).length() < Sprouts.NEAR: # last of all, and with other dice, so that nothing above moves
+		var r3 := RandomNumberGenerator.new(); r3.seed = hash([land.bio.sd, c, 12])
+		for q in Sprouts.START: for t in int(q[1]) + int(r3.randf() < q[1] - int(q[1])): rest.append([Biomes.HOME, q])
 	growing[c] = {"r": r2, "rest": rest, "at": 0, "old": old}
 var growing := {} # tiles that are still being planted
 func more_grows(c: Vector2i, budget := 0) -> bool: # a few at a time, so that running never stutters. True when it is done. No budget: all at once

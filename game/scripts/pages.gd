@@ -2,8 +2,8 @@ class_name Pages extends RefCounted
 # The big screens: satchel, spells, building, storage, the cauldron, the title, your worlds and the menu. hud.gd has the pieces they are made of.
 # Every word here is SUGGESTED, JC has not looked at them yet.
 const TABS := [["b_bag", "s_bag", "Satchel", "Tab", "panel", "gold"], ["b_spells", "s_star", "Spells", "V", "spells", "violet"], ["b_plans", "s_hammer", "Build", "B", "plans", "orange"], ["b_notes", "s_book", "Notes", "N", "notes", "teal"], ["b_wizard", "s_c_hat", "Wizard", "C", "wizard", "blue"], ["b_album", "s_photo", "Album", "P", "album", "green"], ["b_menu", "s_menu", "Menu", "Esc", "menu", "dark"]]
-const SEALS := ["s_ember", "s_wing", "s_hut", "s_sprout", "s_glow", "s_flashbulb", "s_backfire"] # one for each kind of spell
-const COLS := ["red", "blue", "orange", "green", "gold", "teal", "violet"]
+const SEALS := ["s_ember", "s_wing", "s_hut", "s_sprout", "s_glow", "s_flashbulb", "s_backfire", "s_call"] # one for each kind of spell
+const COLS := ["red", "blue", "orange", "green", "gold", "teal", "violet", "dark"]
 const GLOW := {"red": Color(1.0, 0.45, 0.4), "blue": Color(0.45, 0.72, 1.0), "orange": Color(1.0, 0.68, 0.35), "green": Color(0.55, 0.95, 0.5), "gold": Color(1.0, 0.86, 0.45), "teal": Color(0.4, 0.95, 0.9), "violet": Color(0.8, 0.6, 1.0), "dark": Color(0.6, 0.7, 1.0)}
 const TITLE := Color(1, 0.93, 0.68)
 const SOFT := Color(0.8, 0.88, 1.0)

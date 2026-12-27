@@ -4,13 +4,13 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 2 # raise this whenever a message or the world changes shape
+const PROTO := 3 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
 const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const OWN := ["hp", "bag", "slots", "sel", "found", "home", "tips", "pos", "yaw", "notes", "known", "deeds", "mixes", "home_on", "tried", "stolen", "hobby", "photo", "craft", "look", "robe", "seen"] # what is yours, not the world's
-const LOUD := ["cast", "ember", "thunder", "shatter", "quill", "zap", "splash", "mold", "whack", "fall", "door", "wall", "teleport", "flush", "rain", "shriek", "laugh", "roar", "growl", "squeal", "squawk", "twinkle", "squelch", "spew", "crackle", "clack", "squeak", "chime", "bubble"]
+const LOUD := ["cast", "ember", "thunder", "shatter", "quill", "zap", "splash", "mold", "whack", "fall", "door", "wall", "teleport", "flush", "rain", "shriek", "laugh", "roar", "growl", "squeal", "squawk", "twinkle", "squelch", "spew", "squirt", "puff", "teen", "wheeze", "creak", "crackle", "clack", "squeak", "chime", "bubble"]
 const DUEL := 0.5 # how much of a spell's strength another wizard feels. SUGGESTED
 var main: Node
 var page := Together.new()
@@ -80,6 +80,52 @@ func clear_of(p: Vector3, r: float) -> bool: return not friends.values().any(fun
 func near(r: float) -> bool: return on and main.player != null and not clear_of(main.player.position, r)
 func dueling(f: Friend) -> bool: return fight and f.fight
 func rivals() -> Array: return friends.values().filter(func(f): return dueling(f) and f.alive and not f.shade) if on else []
+# By Your Side: straight to a friend, wherever they are
+var whom := 0
+var meet_t := 0.0
+func guide_() -> Friend: # the one it goes to
+	if friends.has(whom): return friends[whom]
+	return friends.values()[0] if friends else null
+func next_friend() -> void:
+	var l := friends.keys(); l.sort()
+	if l.size() < 2: main.say("There is nobody else" if l else "Nobody is here but you"); return
+	whom = l[(l.find(guide_().id) + 1) % l.size()]; main.say("To %s" % called(whom)); Kit.sfx("click")
+func where_to() -> String:
+	var f := guide_()
+	if not f: return "Nobody is here but you"
+	return "Left: go to %s, %d m away" % [f.called, roundi(f.position.distance_to(main.player.position))] + (". Right: another friend" if friends.size() > 1 else "")
+func visit() -> bool:
+	var f := guide_()
+	if not on or not f: main.say("Nobody is here but you"); return false
+	if not f.alive: main.say("%s is down. Wait a moment" % f.called); return false
+	if dueling(f): main.say("Not in the middle of a duel"); return false
+	if f.position.distance_to(main.player.position) < 3.0: main.say("%s is right there" % f.called); return false
+	go_to(f.id); return true
+func go_to(id: int) -> void:
+	Kit.sfx("teleport"); main.magic.burst(main.player.position + Vector3(0, 1, 0), Color(0.45, 1, 0.9), 26, 3.5)
+	await main.fade(1.0, 0.4)
+	if on and friends.has(id) and main.mode != "dead":
+		var f: Friend = friends[id]
+		var p: Player = main.player
+		main.land_at(f.goal); p.position = f.goal + Vector3(0, 0.1, 0)
+		for i in 2: await get_tree().physics_frame # what they stand on has to be there first
+		if on and friends.has(id):
+			p.position = beside(f); p.velocity = Vector3.ZERO; p.fall = 0
+			var to: Vector3 = f.goal - p.position
+			if Vector2(to.x, to.z).length() > 0.3: p.yaw = atan2(-to.x, -to.z); p.pitch = 0.0
+			Kit.sfx("teleport", -6, 1.4); main.magic.burst(p.position + Vector3(0, 1, 0), Color(0.45, 1, 0.9), 22, 3.0)
+	elif main.mode != "dead": main.say("They are gone")
+	await main.fade(0.0, 0.4)
+func beside(f: Friend) -> Vector3: # room to stand, on the same floor, with no wall in between
+	for r in [1.4, 2.1, 0.9]:
+		for i in 10:
+			var q: Vector3 = f.goal + Vector3(sin(f.yaw + i * 0.63), 0, cos(f.yaw + i * 0.63)) * r
+			var h: Dictionary = main.ray(q + Vector3(0, 1.1, 0), q - Vector3(0, 1.6, 0), 1 | 2 | 4)
+			if not h or h.normal.y < 0.6 or not main.nature.pool_at(h.position, 0.4).is_empty() or main.sites.burns(h.position) or Biomes.LAVA > h.position.y and main.land.biome(q.x, q.z) == Biomes.HELL: continue
+			if main.ray(f.goal + Vector3(0, 1.2, 0), h.position + Vector3(0, 1.2, 0), 2 | 4) or not main.arts.room(h.position + Vector3(0, 0.05, 0)): continue
+			return h.position + Vector3(0, 0.05, 0)
+	var under: Dictionary = main.ray(f.goal + Vector3(0, 0.5, 0), f.goal - Vector3(0, 60, 0), 1 | 4) # flying, or swimming
+	return under.position + Vector3(0, 0.05, 0) if under and under.position.y > 0.0 and f.goal.y > under.position.y + 3.0 else f.goal + Vector3(0, 0.1, 0)
 func fresh_id() -> String: count_ += 1; return "%d-%d" % [me, count_]
 func called(p: int) -> String: return friends[p].called if friends.has(p) else "Your friend"
 
@@ -406,7 +452,7 @@ func got(from: int, m: Array) -> void:
 		"gift":
 			if Kit.ITEMS.has(m[1]) and m[2] is int and m[2] > 0 and m[2] <= 99: main.give(m[1], m[2]); main.fanfare("i_" + m[1], "gold", "%s gave you something" % called(from), Kit.ITEMS[m[1]][0] + (" x %d" % m[2] if m[2] > 1 else ""))
 		"oss", "ossact", "osshurt", "ossnip", "ossfact", "pals": main.ossify.got(from, m)
-		"wave": main.say("%s waves at you" % called(from)); if f: f.jab = 1.0; main.magic.burst(f.head_at(), Color(1, 0.9, 0.5), 8, 1.6)
+		"wave": if f: f.body.wave(); if f.position.distance_to(main.player.position) < 45.0 and f.visible: main.say("%s waves" % called(from)); Kit.sfx("twinkle", -12, 1.3, f.position, main.player.position)
 		"up": if main.mode == "dead": main.passing.helped(called(from))
 		"heal": if main.mode != "dead": main.hp = minf(main.hp + clampf(m[1], 0, 60), 100); main.say("%s mended you" % called(from)); main.magic.burst(main.player.position + Vector3(0, 1, 0), Color(1, 0.5, 0.6), 14, 2)
 		"hurt", "hold", "shove", "drag", "fumble", "swap": if f and dueling(f): struck_by(f, m)
@@ -471,7 +517,9 @@ func share(dt: float) -> void:
 	if not host and ticks.mine <= 0:
 		ticks.mine = 15.0
 		if not main.magic.held and main.made: main.save()
-	if ticks.slow <= 0: ticks.slow = 1.0; share_out(); check_look()
+	if ticks.slow <= 0:
+		ticks.slow = 1.0; share_out(); check_look(); meet_t = meet_t + 1.0 if friends else 0.0
+		if meet_t > 5.0 and main.mode == "play" and not main.magic.known.has("beside"): main.magic.learn("beside")
 	if host and ticks.sky <= 0:
 		ticks.sky = 1.0
 		tell(["sky", main.clock, main.days, main.living.now, main.living.left, main.living.shake_t])
@@ -874,6 +922,7 @@ func put_ghost(n: String, kind: String, geo: Array, xf: Transform3D, secs: float
 		var node: Node3D
 		match kind:
 			"whirl": node = a.whirl(o)
+			"spores": node = a.puff_(o)
 			"rain": node = a.cloud(o)
 			"orb": node = Kit.sprite("spark", 0.4, 1.0); node.material_override = Kit.mat("spark", {"bill": 1.0, "glow": 1.0, "tint": Color(1.0, 0.92, 0.6)}); a.add_child(node); node.global_position = o
 			"snare": node = a.snare_ring(o, true)
@@ -908,8 +957,8 @@ func use(q: Friend) -> void:
 	if not is_instance_valid(q): return
 	if not q.alive: tell(["up"], true, q.id); Kit.sfx("twinkle", -2); main.magic.burst(q.mid(), Color(1, 0.8, 0.5), 16, 2.5); return
 	var k: String = main.hand
-	main.player.jab = 1.0
 	if k != "" and main.count(k) > 0:
+		main.player.jab = 1.0
 		var n: int = mini(10 if Input.is_key_pressed(KEY_SHIFT) and not main.robot else 1, main.count(k))
 		main.give(k, -n, false); tell(["gift", k, n], true, q.id); main.say("You gave %s %s" % [q.called, Kit.ITEMS[k][0].to_lower()]); Kit.sfx("pick", -4)
-	else: tell(["wave"], true, q.id); main.magic.burst(main.player.tip.global_position, Color(1, 0.9, 0.5), 6, 1.4)
+	else: main.wave()

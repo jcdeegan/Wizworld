@@ -210,6 +210,13 @@ static func make(g: Geo, k: String) -> void:
 			g.tube("pale", [Vector3(0.17, 0.09, 0), Vector3(0.23, 0.09, 0), Vector3(0.23, 0.15, 0), Vector3(0.26, 0.15, 0)], [0.01, 0.01, 0.01, 0.014], 4, 1, Color(1.09, 0.88, 0.42))
 		"snowglobe":
 			g.tube("oldplanks", [Vector3.ZERO, Vector3(0, 0.05, 0), Vector3(0, 0.1, 0)], [0.13, 0.13, 0.1], 8, 0.4, Color(1.3, 0.8, 0.65)); g.cap("white", Vector3(0, 0.11, 0), 0.1, 8, Vector3.ZERO); g.box("wall_brick", Vector3(0, 0.15, 0), Vector3(0.07, 0.06, 0.06)); g.tube("cloth", [Vector3(0, 0.18, 0), Vector3(0, 0.23, 0)], [0.06, 0.003], 4, 0.3, Color(0.8, 0.3, 0.3)); g.ball("jarglass", Vector3(0, 0.215, 0), Vector3(0.13, 0.13, 0.13), 6, 9)
+		"lilytable":
+			for i in 14: var a0 := lerpf(0.2, TAU - 0.2, i / 14.0); var a1 := lerpf(0.2, TAU - 0.2, (i + 1) / 14.0); var p0 := Vector3(sin(a0), 0, cos(a0)) * 0.66; var p1 := Vector3(sin(a1), 0, cos(a1)) * 0.66; var up := Vector3(0, 0.62, 0); g.tri("leaf_pad", up, p0 + up, p1 + up, Vector2(0.5, 0.5), Vector2(p0.x, p0.z) * 0.7 + Vector2(0.5, 0.5), Vector2(p1.x, p1.z) * 0.7 + Vector2(0.5, 0.5), Vector3(0, -9, 0)); g.tri("leaf_pad", up * 0.93, p0 + up * 0.93, p1 + up * 0.93, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3(0, 9, 0), Color(0.6, 0.6, 0.6)); g.quad("leaf_pad", p0 + up, p1 + up, p1 + up * 0.93, p0 + up * 0.93, Vector3.ZERO, Vector2(0.3, 0.1), Color(0.75, 0.85, 0.6))
+			for i in 3: var a := i * TAU / 3 + 0.5; g.tube("bark", [Vector3(cos(a) * 0.42, 0, sin(a) * 0.42), Vector3(cos(a + 0.8) * 0.1, 0.3, sin(a + 0.8) * 0.1), Vector3(cos(a + 1.6) * 0.3, 0.58, sin(a + 1.6) * 0.3)], [0.045, 0.05, 0.03], 5, 2, Looks.VINE)
+		"eaglestatue":
+			g.box("rock", Vector3(0, 0.13, 0), Vector3(0.78, 0.26, 0.78), Vector3.ZERO, Color(0.8, 0.8, 0.85), 1.5); g.box("rock", Vector3(0, 0.33, 0), Vector3(0.6, 0.16, 0.6), Vector3.ZERO, Color(0.92, 0.92, 0.96), 1.5)
+			Looks.eagle_body(g, Vector3(0, 0.46, 0), 0, true); Looks.eagle_head(g, Vector3(0, 1.27, -0.09), true); Looks.eagle_mullet(g, Vector3(0, 1.36, 0.03), 0, true)
+			for s in [-1.0, 1.0]: Looks.eagle_foot(g, Vector3(s * 0.11, 0.62, 0.0), true); Looks.eagle_folded(g, s)
 		"goldpot": Lucky.pot_model(g)
 		"easel":
 			for s in [-1.0, 1.0]: g.tube("oldplanks", [Vector3(s * 0.42, 0, 0.2), Vector3(s * 0.1, 1.72, -0.06)], [0.03, 0.024], 5, 2, Color(1.3, 0.95, 0.75))

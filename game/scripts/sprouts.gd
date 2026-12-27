@@ -2,6 +2,8 @@ class_name Sprouts
 # The second round of plants: more than one kind of tree in every land, the desert, and what is dangerous to step on.
 # Grown after everything in Flora.GROWS with numbers of their own (from 100000), so older worlds keep theirs.
 # what, how many on a tile, lowest and highest ground, room it needs, size
+const NEAR := 95.0 # round the crash there is more of everything, so that the first day is a full one
+const START := [["bush", 2.6, 1.1, 40, 2, 1.0], ["mushroom", 4, 1.0, 40, 0, 1.0], ["flowers", 16, 1.0, 40, 0, 1.0], ["pebble", 3, 0.9, 40, 0, 1.0], ["blueapple", 0.4, 1.3, 40, 8, 1.0], ["fern", 7, 1.0, 40, 0, 1.0], ["clover", 6, 1.0, 40, 0, 1.0], ["log", 0.45, 1.3, 40, 5, 1.0], ["glowcap", 1.4, 1.0, 40, 0, 1.0], ["moonbell", 1.2, 1.0, 40, 0, 1.0], ["shadowbush", 0.3, 1.0, 40, 2, 1.0], ["feather", 0.12, 1.0, 40, 0, 1.0]]
 const GROWS := {
 	Biomes.HOME: [["birch", 0.8, 1.4, 60, 7, 1.0], ["tallgrass", 9, 1.1, 60, 0, 1.0], ["dandelion", 6, 1.1, 60, 0, 1.0], ["burrow", 0.35, 1.4, 60, 5, 1.0]],
 	Biomes.BEACH: [["seagrape", 2.6, 1.0, 9, 2.2, 1.0], ["driftwood", 1.0, 0.4, 3, 3, 1.0], ["bananatree", 1.2, 1.4, 9, 4, 0.9], ["tallgrass", 5, 1.2, 9, 0, 0.8]],

@@ -296,3 +296,18 @@ Order now: the spell to reach another player and the Mullet Eagle (see the end o
 - The Demon Castle is made of **procedurally generated rooms**.
 - **A spell that teleports you to another player.** To be built after Ossify.
 - **Mullet Eagle**: a bald eagle with a mullet, kind of silly, attacks with its talons. To be built after Ossify. OPEN: which land it lives in, whether it can be tamed, its favorite food, what it teaches.
+
+## The Mullet Eagle and three from JC's notebook (December 27, 2026)
+JC's drawings are in drawings/ (lili.jpg, sporetail.jpg, teenster.jpg). JC: inspiration and an aesthetic to follow, close to the drawing but 3D and PS1, not an exact copy.
+- Mullet Eagle. JC: a super American bald eagle with a mullet, silly, talon attacks, no flag, lives where there is grass or trees. SUGGESTED: vest, sunglasses, headband and chain, that it can be tamed, its spell Party in the Back, its drops, Sky Tonic and the statue.
+- Lili. JC: hostile, floats on the water, a lily pad with a twig body below. SUGGESTED: holds still while you look and drifts closer when you do not, grabs swimmers, the pad closes like a jaw. Ponds, lakes, marsh. Spell Lilypad.
+- Sporetail. The name is SUGGESTED: JC has not named it. JC: mostly black with red and dark purple, shoots poison spores from its tail. SUGGESTED: keeps its distance, poison hurts over time but never kills. Marsh, fungi, overgrown city, redwoods. Spell Sporecloud.
+- Teenster (JC's name). JC: hand sanitizer spout, four legs, two hands, ponytail, lashes, lips. SUGGESTED: curious and harmless until hit, a squirt heals and washes off poison, angry it squirts sanitizer. Fields, beach, first island (rare), ponds (rare). Spell Squeaky Clean.
+- SUGGESTED items: Lili Vine, Spore Sac, Clean Gel, Spore Jar, Slippery Jar, Lily Table.
+- By Your Side (JC asked for a spell that takes you to another player). SUGGESTED: the name, and that you learn it by being together.
+- Scrapped by JC: Butterbat, The Tall One, Bellwether.
+
+## Picked from Wizworld-ideas.md (JC, December 27, 2026)
+2, 8, 15, 16, 18, 19, 27, 28, 29, 31, 42, 47, 48, 49, 51, 63, 65, 79, 81, 84, 92 (JC: you get the heads of bosses you beat and can use them to decorate), 106, 114, 115, 116, 124, 125. This is the go-ahead for the five biomes, Medusa, the towns and the battle tower.
+JC: the old wave was bad. H now waves with a real arm.
+Order JC chose: livelier early game first, then install, then the picks.

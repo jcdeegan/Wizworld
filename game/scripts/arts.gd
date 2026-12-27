@@ -14,10 +14,10 @@ var tick := 0.0
 var calls := 0.0
 var trunk_at := -1
 var now := 0.0
-const MOVERS := ["comet", "stepin", "vine", "rush", "blink", "stalk", "wing", "quake", "stride", "dome", "bridge", "hut"] # not while something carries you
+const MOVERS := ["beside", "comet", "stepin", "vine", "rush", "blink", "stalk", "wing", "quake", "stride", "dome", "bridge", "hut"] # not while something carries you
 const TEACH := { # beast: spell, how near, does it have to notice you
 	"fairy": ["fetch", 6.5], "bigfoot": ["stride", 55.0], "crab": ["shell", 3.6], "lion": ["roar", 15.0], "wiztrap": ["vine", 9.0], "troll": ["quake", 14.0], "shroomie": ["bounce", 5.5], "porcubean": ["quills", 6.5], "yeti": ["freeze", 16.0], "angler": ["flare", 12.0], "snake": ["storm", 9.0],
-	"fish": ["gills", 5.0], "shark": ["rush", 13.0], "squid": ["ink", 13.0], "tropic": ["brush", 5.0], "seahorse": ["wind", 4.5], "blobfish": ["sigh", 5.0], "sunfish": ["rain", 6.0], "gnome": ["pocket", 5.0], "goblin": ["twice", 5.5]}
+	"fish": ["gills", 5.0], "shark": ["rush", 13.0], "squid": ["ink", 13.0], "tropic": ["brush", 5.0], "seahorse": ["wind", 4.5], "blobfish": ["sigh", 5.0], "sunfish": ["rain", 6.0], "gnome": ["pocket", 5.0], "goblin": ["twice", 5.5], "eagle": ["party", 12.0], "lili": ["lilypad", 9.0], "sporetail": ["sporecloud", 14.0], "teenster": ["clean", 6.0]}
 const PLACES := {"sandcastle": "ridge", "school": "seek", "church": "mend", "henge": "turnsun", "shack": "timber", "mushhouse": "sprout", "beanhouse": "stalk", "igloo": "dome", "icework": "freeze", "boathouse": "wind", "treehouse": "hut", "outhouse": "flush", "castle": "bridge", "galleon": "twice", "reef": "gills"}
 
 func feel(b: String) -> bool: return auras.get(b, 0.0) > 0
@@ -442,6 +442,28 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 					b.rest = 25.0; n += 1; break
 			if n == 0: main.say("Nobody answers. You have no friends out here yet"); return false
 			Kit.sfx("bellow", -2, 1.2); main.say("They stay where they are" if alt else "They are coming")
+		"beside":
+			if alt: main.net.next_friend(); return false
+			return main.net.visit()
+		"lilypad":
+			var o: Vector3 = c.global_position; var way: Vector3 = -c.global_basis.z # where your eyes meet the water
+			var q: Vector3 = o + way * (o.y / -way.y) if way.y < -0.05 and o.y > 0.1 else Vector3(pl.position.x, 0, pl.position.z) - pl.global_basis.z * 2.0
+			if Vector2(q.x - pl.position.x, q.z - pl.position.z).length() > 11.0: main.say("Too far away"); return false
+			if main.land.y(q.x, q.z) > -0.25 or main.land.frozen(q.x, q.z) or main.land.biome(q.x, q.z) == Biomes.HELL or main.sites.inside(q, 0.8): main.say("It only opens on open water"); return false
+			lilypad(q, 45.0 + pw * 12)
+		"sporecloud":
+			var q: Vector3 = at if hit else at - Vector3(0, 1, 0)
+			var who: Node3D = main.struck(16.0) # on whoever you point at, not on the hill behind
+			if who: q = who.mid() - Vector3(0, 0.5, 0)
+			spores(q + Vector3(0, 0.5, 0), pw); Kit.sfx("puff", 0, 1.0, q, pl.position)
+		"clean":
+			wash(12.0 + pw * 4); var n := 0
+			for f in foes(pl.position + Vector3(0, 1, 0), 7.0 + pw * 0.5):
+				var to: Vector3 = f.mid() - c.global_position
+				if to.normalized().dot(-c.global_basis.z) < 0.5: continue
+				slip(f, 3.0 + pw * 0.5); n += 1
+			for i in 26: fx(tip - c.global_basis.z * randf_range(1.6, 6.0) + Vector3(randf_range(-1, 1), randf_range(-0.6, 0.6), 0), Color(0.75, 0.97, 1), 1, 0.8, "drop", 0.14)
+		"party": give("party", 26.0 + pw * 5); fx(pl.position + Vector3(0, 1.5, 0), Color(1, 0.75, 0.3), 16, 2.5); Kit.sfx("lick", -3)
 		"horde": main.ossify.call_pals(pw); main.say("They giggle. They are yours")
 		"echo":
 			if last == "" or not main.magic.known.has(last): main.say("Cast something first"); return false
@@ -573,6 +595,59 @@ func seek(alt: bool) -> bool:
 	return true
 
 # ---------- jars you throw ----------
+# ---------- lily pads, spores and soap ----------
+func lilypad(q: Vector3, secs: float) -> void:
+	var g := Geo.new()
+	g.hard = true
+	for i in 13:
+		var p := []
+		for k in 2: var a := lerpf(0.17, TAU - 0.17, (i + k) / 13.0); p.append(Vector3(sin(a), 0, cos(a)) * 1.15)
+		var up := Vector3(0, 0.1, 0)
+		g.tri("leaf_pad", up * 0.6, p[0] + up, p[1] + up, Vector2(0.5, 0.5), Vector2(p[0].x, p[0].z) * 0.42 + Vector2(0.5, 0.5), Vector2(p[1].x, p[1].z) * 0.42 + Vector2(0.5, 0.5), Vector3(0, -9, 0)); g.quad("leaf_pad", p[0] + up, p[1] + up, p[1] - up, p[0] - up, Vector3.ZERO, Vector2(0.3, 0.1), Color(0.7, 0.85, 0.55))
+	for i in 7: var a := i * TAU / 7; g.tri("skin", Vector3(0.55, 0.1, 0.2), Vector3(0.55 + cos(a) * 0.17, 0.22, 0.2 + sin(a) * 0.17), Vector3(0.55 + cos(a + 0.7) * 0.17, 0.22, 0.2 + sin(a + 0.7) * 0.17), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3(0.55, -2, 0.2), Color(1.3, 0.75, 0.95))
+	stand("lilypad", g, Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3(q.x, 0.02, q.z)), secs); limit("lilypad", 6); fx(Vector3(q.x, 0.2, q.z), Color(0.5, 1, 0.5), 14, 2.5); Kit.sfx("splash", -5, 1.3, q, main.player.position)
+func puff_(at: Vector3) -> Node3D:
+	var n := Node3D.new()
+	add_child(n); n.global_position = at
+	for i in 13:
+		var big := i < 8
+		var s := Kit.sprite("smoke" if big else "speck", randf_range(1.5, 2.3) if big else 0.09, 1.0)
+		s.material_override = Kit.mat("smoke" if big else "speck", {"bill": 1.0, "glow": 0.5 if big else 1.0, "tint": [Color(0.5, 0.16, 0.7), Color(0.36, 0.1, 0.5), Color(0.72, 0.12, 0.3)][i % 3] if big else Color(1.0, 0.5, 0.95)})
+		n.add_child(s); s.position = Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * (0.35 + 0.16 * (i % 8)) + Vector3(0, 0.25 * (i % 4), 0); s.set_meta("o", s.position)
+	return n
+func spores(at: Vector3, pw: int) -> void: # pw -1: from a beast, and it is meant for you
+	temps.append({"kind": "spores", "n": puff_(at), "t": 6.0 + pw * 0.6, "pw": pw}); fx(at, Color(0.7, 0.3, 0.95), 18, 3, "speck", 0.1)
+	var l := temps.filter(func(t): return t.kind == "spores")
+	if l.size() > 5: l[0].t = minf(l[0].t, 0.0)
+var cough := 0.0
+var sick := 0.0
+func breathe(dt: float) -> void: # what the spores do to you, and to others
+	cough -= dt; sick -= dt
+	var go := cough <= 0
+	if go: cough = 0.5
+	var p: Player = main.player
+	for t in temps:
+		if t.kind != "spores": continue
+		for s in t.n.get_children(): var o: Vector3 = s.get_meta("o"); s.position = o + Vector3(sin(now * 0.9 + o.x * 5.0), sin(now * 1.3 + o.z * 5.0) * 0.5, cos(now * 0.8 + o.z * 4.0)) * 0.22; s.visible = s.global_position.distance_to(p.cam.global_position) > 1.7 # you can still see the way out
+		t.n.scale = Vector3.ONE * clampf(t.t * 0.9, 0.05, 1.0)
+		if not go: continue
+		if t.pw < 0:
+			if main.mode != "dead" and (p.position + Vector3(0, 1, 0)).distance_to(t.n.global_position) < 2.2: poison(5.0)
+		elif not t.has("far"):
+			for f in foes(t.n.global_position, 2.3): f.hurt(3.0 + t.pw)
+	if feel("poison") and sick <= 0 and main.mode != "dead": # it never finishes you off
+		sick = 1.0; var was: float = main.hp; main.hp = minf(main.hp, maxf(main.hp - 3.0, 1.0)); fx(p.position + Vector3(0, 1.3, 0) - p.global_basis.z * 0.8, Color(0.65, 0.25, 0.9), 3, 0.8, "speck", 0.06)
+		if main.hp < was: main.hurt = maxf(main.hurt, 0.35)
+func poison(s: float) -> void:
+	if feel("clean") or main.feel("hard") or main.safe and main.mode != "play": return
+	if not feel("poison"): Kit.sfx("squelch", -4, 1.5); main.tip("poison", "Poisoned. Get out of the cloud. Somebody very clean could help")
+	give("poison", s)
+func wash(s: float) -> void:
+	auras.erase("poison"); give("clean", s * 4.0); main.hp = minf(main.hp + s, 100.0); fx(main.player.position + Vector3(0, 1.0, 0) - main.player.global_basis.z * 1.5, Color(0.8, 0.98, 1), 20, 1.4, "drop", 0.09); Kit.sfx("squirt", 0)
+func slip(f: Node3D, s: float) -> void: # legs in the air
+	if f is Friend: hold(f, s * 0.5); return
+	f.hurt(3); if not is_instance_valid(f) or not f.alive: return
+	f.shove((f.global_position - main.player.position).normalized() * 6.0); hold(f, s); fx(f.mid(), Color(0.8, 0.98, 1), 12, 2.5, "drop", 0.18)
 func fling(k: String) -> void:
 	var c: Camera3D = main.player.cam
 	var s := Kit.sprite("i_" + k, 0.34, 0.2)
@@ -592,6 +667,10 @@ func smash(k: String, at: Vector3, hit: Dictionary) -> void:
 			for f in foes(at, r): # hurting would wake it, so that goes first
 				f.hurt(4 if k == "inkjar" else 14)
 				if f is Demon or f.alive: hold(f, 7.0 if k == "inkjar" else 4.0)
+		"sporejar": spores(at + Vector3(0, 0.6, 0), 3)
+		"soapjar":
+			fx(at, Color(0.8, 0.98, 1), 34, 4, "drop", 0.25); Kit.sfx("squirt", 0, 1.0, at, main.player.position)
+			for f in foes(at, r): slip(f, 5.0)
 		"sleepjar":
 			fx(at, c, 30, 2.5)
 			for f in foes(at, r + 1): hold(f, 20.0)
@@ -643,6 +722,17 @@ func notice() -> void: # once a second
 		var v: Vector3 = u.xf.affine_inverse() * p.position
 		if absf(v.x) < u.q.half.x + 1.0 and absf(v.z) < u.q.half.y + 1.0 and v.y > -4: watch(PLACES[u.q.kind])
 
+var beat := 0.0
+func behind(dt: float) -> void: # whatever comes up at your back
+	beat -= dt
+	if beat > 0 or main.mode != "play": return
+	beat = 0.2
+	var p: Player = main.player
+	var f := -p.global_basis.z
+	for q in foes(p.position + Vector3(0, 1, 0), 3.6):
+		var to: Vector3 = (q.mid() - p.position) * Vector3(1, 0, 1)
+		if to.normalized().dot(f) > -0.15 or q is Beast and not q.mood == "angry" and to.length() > 2.2: continue
+		q.hurt(6 + main.magic.power("party") * 3); q.shove(to.normalized() * 15.0 + Vector3(0, 3, 0)); fx(p.position + to.normalized() * 0.8 + Vector3(0, 1.3, 0), Color(1, 0.75, 0.3), 18, 4.0); Kit.sfx("twang", 0, randf_range(0.9, 1.2)); beat = 0.9
 func lamps() -> Array:
 	var l := []
 	for t in temps:
@@ -658,6 +748,8 @@ func _process(dt: float) -> void:
 		auras[k] -= dt
 		if auras[k] <= 0: auras.erase(k)
 	if tick <= 0 and main.mode in ["play", "wheel"]: tick = 1.0; notice()
+	if feel("party"): behind(dt)
+	breathe(dt)
 	var p: Player = main.player
 	for t in temps.duplicate():
 		t.t -= dt
@@ -719,9 +811,9 @@ func _process(dt: float) -> void:
 				if t.t <= 0 and main.mode == "cauldron" and is_same(main.brew_spot, t.thing): t.t = 1.0 # never while you are using it
 				if t.t <= 0: fade_pot(t)
 				continue
-			"ice", "bridge", "dome", "bounce": t.n.visible = t.t > 3.0 or fmod(t.t * 5.0, 1.0) > 0.3 # a warning
+			"ice", "bridge", "dome", "bounce", "lilypad": t.n.visible = t.t > 3.0 or fmod(t.t * 5.0, 1.0) > 0.3 # a warning
 		if t.t <= 0:
-			if t.kind in ["ice", "dome", "bridge", "bounce"]: gone(t)
+			if t.kind in ["ice", "dome", "bridge", "bounce", "lilypad"]: gone(t)
 			else:
 				if t.kind == "decoy": fx(t.n.global_position + Vector3(0, 1, 0), Color(0.5, 0.65, 1), 20, 3)
 				main.net.temp_gone(t); temps.erase(t); t.n.queue_free()

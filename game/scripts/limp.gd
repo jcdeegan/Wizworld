@@ -91,6 +91,8 @@ static func wizard(m: Node, who: Wizard, push: Vector3) -> Limp:
 	var H: float = who.neck
 	var arm := {}
 	for s in [-1.0, 1.0]: arm[s] = who.arms_[s] # shoulder, elbow, hand
+	who.hi = 0.0; for q in who.free_arm: if is_instance_valid(q): q.transform = Transform3D()
+	if who.free_arm.size() > 4 and is_instance_valid(who.free_arm[4]): who.free_arm[3].visible = true; who.free_arm[4].visible = false
 	var defs := [["hips", Vector3(0, H * 0.52, 0), Vector3(0.40, H * 0.26, 0.32), -1], ["chest", Vector3(0, H * 0.80, 0), Vector3(0.42, H * 0.30, 0.32), 0], ["head", who.skull_at, Vector3(who.skull_r.x * 2.1, who.skull_r.y * 2.1, who.skull_r.z * 2.1), 1]]
 	for s in [1.0, -1.0]: var a: Array = arm[s]; defs.append(["arm", (a[0] + a[2]) / 2.0, Vector3(0.13, 0.13, a[0].distance_to(a[2])), 1, a])
 	for s in [1.0, -1.0]: defs.append(["leg", Vector3(s * 0.11, H * 0.21, 0), Vector3(0.19, H * 0.40, 0.26), 0])
@@ -109,7 +111,7 @@ static func wizard(m: Node, who: Wizard, push: Vector3) -> Limp:
 	for i in range(1, defs.size()): l.joint(i, defs[i][3], l.global_transform * pins[i], [0.0, 0.6, 0.65, 1.35, 1.35, 0.8, 0.8][i], 0.35)
 	var skin := sk.create_skin_from_rest_transforms()
 	for mi in who.get_children():
-		if not mi is MeshInstance3D or mi.is_queued_for_deletion(): continue
+		if not mi is MeshInstance3D or not mi.visible or mi.is_queued_for_deletion(): continue
 		var am := ArrayMesh.new()
 		for s in mi.mesh.get_surface_count():
 			var ar: Array = mi.mesh.surface_get_arrays(s)

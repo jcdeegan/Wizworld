@@ -1,11 +1,11 @@
 class_name Beast extends Node3D
 # One of JC's first beasts: fairy, bigfoot, thig or goohawk. Those of the other lands are in wild.gd, which builds on this. JC invents them, so nothing here is made up beyond how they move.
 # Looks are in shapes(). Each kind thinks in its own function. herd.gd owns them all.
-const HP := {"fairy": 20.0, "bigfoot": 200.0, "thig": 40.0, "goohawk": 30.0,
+const HP := {"lili": 55.0, "sporetail": 70.0, "teenster": 80.0, "fairy": 20.0, "bigfoot": 200.0, "thig": 40.0, "goohawk": 30.0, "eagle": 60.0,
 	"crab": 14.0, "elk": 110.0, "lion": 90.0, "gnome": 30.0, "troll": 170.0, "shroomie": 30.0, "porcubean": 26.0, "yeti": 150.0, "angler": 60.0, "sunfish": 8.0, "wiztrap": 90.0, "snake": 26.0, "fish": 8.0, "shark": 80.0, "squid": 130.0, "tropic": 6.0, "seahorse": 8.0, "blobfish": 20.0, "goblin": 34.0}
-const SIZE := {"fairy": 0.35, "bigfoot": 1.0, "thig": 0.65, "goohawk": 0.5,
+const SIZE := {"lili": 0.75, "sporetail": 0.65, "teenster": 0.85, "fairy": 0.35, "bigfoot": 1.0, "thig": 0.65, "goohawk": 0.5, "eagle": 0.6,
 	"crab": 0.3, "elk": 1.0, "lion": 0.75, "gnome": 0.45, "troll": 1.2, "shroomie": 0.45, "porcubean": 0.4, "yeti": 1.15, "angler": 0.6, "sunfish": 0.3, "wiztrap": 1.0, "snake": 0.45, "fish": 0.3, "shark": 0.8, "squid": 0.8, "tropic": 0.25, "seahorse": 0.3, "blobfish": 0.5, "goblin": 0.5}
-const MID := {"fairy": 0.0, "bigfoot": 1.55, "thig": 0.5, "goohawk": 0.45,
+const MID := {"lili": -0.35, "sporetail": 0.5, "teenster": 1.1, "fairy": 0.0, "bigfoot": 1.55, "thig": 0.5, "goohawk": 0.45, "eagle": 0.6,
 	"crab": 0.2, "elk": 1.5, "lion": 0.85, "gnome": 0.45, "troll": 1.6, "shroomie": 0.4, "porcubean": 0.3, "yeti": 1.6, "angler": 0.1, "sunfish": 0.0, "wiztrap": 1.4, "snake": 0.0, "fish": 0.0, "shark": 0.0, "squid": 0.0, "tropic": 0.0, "seahorse": -0.05, "blobfish": 0.25, "goblin": 0.55}
 const GOO := [Color(0.42, 0.95, 0.25), Color(0.25, 0.55, 1.0), Color(0.68, 0.32, 1.0), Color(1.0, 0.24, 0.22)]
 const GOO_NAMES := ["Green", "Blue", "Purple", "Red"]
@@ -260,6 +260,7 @@ func hurt(n: float) -> void:
 		if kind == "goohawk": Kit.sfx("squelch", 2, 0.8, mid(), main.player.position)
 
 # ---------- every frame ----------
+var spare := 0.0
 func _process(dt: float) -> void:
 	if far and main: main.net.puppet(self, dt); return
 	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
@@ -270,6 +271,9 @@ func _process(dt: float) -> void:
 	var d := global_position.distance_to(p.position)
 	visible = d < 105
 	if d > 85 and not tame and kind != "bigfoot": return
+	spare += dt
+	if d > 35 and not tame and mood == "calm" and push.length_squared() < 0.01 and (Engine.get_process_frames() + get_index()) % 3: return # far off and at peace: every third frame is plenty
+	dt = spare; spare = 0.0
 	t += dt; mood_t -= dt; think -= dt; bite -= dt; talk -= dt; flash -= dt; blocked -= dt; detour -= dt; chew -= dt
 	if mood_t <= 0 and mood != "calm": mood = "calm"; think = 0
 	if mood == "calm": hp = minf(hp + dt * 2, HP[kind])
@@ -285,9 +289,9 @@ func _process(dt: float) -> void:
 	if self is Wild and flash <= 0: return # some of them breathe with it
 	body.scale = (Vector3.ONE * 0.8 if kind == "fairy" else Vector3.ONE) * (1.0 + maxf(flash, 0) * 0.5)
 
-const ROOM := {"fairy": 0.2, "bigfoot": 0.8, "thig": 0.55, "goohawk": 0.52, "crab": 0.25, "elk": 0.85, "lion": 0.75, "gnome": 0.32, "troll": 0.95, "shroomie": 0.36, "porcubean": 0.4, "yeti": 0.9, "wiztrap": 1.0, "angler": 0.8, "snake": 0.5, "shark": 1.3, "squid": 1.2, "blobfish": 0.5, "sunfish": 0.2, "fish": 0.25, "tropic": 0.18, "seahorse": 0.2, "goblin": 0.38}
+const ROOM := {"lili": 0.6, "sporetail": 0.7, "teenster": 0.75, "eagle": 0.5, "fairy": 0.2, "bigfoot": 0.8, "thig": 0.55, "goohawk": 0.52, "crab": 0.25, "elk": 0.85, "lion": 0.75, "gnome": 0.32, "troll": 0.95, "shroomie": 0.36, "porcubean": 0.4, "yeti": 0.9, "wiztrap": 1.0, "angler": 0.8, "snake": 0.5, "shark": 1.3, "squid": 1.2, "blobfish": 0.5, "sunfish": 0.2, "fish": 0.25, "tropic": 0.18, "seahorse": 0.2, "goblin": 0.38}
 const SCHOOL := ["fish", "sunfish", "tropic"] # each has its own place in the school, so they never meet
-func grounded() -> bool: return not kind in ["fairy", "goohawk"] and not (self is Wild and kind in Wild.WET)
+func grounded() -> bool: return not kind in ["fairy", "goohawk"] and not (kind == "eagle" and flying) and not (self is Wild and kind in Wild.WET)
 func apart() -> void: # nobody walks or flies through anybody
 	if kind in SCHOOL: return
 	var still: bool = kind == "goohawk" and not flying or kind == "wiztrap" or main.mount == self

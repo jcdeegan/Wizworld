@@ -195,7 +195,7 @@ func paint_all() -> void:
 	if main.mode == "play": main.hobby.draw_play(self, W, H)
 	if speech_t > 0 and is_instance_valid(talker) and main.mode == "play": bubble(W, H)
 	if main.mode == "play" and not main.photo.up: reticle(W, H)
-	watching(W, H)
+	watching(W, H); idea(W, H)
 	if main.wheel_on and main.mode == "play": pages.wheel(W, H)
 	if sliding >= 0: slide()
 	if main.grab: caught(W, H)
@@ -325,7 +325,7 @@ func bar(W: float, H: float) -> void:
 	elif main.building:
 		name_ = Build.TOOLS[main.tool][1]; sub = Build.TOOLS[main.tool][2]
 		if main.tool == 6 and main.station > 0: var st: String = Craft.ORDER[main.station]; name_ = Craft.STATIONS[st][0]; sub = "Left: set it down. Right: another kind. Wheel: turn"
-	elif main.slot_spell() != "": name_ = Kit.SPELLS[main.slot_spell()][0]; sub = Kit.SPELLS[main.slot_spell()][3]
+	elif main.slot_spell() != "": name_ = Kit.SPELLS[main.slot_spell()][0]; sub = Kit.SPELLS[main.slot_spell()][3] if main.slot_spell() != "beside" else main.net.where_to()
 	else: name_ = "Staff"; sub = "Left: whack"
 	if main.building and main.tool == 0 and main.hand == "" and main.build.loose(): sub = "Start on a glowing end to carry on from there"
 	if main.build.drawing:
@@ -354,7 +354,7 @@ func building_now(W: float, H: float) -> void: # stations to choose from, and ho
 		text(Craft.about(k)[0], r.position + Vector2(56, 72), 13); pages.money(Craft.about(k)[1], r.position + Vector2(56, 94), 28 if Craft.about(k)[1].size() > 3 else 36, true, 10)
 
 const HOW := {"tyranthorn": "Left: swing. Jump and swing for a ring of fire", "bow": "Hold left to draw, let go to shoot. Right: another arrow", "fairybow": "Hold left to draw, let go. Most arrows cost nothing", "spear": "Hold left, let go to throw. Walk over it to get it back", "homespear": "Hold left, let go to throw. It comes back to you", "sharkspear": "Hold left, let go to throw. Three teeth", "glider": "Hold it and jump from somewhere high", "greedhammer": "Left: breaks stone, and gets three times as much", "vinerake": "Left: gather. Half of it grows straight back", "camera": "Right: look through it. Left: take a picture. P: album", "frame": "Left: hang your photograph on a wall. P: pick another", "steelsword": "Left: swing. Hits everything in front of you", "embersword": "Left: swing. What you hit goes on burning", "frostsword": "Left: swing. What you hit freezes for a moment", "stormsword": "Left: swing. Lightning follows, now and then", "steelhammer": "Left: break a boulder in one hit", "steelrake": "Left: gather everything in a wide circle", "woodspan": "Stand where it starts and point at where it ends. Left: build", "steelspan": "Stand where it starts and point at where it ends. Left: build", "rod": "Left: cast at open water", "brightrod": "Left: cast at open water. Fish cannot leave it alone", "rake": "Left: gather everything around the spot. Garden beds too", "rainrake": "Left: gather, and water garden beds", "fairyrake": "Left: gather twice as much", "hammer": "Left: break stone fast, or hit something", "stormhammer": "Left: hit it, and the sky hits it too", "quakehammer": "Left: break every stone around the spot", "wrench": "Left: turn furniture a little", "moonwrench": "Left: furniture comes back to you from afar", "sketchbook": "Left: draw the beast in front of you, or open the book"}
-const FEEL := {"backfire": "s_backfire", "decoy": "s_decoy", "runes": "s_runeflare", "eclipse": "s_eclipse", "swift": "s_gust", "float": "s_moonstep", "owl": "s_glow", "shade": "s_ink", "gills": "s_gills", "mend": "s_mend", "strong": "s_ember", "hard": "s_shell", "fin": "s_rush", "quick": "s_turnsun", "shine": "s_flare", "thorns": "s_thorns", "stride": "s_stride", "wing": "s_wing", "wind": "s_wind"}
+const FEEL := {"poison": "s_sporecloud", "clean": "s_clean", "party": "s_party", "backfire": "s_backfire", "decoy": "s_decoy", "runes": "s_runeflare", "eclipse": "s_eclipse", "swift": "s_gust", "float": "s_moonstep", "owl": "s_glow", "shade": "s_ink", "gills": "s_gills", "mend": "s_mend", "strong": "s_ember", "hard": "s_shell", "fin": "s_rush", "quick": "s_turnsun", "shine": "s_flare", "thorns": "s_thorns", "stride": "s_stride", "wing": "s_wing", "wind": "s_wind"}
 func feelings(H: float) -> void: # what is on you, and for how long
 	var l := []
 	if main.boost != "": l.append([main.boost, main.boost_t])
@@ -367,6 +367,21 @@ func feelings(H: float) -> void: # what is on you, and for how long
 		if p.distance_to(get_local_mouse_position()) < 17 and main.mode != "play": hover_say = "Shell" if l[i][0] == "shell" else Kit.BOOSTS[l[i][0]]
 		var s := int(l[i][1])
 		text("%d:%02d" % [s / 60, s % 60] if s > 59 else str(s), p + Vector2(0, 24), 12)
+func idea(W: float, H: float) -> void: # something you could make now, with what is in your satchel
+	if main.ideas.is_empty() or main.mode != "play" or main.building or main.fighting > 0: return
+	main.idea_t += get_process_delta_time()
+	var t: float = main.idea_t; var q: Array = main.ideas[0]
+	if t > 7.0: main.ideas.pop_front(); main.idea_t = 0.0; return
+	if t < 0.05 and not idea_rang: idea_rang = true; Kit.sfx("twinkle", -8, 1.15)
+	if t > 1.0: idea_rang = false
+	var u := 1.0 - pow(1.0 - clampf(t / 0.35, 0, 1), 3.0); u *= smoothstep(7.0, 6.6, t)
+	var w := maxf(maxf(wide(q[1], 19), wide(q[2], 14)), wide("You could make", 14)) + 122
+	var r := Rect2(W - (w + 18) * u, H * 0.40, w, 92)
+	pane(r, 0, 24); var c := r.position + Vector2(48, 46); draw_circle(c, 35, Color(0.03, 0.05, 0.2, 0.55)); draw_arc(c, 35, 0, TAU, 32, Color(1, 0.86, 0.45, 0.9), 2.5, true)
+	var pic := show_.pic(q[0]); var s := 29.0 + sin(t * 4.0) * 1.5
+	if pic: draw_texture_rect(pic, Rect2(c - Vector2(s, s), Vector2(s, s) * 2), false)
+	text("You could make", r.position + Vector2(96, 21), 14, Color(0.8, 0.86, 1), false); text(q[1], r.position + Vector2(96, 45), 19, Color(1, 0.93, 0.6), false); text(q[2], r.position + Vector2(96, 69), 14, Color.WHITE, false)
+var idea_rang := false
 func watching(W: float, H: float) -> void: # you are getting the hang of something
 	var s: Array = main.arts.study
 	if s[2] <= 0 or main.mode != "play": return

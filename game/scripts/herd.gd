@@ -14,11 +14,11 @@ var gone := {} # birthplace -> the day it died
 var tick := 0.0
 # Who lives where: kind, chance on each 40 m tile, how few, how many. JC chose the lands
 const LIVES := {
-	Biomes.HOME: [["goblin", 0.05, 1, 1]], Biomes.BEACH: [["crab", 0.45, 1, 3]], Biomes.MARSH: [["elk", 0.1, 1, 2], ["goblin", 0.07, 1, 2]], Biomes.JUNGLE: [["lion", 0.09, 1, 1]], Biomes.FIELDS: [["gnome", 0.2, 1, 2]],
-	Biomes.REDWOOD: [["fairy", 0.55, 1, 3], ["troll", 0.11, 1, 1], ["goblin", 0.06, 1, 2]], Biomes.FUNGI: [["shroomie", 0.24, 1, 2], ["goblin", 0.06, 1, 2]], Biomes.BEAN: [["porcubean", 0.32, 1, 2]], Biomes.SNOWPINE: [["yeti", 0.15, 1, 1]], Biomes.ICELAKE: [["angler", 0.2, 1, 1]],
-	Biomes.LAKE: [["sunfish", 0.45, 4, 6]], Biomes.OVERGROWN: [["wiztrap", 0.28, 1, 1], ["fairy", 0.06, 1, 1], ["goblin", 0.13, 1, 3]], Biomes.POND: [["snake", 0.4, 1, 2]],
+	Biomes.HOME: [["eagle", 0.05, 1, 1], ["goblin", 0.05, 1, 1], ["teenster", 0.03, 1, 1]], Biomes.BEACH: [["crab", 0.45, 1, 3], ["teenster", 0.06, 1, 1]], Biomes.MARSH: [["eagle", 0.045, 1, 1], ["elk", 0.1, 1, 2], ["goblin", 0.07, 1, 2], ["lili", 0.12, 1, 1], ["sporetail", 0.07, 1, 1]], Biomes.JUNGLE: [["eagle", 0.035, 1, 1], ["lion", 0.09, 1, 1]], Biomes.FIELDS: [["eagle", 0.11, 1, 1], ["gnome", 0.2, 1, 2], ["teenster", 0.14, 1, 2]],
+	Biomes.REDWOOD: [["eagle", 0.055, 1, 1], ["fairy", 0.55, 1, 3], ["troll", 0.11, 1, 1], ["goblin", 0.06, 1, 2], ["sporetail", 0.04, 1, 1]], Biomes.FUNGI: [["shroomie", 0.24, 1, 2], ["goblin", 0.06, 1, 2], ["sporetail", 0.12, 1, 1]], Biomes.BEAN: [["eagle", 0.05, 1, 1], ["porcubean", 0.32, 1, 2]], Biomes.SNOWPINE: [["eagle", 0.07, 1, 1], ["yeti", 0.15, 1, 1]], Biomes.ICELAKE: [["angler", 0.2, 1, 1]],
+	Biomes.LAKE: [["eagle", 0.08, 1, 1], ["sunfish", 0.45, 4, 6], ["lili", 0.12, 1, 2]], Biomes.OVERGROWN: [["eagle", 0.06, 1, 1], ["wiztrap", 0.28, 1, 1], ["fairy", 0.06, 1, 1], ["goblin", 0.13, 1, 3], ["sporetail", 0.1, 1, 1]], Biomes.POND: [["eagle", 0.08, 1, 1], ["snake", 0.4, 1, 2], ["lili", 0.3, 1, 2], ["teenster", 0.07, 1, 1]],
 	Biomes.DESERT: [["goblin", 0.05, 1, 2]], Biomes.OCEAN: [["fish", 0.5, 4, 7], ["shark", 0.09, 1, 1], ["squid", -1, 1, 1]], Biomes.TROPIC: [["tropic", 0.75, 4, 8], ["seahorse", 0.35, 1, 3], ["blobfish", -1, 1, 1]]} # -1: at most one in every 240 m
-const FIERCE := ["lion", "yeti", "wiztrap", "shark", "squid", "angler", "troll", "snake"]
+const FIERCE := ["lili", "sporetail", "lion", "yeti", "wiztrap", "shark", "squid", "angler", "troll", "snake"]
 
 func add(k: String, v: int, at: Vector3) -> Beast:
 	var b: Beast = Wild.new() if Wild.NAMES.has(k) else Beast.new()
@@ -30,7 +30,7 @@ func fits(k: String, q: Vector3) -> bool: # could it live exactly here?
 	var y: float = main.land.y(q.x, q.z)
 	if main.sites.holds(q, 2.0) or main.build.room_at(q) >= 0: return false
 	if k in Wild.WET:
-		if y > {"snake": -0.9, "sunfish": -1.7, "tropic": -2.2, "seahorse": -2.0, "angler": -2.6}.get(k, -4.0): return false
+		if y > {"lili": -1.5, "snake": -0.9, "sunfish": -1.7, "tropic": -2.2, "seahorse": -2.0, "angler": -2.6}.get(k, -4.0): return false
 		return k != "angler" or main.land.frozen(q.x, q.z)
 	if y < {"elk": 0.1, "crab": 0.3}.get(k, 1.2) or k == "crab" and y > 3.0 or main.land.slope(q.x, q.z) < 0.75: return false
 	return not main.nature.near(q, 3.4 if k == "wiztrap" else 1.6).any(func(d): return d.gone < 0 and Nature.big(d.k))
@@ -67,7 +67,7 @@ func nest(c: Vector2i) -> void: # who lives on this piece of land
 					p = on_land(at.x + r.randf_range(-6, 6), at.z + r.randf_range(-6, 6))
 					if not fits(q[0], p): continue
 				if gone.has(id) and main.days <= gone[id] or all.any(func(b): return b is Wild and b.id == id): continue
-				if q[0] == "goblin" and main.days == 0 and Vector2(p.x, p.z).length() < 70: continue # let them settle in first
+				if q[0] in ["goblin", "eagle"] and main.days == 0 and Vector2(p.x, p.z).length() < (70 if q[0] == "goblin" else 45): continue # let them settle in first
 				if q[0] in FIERCE and p.distance_to(main.player.position) < 24: continue # never right on top of you
 				gone.erase(id)
 				var b := add(q[0], v if q[0] in Beast.SCHOOL else v + i, p + Vector3(0, 1.5 if q[0] == "fairy" else 0.0, 0))
@@ -137,6 +137,17 @@ func populate(sd: int, s := {}) -> void:
 			var h: Vector3 = pick.call("blueapple", 12.0, 60.0 if i < 3 else 150.0, 14.0)
 			var b := add("goohawk", (i + sd) % 4, h)
 			b.position = b.spot(); b.perched = b.position
+	var at := func(from: float, to: float) -> Vector3: # an open spot, this far from the crash
+		for i in 60:
+			var a := r.randf() * TAU; var l := r.randf_range(from, to); var q := on_land(cos(a) * l, sin(a) * l)
+			if ok(q) and main.land.biome(q.x, q.z) == Biomes.HOME and main.land.slope(q.x, q.z) > 0.85 and not main.nature.near(q, 1.8).any(func(d): return d.gone < 0 and Nature.big(d.k)): return q
+		return Vector3.INF
+	for h in [at.call(19.0, 32.0), at.call(38.0, 62.0)]: # Thigs you can see from the crash, and more over the hill
+		if h != Vector3.INF: for k in 3: var q := on_land(h.x + cos(k * 2.1) * 2.2, h.z + sin(k * 2.1) * 2.2); if ok(q): add("thig", k, q)
+	for i in 3: var h: Vector3 = at.call(16.0, 42.0); if h != Vector3.INF: add("fairy", i + 1, h + Vector3(0, 1.4, 0))
+	if main.days < 3 and not gone.has("first,teen") and not all.any(func(b): return b.kind == "teenster"): # one curious neighbour
+		var h: Vector3 = at.call(44.0, 72.0)
+		if h != Vector3.INF: var w: Wild = add("teenster", 0, h); w.id = "first,teen"
 func pack() -> Dictionary:
 	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
 		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed, "who": b.who})}
@@ -157,6 +168,13 @@ func zap(b: Beast, at: Vector3) -> void: # a fairy defending itself
 	shot(b.position, at, 10.0, Color(Beast.FAY[b.v % 5][0]).lerp(Color.WHITE, 0.3), "spark", 0.3, false); Kit.sfx("zap", -2, 1.0, b.position, main.player.position)
 func goo(b: Beast, at: Vector3, yours: bool) -> void: # a Shroomie, at whatever is after you. Or at you
 	shot(b.mid() + Vector3(0, 0.1, 0), at, 15.0 if yours else 10.0, Color(0.72, 0.3, 1.0), "drop", 0.4, yours); shots[-1].acid = true; Kit.sfx("spew", -3, 1.6, b.position, main.player.position)
+func spore(b: Beast, from: Vector3, at: Vector3) -> void: # out of the tail. The middle one hangs in the air afterwards
+	for i in 3:
+		var side := (at - from).cross(Vector3.UP).normalized() * (i - 1) * 1.3
+		shot(from, at + side, 11.0 - absf(i - 1) * 1.5, Color(0.62, 0.22, 0.9) if i == 1 else Color(0.85, 0.15, 0.35), "smoke", 0.65 if i == 1 else 0.3, false)
+		if i == 1: shots[-1].spore = true; shots[-1].t = maxf(from.distance_to(at), 2.0) / 11.0
+	Kit.sfx("puff", 2, 0.8, b.position, main.player.position)
+func gel(b: Beast, from: Vector3, at: Vector3) -> void: shot(from, at, 13.0, Color(0.7, 0.95, 1.1), "drop", 0.3, false); Kit.sfx("squirt", 1, 1.0, b.position, main.player.position)
 func jaws(b: Beast) -> void: Kit.sfx("growl", 0, 0.5, b.position, main.player.position)
 func spit(b: Beast) -> void: # your Goohawk, at the demon
 	shot(b.mid(), main.demon.global_position, 17.0, Beast.GOO[b.v], "drop", 0.42, true); Kit.sfx("squelch", 0, 1.3, b.position, main.player.position)
@@ -207,4 +225,5 @@ func _process(dt: float) -> void:
 		if not done and main.ray(from, to, 1 | 2 | 4): done = true
 		s.n.global_position = to
 		if randf() < dt * 30: main.magic.burst(from, s.tint, 1, 0.4, "drop" if s.goo else "spark", 0.12)
+		if done and s.has("spore"): main.arts.spores(from + Vector3(0, 0.3, 0), -1); Kit.sfx("puff", 0, 1.0, to, main.player.position)
 		if done: main.magic.burst(to, s.tint, 9, 2.5, "drop" if s.goo else "spark"); s.n.queue_free(); shots.erase(s)

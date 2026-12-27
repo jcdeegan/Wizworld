@@ -273,6 +273,37 @@ func play(id: String) -> Callable: # sets the scene, and gives back what happens
 					var u := go(t, 0.4 + i * 0.12, 0.8 + i * 0.12) * (1 - go(t, 2.4, 2.7)); var w := go(t, 1.0 + i * 0.3, 1.25 + i * 0.3) * (1 - go(t, 1.3 + i * 0.3, 1.6 + i * 0.3))
 					l[i].t = t * 1.5 + i; l[i].flap(0.0, w); l[i].position = Vector3(-0.5 + i * 0.35, 0.4 + 0.8 * u, 0.75 - i * 0.6).lerp(at + Vector3(-0.3, 0.9, 0), w * 0.85); l[i].rotation.y = -PI / 2; big_(l[i], u * 0.34)
 				burst_(b, at + Vector3(0, 0.7, 0), t, 1.25, 1.0); d.rotation.z = -0.35 * go(t, 1.2, 1.35) * (1 - go(t, 2.0, 2.5))
+		"beside": # the other one stands far off, and then you do too
+			var d := Wizard.new(); set_.add_child(d)
+			var k := Wizard.blank(); k.robe = Wizard.CLOTH[5]; k.hatc = k.robe; k.beard = 3
+			d.wear(k, ImageTexture.create_from_image(Image.create_empty(160, 96, false, Image.FORMAT_RGBA8))); d.position = Vector3(1.75, 0, -0.35); d.rotation.y = PI / 2 + 0.3
+			var b := dots(20, Color(0.45, 1, 0.9), 0.3); var b2 := dots(20, Color(0.45, 1, 0.9), 0.3); var h := hoop(Color(0.45, 1, 0.9))
+			return func(t: float) -> void:
+				var u := go(t, 0.7, 0.95); var there := t > 0.95; var q := maxf(absf(1.0 - 2.0 * go(t, 0.7, 1.2)), 0.03)
+				cast(t); wiz.position = Vector3(0.75, 0, 0.1) if there else W0; wiz.scale = Vector3(q, 2.0 - q, q); d.position.y = absf(sin(go(t, 1.2, 1.7) * PI)) * 0.25
+				h.visible = t > 0.2 and t < 1.5; h.position = wiz.position + Vector3(0, 0.04, 0); big_(h, go(t, 0.2, 0.6) * (1 - go(t, 1.1, 1.5)) * 0.8); burst_(b, W0 + Vector3(0, 1, 0), t, 0.95, 0.9); burst_(b2, Vector3(0.75, 1, 0.1), t, 0.98, 0.9)
+		"lilypad":
+			var pad := wild("lily", Vector3(0.6, 0.05, 0.1), 1.7); var b := dots(20, Color(0.5, 1, 0.5), 0.26); var h := hoop(Color(0.4, 0.75, 1.0)); h.position = Vector3(0.6, 0.04, 0.1)
+			return func(t: float) -> void:
+				var u := go(t, 0.4, 0.8); var j := go(t, 1.0, 1.7); cast(t, 0.4); big_(pad, u * 1.7); big_(h, 0.9 + sin(t * 5.0) * 0.08); wiz.position = W0.lerp(Vector3(0.6, 0.12, 0.1), j) + Vector3(0, sin(j * PI) * 0.7 + (sin(t * 3.0) * 0.03 if j >= 1 else 0.0), 0); burst_(b, Vector3(0.6, 0.2, 0.1), t, 0.5, 0.9)
+		"sporecloud":
+			var d := thing("scarebeast", Vector3(1.3, 0, 0), 0.7, -PI / 2); var l := dots(11, Color(0.6, 0.25, 0.85), 1.25, "smoke"); var b := dots(14, Color(1, 0.5, 0.95), 0.12)
+			return func(t: float) -> void:
+				var u := go(t, 0.6, 1.0) * (1.0 - go(t, 2.4, 2.8)); cast(t, 0.5); d.rotation.z = sin(t * 24.0) * 0.08 * u
+				for i in l.size(): var o := ball_(i); l[i].visible = u > 0.03; l[i].position = Vector3(1.3, 0.45, 0) + o * Vector3(0.7, 0.5, 0.6) * u + Vector3(sin(t * 2 + i), cos(t * 1.7 + i), 0) * 0.08; l[i].scale = Vector3.ONE * maxf(u, 0.05)
+				burst_(b, Vector3(1.3, 0.8, 0), t, 0.65, 1.2)
+		"clean":
+			var d := thing("scarebeast", Vector3(1.3, 0, 0), 0.7, -PI / 2); var l := dots(26, Color(0.75, 0.97, 1.0), 0.2, "drop")
+			return func(t: float) -> void:
+				cast(t, 0.5); var f := go(t, 1.0, 1.4); d.rotation.z = -1.5 * f; d.position = Vector3(1.3 + 0.35 * f, sin(f * PI) * 0.4, 0)
+				for i in l.size(): var u := fposmod(t * 1.5 + r_(i), 1.0); l[i].visible = t > 0.45 and t < 1.7; l[i].position = Vector3(-0.6 + u * 2.1, 0.95 + sin(u * PI) * 0.35 - u * 0.4, (r_(i, 3) - 0.5) * 0.6 * u)
+		"party": # it creeps up behind you. It should not have
+			var d := thing("scarebeast", at, 0.7, PI / 2); var b := dots(20, Color(1, 0.75, 0.3), 0.32); var l := []
+			for i in 2: l.append(hoop(Color(1, 0.7, 0.3)))
+			return func(t: float) -> void:
+				cast(t); wiz.position = Vector3(0.4, 0, 0.1); var back := go(t, 1.35, 2.0); d.position = Vector3(-2.2, 0, 0).lerp(Vector3(-0.45, 0, 0.05), go(t, 0.3, 1.3)) + Vector3(-2.0 * back, sin(back * PI) * 0.9, 0); d.rotation.z = 2.6 * back
+				for i in 2: var u := (t - 1.3 - i * 0.18) / 0.7; l[i].visible = u > 0 and u < 1; l[i].position = Vector3(0.2, 0.8, 0.1); l[i].scale = Vector3.ONE * maxf(u * 2.4, 0.05)
+				burst_(b, Vector3(-0.3, 0.9, 0.05), t, 1.3, 1.1)
 		"backfire", "fumble", "snare", "decoy", "switch":
 			var c: Color = {"backfire": Color(0.8, 0.6, 1.0), "fumble": Color(1.0, 0.68, 0.3), "snare": Color(0.5, 1.0, 0.5), "decoy": Color(0.5, 0.75, 1.0), "switch": Color(0.4, 1.0, 0.9)}[id]
 			var d := Wizard.new(); set_.add_child(d)

@@ -32,6 +32,10 @@ static func leaves(g: Geo, m: String, at: Vector3, r: float, n: int, sd: int, co
 static func dress(b: Beast) -> void:
 	match b.kind:
 		"crab": crab(b)
+		"eagle": eagle(b)
+		"lili": lili(b)
+		"sporetail": sporetail(b)
+		"teenster": teenster(b)
 		"elk": elk(b)
 		"lion": lion(b)
 		"gnome": gnome(b)
@@ -48,6 +52,84 @@ static func dress(b: Beast) -> void:
 		"seahorse": seahorse(b)
 		"blobfish": blobfish(b)
 		_: fish(b)
+
+# ---------- the Mullet Eagle ----------
+const MULLETS := [Color(1.5, 1.12, 0.5), Color(0.95, 0.6, 0.28), Color(1.05, 0.38, 0.16)]
+static func eagle(b: Beast) -> void:
+	piece(b, "body", func(g: Geo) -> void: eagle_body(g, Vector3.ZERO, b.v % 3))
+	b.head.position = Vector3(0, 0.81, -0.09)
+	piece(b, "head", func(g: Geo) -> void: eagle_head(g, Vector3.ZERO), {}, b.head)
+	for s in [-1.0, 1.0]: limb(b, "wing%d" % int(s), func(g: Geo) -> void: eagle_wing(g, s), Vector3(s * 0.17, 0.62, 0.0))
+	for s in [-1.0, 1.0]: limb(b, "foot", func(g: Geo) -> void: eagle_foot(g, Vector3.ZERO), Vector3(s * 0.11, 0.19, 0.0))
+	limb(b, "mullet", func(g: Geo) -> void: eagle_mullet(g, Vector3.ZERO, b.v % 3), Vector3(0, 0.09, 0.12), {}, b.head)
+static func eagle_body(g: Geo, o: Vector3, v: int, stone := false) -> void:
+	var m := "rock" if stone else "plume"
+	var brown := Color.WHITE if stone else Color(0.62, 0.44, 0.32)
+	g.tube(m, [o + Vector3(0, 0.12, 0.05), o + Vector3(0, 0.22, 0.04), o + Vector3(0, 0.42, -0.01), o + Vector3(0, 0.62, -0.04), o + Vector3(0, 0.76, -0.08)], [0.07, 0.17, 0.225, 0.2, 0.11], 10, 2.0, brown)
+	for i in 5: # the tail, white
+		var a := (i - 2) * 0.2
+		g.quad("rock" if stone else "plume", o + Vector3(sin(a) * 0.05 - 0.05, 0.25, 0.13), o + Vector3(sin(a) * 0.05 + 0.05, 0.25, 0.13), o + Vector3(sin(a) * 0.45 + 0.06, 0.04, 0.42 - absf(a) * 0.12), o + Vector3(sin(a) * 0.45 - 0.06, 0.04, 0.42 - absf(a) * 0.12), o + Vector3(0, 5, -3), Vector2.ONE, Color.WHITE if stone else Color(1.5, 1.48, 1.4) * (0.94 + 0.05 * (i % 2)))
+	# a denim vest with the sleeves off, open in front
+	var d := "rock" if stone else "denim"
+	var dc: Color = Color(0.85, 0.85, 0.9) if stone else [Color.WHITE, Color(0.72, 0.76, 0.85), Color(1.15, 1.15, 1.2)][v]
+	var rows := [[0.27, 0.212, 0.035], [0.45, 0.246, -0.012], [0.6, 0.226, -0.04], [0.7, 0.168, -0.065]]
+	for i in 3:
+		for j in 13:
+			var a0 := lerpf(0.5, TAU - 0.5, j / 13.0); var a1 := lerpf(0.5, TAU - 0.5, (j + 1) / 13.0)
+			var q := func(r: Array, a: float) -> Vector3: return o + Vector3(sin(a) * r[1], r[0], -cos(a) * r[1] + r[2])
+			g.quad(d, q.call(rows[i + 1], a0), q.call(rows[i + 1], a1), q.call(rows[i], a1), q.call(rows[i], a0), o + Vector3(0, rows[i][0], 0), Vector2(0.4, 0.5), dc * (0.92 if j in [0, 12] else 1.0))
+	for s in [-1.0, 1.0]:
+		g.tri(d, o + Vector3(s * 0.05, 0.72, -0.2), o + Vector3(s * 0.15, 0.7, -0.2), o + Vector3(s * 0.12, 0.54, -0.27), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, o + Vector3(0, 0.6, 0.3), dc * 1.15) # the collar
+		for y in [0.34, 0.46]: g.ball("rock" if stone else "white", o + Vector3(s * 0.128, y, -0.212), Vector3.ONE * 0.014, 3, 5, 0, 1, 1, Color(1.0, 0.8, 0.35))
+	if not stone: for i in 14: var a := lerpf(-1.1, 1.1, i / 13.0); g.ball("white", o + Vector3(sin(a) * 0.15, 0.7 - cos(a) * 0.12, -0.1 - cos(a) * 0.145), Vector3.ONE * 0.016, 3, 5, 0, 1, 1, Color(1.0, 0.82, 0.3)) # and a gold chain
+static func eagle_head(g: Geo, o: Vector3, stone := false) -> void:
+	var m := "rock" if stone else "plume"
+	var w := Color(1.1, 1.1, 1.15) if stone else Color(2.1, 2.08, 2.02)
+	g.tube(m, [o + Vector3(0, -0.12, 0.01), o + Vector3(0, -0.02, 0)], [0.135, 0.115], 9, 1.0, w); g.ball(m, o + Vector3(0, 0.07, 0), Vector3(0.135, 0.13, 0.15), 6, 10, 0, 1, 1.6, w)
+	var y := Color(0.9, 0.9, 0.95) if stone else Color(1.0, 0.72, 0.12)
+	var k := "rock" if stone else "skin"
+	g.tube(k, [o + Vector3(0, 0.06, -0.11), o + Vector3(0, 0.075, -0.2), o + Vector3(0, 0.04, -0.275), o + Vector3(0, -0.045, -0.285)], [0.062, 0.056, 0.036, 0.003], 7, 0.6, y); g.tube(k, [o + Vector3(0, 0.01, -0.1), o + Vector3(0, 0.0, -0.21)], [0.036, 0.014], 5, 0.5, y * 0.85)
+	# aviators
+	var gold := Color(0.95, 0.75, 0.3) if not stone else Color(0.7, 0.7, 0.75)
+	for s in [-1.0, 1.0]:
+		g.ball("rock" if stone else "white", o + Vector3(s * 0.07, 0.088, -0.122), Vector3(0.056, 0.05, 0.024), 5, 10, 0, 1, 1, Color(0.45, 0.45, 0.5) if stone else Color(0.09, 0.07, 0.06)); g.tube(k, [o + Vector3(s * 0.118, 0.105, -0.11), o + Vector3(s * 0.145, 0.105, 0.03)], [0.008, 0.007], 4, 1, gold)
+		if not stone: g.quad("white", o + Vector3(s * 0.07 - 0.03, 0.118, -0.147), o + Vector3(s * 0.07 - 0.004, 0.118, -0.149), o + Vector3(s * 0.07 - 0.018, 0.078, -0.149), o + Vector3(s * 0.07 - 0.04, 0.082, -0.146), o + Vector3(0, 0.1, 3), Vector2.ONE, Color(0.75, 0.6, 0.5))
+		g.tube("rock" if stone else "skin", [o + Vector3(s * 0.035, 0.145, -0.135), o + Vector3(s * 0.115, 0.17, -0.11)], [0.016, 0.012], 5, 1, w * 0.95 if stone else Color(1, 0.98, 0.94)) # a stern brow
+	g.tube(k, [o + Vector3(-0.03, 0.112, -0.142), o + Vector3(0.03, 0.112, -0.142)], [0.008, 0.008], 4, 1, gold)
+	# a red headband, no stars and no stripes
+	if not stone:
+		var pts := []
+		for i in 17: var a := i * TAU / 16.0; pts.append(o + Vector3(sin(a) * 0.137, 0.148 + 0.012 * cos(a), cos(a) * 0.15))
+		g.tube("cloth", pts, pts.map(func(_x): return 0.02), 5, 3, Color(0.95, 0.16, 0.12))
+static func eagle_mullet(g: Geo, o: Vector3, v: int, stone := false) -> void: # short in front, all of it in the back
+	var c: Color = Color(0.8, 0.8, 0.85) if stone else MULLETS[v]
+	var m := "rock" if stone else "hair"
+	g.ball(m, o + Vector3(0, 0.062, -0.1), Vector3(0.122, 0.078, 0.125), 5, 9, 0.04, v + 2, 1.5, c) # a flat top, over the headband
+	for i in 6: g.tube(m, [o + Vector3((i - 2.5) * 0.034, 0.1, -0.17), o + Vector3((i - 2.5) * 0.04, 0.118 + 0.012 * (i % 2), -0.222), o + Vector3((i - 2.5) * 0.044, 0.09 + 0.02 * (i % 2), -0.25)], [0.026, 0.022, 0.003], 5, 1, c * (0.9 + 0.08 * (i % 2)))
+	for row in 2:
+		for i in 7:
+			var a := (i - 3) * 0.3
+			var s := o + Vector3(sin(a) * 0.115, 0.03 - row * 0.05, cos(a) * 0.05 - 0.01 + row * 0.015)
+			var l := 0.42 - row * 0.05 - absf(a) * 0.09
+			g.tube(m, [s, s + Vector3(sin(a) * 0.045, -l * 0.35, 0.075), s + Vector3(sin(a) * 0.075, -l * 0.75, 0.085), s + Vector3(sin(a) * 0.12, -l, 0.15 - 0.02 * (i % 2))], [0.045, 0.05, 0.037, 0.004], 5, 1.5, c * (0.84 + 0.1 * ((i + row) % 3)))
+static func eagle_wing(g: Geo, s: float) -> void:
+	var c := Color(0.62, 0.44, 0.32)
+	g.tube("plume", [Vector3.ZERO, Vector3(s * 0.32, 0.04, -0.04), Vector3(s * 0.62, 0.0, 0.0)], [0.07, 0.055, 0.02], 6, 1.5, c * 1.1)
+	for k in 10: # long separate feathers, spread like fingers at the end
+		var u := k / 9.0
+		var root := Vector3(s * (0.06 + u * 0.52), 0.02, 0.0)
+		var tip := root + Vector3(s * (0.02 + u * u * 0.42), -0.02, 0.44 - u * u * 0.3)
+		var w := Vector3(s * 0.052, 0, 0.0 + u * 0.035)
+		g.quad("plume", root - w * 0.8, root + w * 0.8, tip + w * 0.75, tip - w * 0.75, Vector3(0, -9, 0), Vector2.ONE, c * (0.8 + 0.12 * (k % 2)) * (1.0 - u * 0.2))
+static func eagle_folded(g: Geo, s: float) -> void: # for the statue
+	for k in 6: g.quad("rock", Vector3(s * 0.2, 1.1 - k * 0.03, -0.1 + k * 0.05), Vector3(s * 0.25, 1.08 - k * 0.03, -0.02 + k * 0.05), Vector3(s * 0.24, 0.62 - k * 0.012, 0.06 + k * 0.055), Vector3(s * 0.2, 0.64 - k * 0.012, 0.0 + k * 0.05), Vector3(-s * 3, 1, 0), Vector2.ONE, Color.WHITE * (0.85 + 0.1 * (k % 2)))
+static func eagle_foot(g: Geo, o: Vector3, stone := false) -> void:
+	var m := "rock" if stone else "skin"
+	var y := Color(0.9, 0.9, 0.95) if stone else Color(1.0, 0.72, 0.12)
+	g.tube("rock" if stone else "plume", [o + Vector3(0, 0.12, 0.03), o + Vector3(0, -0.05, 0.0)], [0.095, 0.05], 7, 1, Color.WHITE if stone else Color(0.62, 0.44, 0.32)); g.tube(m, [o + Vector3(0, -0.04, 0), o + Vector3(0, -0.165, 0)], [0.03, 0.026], 5, 0.5, y)
+	for a in [-0.6, 0.0, 0.6, PI]:
+		var d := Vector3(sin(a), 0, -cos(a)); var l := 0.13 if a < 3 else 0.09
+		g.tube(m, [o + Vector3(0, -0.165, 0), o + d * l + Vector3(0, -0.168, 0)], [0.024, 0.02], 5, 0.5, y); g.tube(m, [o + d * l + Vector3(0, -0.162, 0), o + d * (l + 0.045) + Vector3(0, -0.15, 0), o + d * (l + 0.07) + Vector3(0, -0.185, 0)], [0.018, 0.013, 0.002], 4, 0.4, y * 0.3 if not stone else y * 0.7)
 
 # ---------- on land ----------
 static func crab(b: Beast) -> void:
@@ -487,3 +569,152 @@ static func blobfish(b: Beast) -> void: # it has had enough
 			g.ball("white", Vector3(s * 0.17, 0.37, -0.29), Vector3(0.052, 0.058, 0.04), 4, 7); g.ball("white", Vector3(s * 0.165, 0.355, -0.322), Vector3(0.028, 0.034, 0.018), 3, 6, 0, 1, 1, Color(0.05, 0.04, 0.08)); g.tube("skin", [Vector3(s * 0.1, 0.44, -0.29), Vector3(s * 0.24, 0.39, -0.27)], [0.024, 0.026], 5, 1, c * 0.88))
 	for s in [-1.0, 1.0]: limb(b, "fin%d" % int(s), func(g: Geo) -> void: g.quad("skin", Vector3.ZERO, Vector3(s * 0.2, 0.0, -0.05), Vector3(s * 0.24, -0.05, 0.16), Vector3(0, -0.02, 0.16), Vector3(0, -9, 0), Vector2.ONE, c * 0.86), Vector3(s * 0.42, 0.14, 0.02))
 	limb(b, "tail", func(g: Geo) -> void: fin(g, Vector3.ZERO, Vector3(0, 0.16, 0.2), Vector3(0, -0.08, 0.22), c * 0.88, "skin"), Vector3(0, 0.12, 0.76))
+
+# ---------- three from JC's notebook, December 27, 2026 ----------
+static func leaf(g: Geo, at: Vector3, out: Vector3, l: float, col: Color) -> void: # a pointed leaf with a fold down the middle
+	var w := out.cross(Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT).normalized() * l * 0.32
+	var up := w.cross(out).normalized() * l * 0.12
+	var m := at + out * l * 0.45
+	for s in [-1.0, 1.0]: g.tri("white", at, m + w * s + up, at + out * l, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, at - up * 40, col * (1.0 if s > 0 else 0.8)); g.tri("white", at, m, m + w * s + up, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, at + up * 40, col * 0.7)
+const VINE := Color(0.85, 1.35, 0.5)
+static func lili(b: Beast) -> void: # from above it is only a lily pad. Everything else hangs below
+	for s in [-1.0, 1.0]: limb(b, "pad%d" % int(s), func(g: Geo) -> void: # two halves, so that it can close
+		var n := 11
+		for i in n:
+			var p := []
+			for k in 2:
+				var a := lerpf(0.0, PI - 0.34, float(i + k) / n); var r := 0.82 * (1.0 + 0.025 * sin(a * 9.0)) * (1.0 - 0.1 * smoothstep(2.2, 2.8, a))
+				p.append(Vector3(sin(a) * r * s, 0.0, cos(a) * r))
+			var o := Vector3(0, 0, 0)
+			var rim := Vector3(0, 0.035, 0)
+			var uv := func(q: Vector3) -> Vector2: return Vector2(q.x, q.z) * 0.6 + Vector2(0.5, 0.5)
+			g.tri("leaf_pad", o + rim * 0.4, p[0] + rim, p[1] + rim, uv.call(o), uv.call(p[0]), uv.call(p[1]), Vector3(0, -9, 0), Color(1.0, 1.0, 1.0) * (0.92 + 0.12 * (i % 2)))
+			g.tri("flesh", o - rim * 0.3, p[0], p[1], uv.call(o), uv.call(p[0]), uv.call(p[1]), Vector3(0, 9, 0), Color(0.95, 0.3, 0.42) * (0.9 + 0.12 * (i % 2)))
+			g.quad("leaf_pad", p[0], p[1], p[1] + rim, p[0] + rim, Vector3.ZERO, Vector2(0.2, 0.1), Color(0.7, 0.85, 0.55))
+			g.tube("white", [o + rim * 0.5, p[0] * 0.93 + rim * 1.05], [0.012, 0.004], 3, 1, Color(0.62, 0.86, 0.42)) # veins
+			for k in 2: var th: Vector3 = (p[0] as Vector3).lerp(p[1], 0.25 + k * 0.5) * 0.95; g.tube("teeth", [th, th * 0.93 - Vector3(0, 0.12, 0)], [0.02, 0.002], 4, 1, Color(1.0, 0.95, 0.75))
+		, Vector3.ZERO)
+	piece(b, "spine", func(g: Geo) -> void:
+		g.ball("bark", Vector3(0, -0.06, 0), Vector3(0.09, 0.09, 0.09), 4, 7, 0.1, 2, 1, VINE)
+		g.tube("bark", [Vector3(0, -0.02, 0), Vector3(0.035, -0.3, 0.02), Vector3(-0.02, -0.62, -0.02), Vector3(0.02, -0.88, 0.015), Vector3(0, -1.08, 0)], [0.05, 0.043, 0.046, 0.04, 0.05], 6, 3, VINE); g.tube("bark", [Vector3(0.04, -0.1, 0.03), Vector3(-0.05, -0.35, 0.03), Vector3(0.05, -0.6, -0.03), Vector3(-0.04, -0.85, 0.03), Vector3(0.03, -1.05, 0)], [0.018, 0.02, 0.02, 0.018, 0.014], 4, 3, VINE * 0.75) # a thinner one winds round it
+		for i in 7: var a: float = i * 2.4; leaf(g, Vector3(0, -0.24 - i * 0.12, 0), Vector3(cos(a), 0.35, sin(a)).normalized(), 0.17 + 0.03 * (i % 3), Color(0.3, 0.62, 0.2)))
+	for s in [-1.0, 1.0]: limb(b, "arm%d" % int(s), func(g: Geo) -> void:
+		g.tube("bark", [Vector3.ZERO, Vector3(s * 0.02, -0.22, 0.02), Vector3(0, -0.44, 0)], [0.036, 0.028, 0.032], 5, 2, VINE * 0.95)
+		for i in 2: leaf(g, Vector3(0, -0.13 - i * 0.2, 0), Vector3(s * (1 if i else -0.6), 0.3, 0.4 - i * 0.8).normalized(), 0.18, Color(0.36, 0.7, 0.24)), Vector3(s * 0.05, -0.12, 0))
+	for i in 2: limb(b, "fore%d" % i, func(g: Geo) -> void:
+		var s := -1.0 if i == 0 else 1.0
+		g.tube("bark", [Vector3.ZERO, Vector3(-s * 0.02, -0.2, 0), Vector3(0, -0.42, 0)], [0.03, 0.022, 0.026], 5, 2, VINE * 0.95); leaf(g, Vector3(0, -0.2, 0), Vector3(-s, 0.2, 0.2).normalized(), 0.16, Color(0.36, 0.7, 0.24))
+		for k in 4: var a: float = (k - 1.5) * 0.42; g.tube("bark", [Vector3(0, -0.4, 0), Vector3(sin(a) * 0.12, -0.52, -0.03), Vector3(sin(a) * 0.17, -0.66 + absf(a) * 0.05, -0.1)], [0.014, 0.011, 0.002], 4, 1, VINE * 0.8), Vector3(0, -0.43, 0), {}, b.limbs[2 + i])
+	for s in [-1.0, 1.0]: limb(b, "leg%d" % int(s), func(g: Geo) -> void:
+		g.tube("bark", [Vector3.ZERO, Vector3(s * 0.05, -0.25, 0.01), Vector3(s * 0.04, -0.5, 0)], [0.044, 0.034, 0.038], 5, 2, VINE * 0.9); g.ball("bark", Vector3(s * 0.04, -0.5, 0), Vector3.ONE * 0.046, 3, 6, 0, 1, 1, VINE * 0.8)
+		for i in 2: leaf(g, Vector3(s * 0.03, -0.15 - i * 0.22, 0), Vector3(s * (1 if i == 0 else -1), 0.25, 0.3).normalized(), 0.2, Color(0.3, 0.62, 0.2)), Vector3(s * 0.03, -1.05, 0))
+	for i in 2: limb(b, "shin%d" % i, func(g: Geo) -> void:
+		var s := -1.0 if i == 0 else 1.0
+		g.tube("bark", [Vector3.ZERO, Vector3(-s * 0.02, -0.25, 0.02), Vector3(0, -0.52, 0), Vector3(0, -0.56, -0.06), Vector3(s * 0.02, -0.6, -0.22)], [0.036, 0.026, 0.026, 0.03, 0.008], 5, 2, VINE * 0.85); g.tube("bark", [Vector3(0, -0.53, 0), Vector3(-s * 0.06, -0.6, -0.15)], [0.02, 0.004], 4, 1, VINE * 0.75)
+		leaf(g, Vector3(0, -0.24, 0), Vector3(s, 0.3, -0.2).normalized(), 0.18, Color(0.36, 0.7, 0.24)), Vector3((-1.0 if i == 0 else 1.0) * 0.04, -0.5, 0), {}, b.limbs[6 + i])
+	for i in 2: var q := -1.0 if i == 0 else 1.0; b.limbs[2 + i].rotation.z = q * 0.5; b.limbs[4 + i].rotation.z = -q * 0.25; b.limbs[6 + i].rotation.z = q * 0.26; b.limbs[8 + i].rotation.z = -q * 0.2
+
+static func sporetail(b: Beast) -> void: # mostly black, with red and dark purple. It never stops grinning
+	var c := Color(0.17, 0.145, 0.2)
+	var pur := Color(0.34, 0.13, 0.46)
+	var red := Color(0.85, 0.09, 0.12)
+	piece(b, "body", func(g: Geo) -> void:
+		g.tube("whitefur", [Vector3(0, 0.5, -0.62), Vector3(0, 0.52, -0.42), Vector3(0, 0.5, -0.1), Vector3(0, 0.44, 0.3), Vector3(0, 0.42, 0.62), Vector3(0, 0.42, 0.76)], [0.11, 0.2, 0.215, 0.19, 0.16, 0.08], 9, 3, c)
+		for i in 13: # hooked spines, the tallest over the shoulders
+			var u := i / 12.0; var z := lerpf(-0.52, 0.7, u); var y := lerpf(0.7, 0.55, u); var h := lerpf(0.34, 0.14, u) * (1.0 if i % 2 else 0.72); var x := 0.05 * (1 if i % 2 else -1)
+			g.tube("skin", [Vector3(x, y - 0.06, z), Vector3(x * 1.3, y + h * 0.55, z + h * 0.18), Vector3(x * 1.3, y + h * 0.9, z + h * 0.55)], [0.045, 0.028, 0.012], 5, 1, pur); g.tube("skin", [Vector3(x * 1.3, y + h * 0.88, z + h * 0.52), Vector3(x * 1.1, y + h, z + h * 0.95)], [0.013, 0.001], 4, 1, red)
+		for i in 44: # rough fur, combed back
+			var a: float = i * 2.4; var z := lerpf(-0.5, 0.66, i / 43.0); var r := lerpf(0.21, 0.155, i / 43.0); var o := Vector3(sin(a) * r, 0.49 - 0.07 * i / 43.0 + cos(a) * r, z)
+			tuft(g, "whitefur", o, Vector3(cos(a), -sin(a), 0) * 0.055, o + Vector3(sin(a) * 0.06, cos(a) * 0.05 - 0.03, 0.2), c * (0.75 + 0.35 * (i % 3)) if i % 5 else pur * 0.8))
+	b.head.position = Vector3(0, 0.62, -0.7)
+	piece(b, "head", func(g: Geo) -> void:
+		var R := Vector3(0.3, 0.27, 0.235)
+		var on := func(x: float, y: float, k := 1.0) -> Vector3: return Vector3(x, y, -R.z * sqrt(maxf(1.0 - x * x / (R.x * R.x) - y * y / (R.y * R.y), 0.04)) * k)
+		g.ball("whitefur", Vector3.ZERO, R, 8, 12, 0.0, 1, 1.5, c * 1.15); g.ball("whitefur", Vector3(0, -0.13, -0.03), Vector3(0.235, 0.15, 0.2), 6, 10, 0, 1, 1.2, c * 1.15)
+		for s in [-1.0, 1.0]:
+			g.ball("whitefur", Vector3(s * 0.185, 0.185, 0.0), Vector3(0.105, 0.115, 0.09), 5, 8, 0, 1, 1, c * 1.15); g.ball("skin", Vector3(s * 0.185, 0.2, -0.055), Vector3(0.055, 0.065, 0.045), 4, 7, 0, 1, 1, pur) # two round lumps for ears
+			var e: Vector3 = on.call(s * 0.125, 0.045)
+			g.ball("skin", e + Vector3(0, 0, 0.012), Vector3(0.098, 0.136, 0.04), 6, 11, 0, 1, 1, red * 0.75); g.ball("white", e, Vector3(0.082, 0.118, 0.046), 6, 11, 0, 1, 1, Color(0.02, 0.01, 0.025)) # enormous eyes, nothing in them
+			g.ball("white", on.call(s * 0.024, -0.062, 1.03), Vector3(0.01, 0.017, 0.012), 3, 5, 0, 1, 1, Color(0.02, 0.0, 0.02))
+		var line := []
+		for i in 15: # a crooked grin, much higher on one side
+			var x := lerpf(-0.185, 0.245, i / 14.0); line.append(Vector3(x, -0.115 - 0.055 * cos((x + 0.05) * 7.0) + 0.15 * smoothstep(0.05, 0.245, x), 0))
+		for i in 14:
+			var a: Vector3 = line[i]; var d: Vector3 = line[i + 1]; var w0 := 0.045 * sin(PI * clampf(i / 14.0 + 0.04, 0, 1)) + 0.012; var w1 := 0.045 * sin(PI * clampf((i + 1) / 14.0 - 0.02, 0, 1)) + 0.012
+			var f := func(q: Vector3, dy: float, out: float) -> Vector3: var z := minf(on.call(q.x, q.y + dy).z, -0.03 - 0.2 * sqrt(maxf(1.0 - pow(q.x / 0.235, 2.0) - pow((q.y + dy + 0.13) / 0.15, 2.0), 0.0))); return Vector3(q.x, q.y + dy, z - out)
+			g.quad("white", f.call(a, w0, 0.008), f.call(d, w1, 0.008), f.call(d, -w1, 0.008), f.call(a, -w0, 0.008), Vector3.ZERO, Vector2.ONE, Color(0.36, 0.02, 0.05))
+			var m := a.lerp(d, 0.5)
+			g.tri("white", f.call(a, w0, 0.014), f.call(d, w1, 0.014), f.call(m, -w0 * 0.75, 0.02), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3.ZERO, Color(0.93, 0.88, 0.76)); g.tri("white", f.call(a.lerp(m, -0.6), -w0, 0.012), f.call(a.lerp(m, 0.8), -w0, 0.012), f.call(a, w0 * 0.55, 0.016), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3.ZERO, Color(0.8, 0.73, 0.6))
+		for i in 12: var a := lerpf(-1.9, 1.9, i / 11.0); var o := Vector3(sin(a) * 0.26, cos(a) * 0.22 - 0.02, 0.08); tuft(g, "whitefur", o, Vector3(cos(a), -sin(a), 0) * 0.07, o * 1.15 + Vector3(0, -0.02, 0.2), c * (0.8 + 0.3 * (i % 2))), {}, b.head)
+	for i in 4:
+		var s := -1.0 if i % 2 else 1.0; var back := i > 1
+		limb(b, "thigh%d" % i, func(g: Geo) -> void: g.tube("whitefur", [Vector3(0, 0.07, 0), Vector3(0, -0.08, 0.05 if not back else -0.05), Vector3(0, -0.2, 0.1 if not back else -0.1)], [0.105, 0.088, 0.05], 7, 1.5, c * 1.1); tuft(g, "whitefur", Vector3(0, -0.15, 0.1), Vector3(0.05, 0, 0), Vector3(0, -0.2, 0.26), c), Vector3(s * 0.16, 0.44, 0.5 if back else -0.36))
+	for i in 4:
+		var back := i > 1
+		limb(b, "paw%d" % int(back), func(g: Geo) -> void:
+			g.tube("whitefur", [Vector3.ZERO, Vector3(0, -0.13, -0.07 if not back else 0.06), Vector3(0, -0.2, -0.1 if not back else 0.0)], [0.05, 0.04, 0.045], 6, 1, c * 1.1); g.ball("whitefur", Vector3(0, -0.2, -0.16 if not back else -0.05), Vector3(0.07, 0.042, 0.11), 4, 7, 0, 1, 1, c * 1.2)
+			for k in 3: var z := -0.24 if not back else -0.13; g.tube("skin", [Vector3((k - 1) * 0.042, -0.2, z), Vector3((k - 1) * 0.05, -0.2, z - 0.05), Vector3((k - 1) * 0.052, -0.236, z - 0.085)], [0.017, 0.013, 0.001], 4, 1, red), Vector3(0, -0.2, 0.1 if not back else -0.1), {}, b.limbs[i])
+	var on: Node3D = b.body
+	for k in 5: # the tail curls right over
+		on = limb(b, "tail%d" % k, func(g: Geo) -> void:
+			var r := 0.085 - k * 0.008
+			g.tube("whitefur", [Vector3(0, 0, -0.03), Vector3(0, 0, 0.12), Vector3(0, 0, 0.24)], [r, r, r - 0.008], 7, 1.2, c * 1.05)
+			for i in 6: var a: float = i * TAU / 6 + k; tuft(g, "whitefur", Vector3(cos(a) * r, sin(a) * r, 0.06 + 0.02 * i), Vector3(-sin(a), cos(a), 0) * 0.045, Vector3(cos(a) * (r + 0.07), sin(a) * (r + 0.07), 0.24), c * (0.8 + 0.4 * (i % 2)) if i != 2 else pur)
+			if k < 4: return
+			for i in 9: # a mouth of its own, all jags
+				var a0 := i * TAU / 9; var a1 := (i + 1) * TAU / 9; var u := func(a: float, q: float, z: float) -> Vector3: return Vector3(cos(a) * q, sin(a) * q, z)
+				g.quad("skin", u.call(a0, 0.05, 0.2), u.call(a1, 0.05, 0.2), u.call(a1, 0.15, 0.4), u.call(a0, 0.15, 0.4), Vector3(0, 0, 0.3), Vector2.ONE, pur * (1.0 + 0.2 * (i % 2))); g.tri("skin", u.call(a0, 0.15, 0.4), u.call(a1, 0.15, 0.4), u.call((a0 + a1) / 2, 0.205, 0.54), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3(0, 0, 0.45), red)
+				g.tri("skin", u.call(a0, 0.145, 0.4), u.call(a1, 0.145, 0.4), Vector3(0, 0, 0.24), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector3(0, 0, -9), Color(0.55, 0.05, 0.12) * (1.0 + 0.3 * (i % 2)))
+			for i in 5: g.ball("skin", Vector3(cos(i * 1.3) * 0.045, sin(i * 1.3) * 0.045, 0.32 + 0.012 * i), Vector3.ONE * 0.026, 3, 6, 0, 1, 1, Color(0.75, 0.45, 0.95)), Vector3(0, 0.43, 0.7) if k == 0 else Vector3(0, 0, 0.225), {}, on)
+		on.rotation.x = [-0.05, -0.5, -0.75, -0.8, -0.55][k]
+
+static func teenster(b: Beast) -> void: # JC's Teenster: four human legs, two spare hands, a ponytail and a pump for hand sanitizer
+	var c: Color = [Color(1.12, 0.84, 0.68), Color(0.82, 0.55, 0.4), Color(1.22, 0.96, 0.82), Color(0.58, 0.38, 0.28)][b.v % 4]
+	var hr: Color = [Color(0.2, 0.13, 0.11), Color(0.13, 0.1, 0.1), Color(0.62, 0.42, 0.18), Color(0.1, 0.08, 0.09)][b.v % 4]
+	piece(b, "body", func(g: Geo) -> void:
+		g.tube("skin", [Vector3(0, 1.12, 0.74), Vector3(0, 1.12, 0.62), Vector3(0, 1.12, 0.42), Vector3(0, 1.08, 0.1), Vector3(0, 1.1, -0.2), Vector3(0, 1.18, -0.42), Vector3(0, 1.32, -0.58), Vector3(0, 1.5, -0.68), Vector3(0, 1.66, -0.72)], [0.06, 0.2, 0.25, 0.22, 0.235, 0.235, 0.17, 0.115, 0.1], 10, 3, c)
+		for i in 7: var a: float = (i - 3) * 0.42; tuft(g, "hair", Vector3(sin(a) * 0.03, 1.2, 0.7), Vector3(cos(a), 0, 0) * 0.04, Vector3(sin(a) * 0.16, 1.27 + cos(a) * 0.14, 0.86 + 0.03 * (i % 2)), hr * (1.0 + 0.4 * (i % 2)))) # a scrap of a tail
+	b.head.position = Vector3(0, 1.72, -0.73)
+	piece(b, "head", func(g: Geo) -> void:
+		g.ball("skin", Vector3(0, 0.1, 0.0), Vector3(0.155, 0.185, 0.18), 7, 10, 0, 1, 1.4, c); g.ball("skin", Vector3(0, -0.02, -0.06), Vector3(0.115, 0.11, 0.125), 6, 9, 0, 1, 1.2, c) # skull and chin
+		g.tube("skin", [Vector3(0, 0.12, -0.15), Vector3(0, 0.055, -0.215), Vector3(0, 0.02, -0.285)], [0.022, 0.036, 0.012], 5, 0.5, c * 1.06); g.tube("skin", [Vector3(0, 0.022, -0.28), Vector3(0, 0.004, -0.17)], [0.018, 0.045], 5, 0.5, c * 0.92) # a nose like a coat hook
+		var lip := Color(0.95, 0.38, 0.46)
+		for k in 2: # lips, and a lot of them
+			var y := -0.045 - k * 0.048; g.tube("skin", [Vector3(-0.1, -0.062, -0.12), Vector3(-0.055, y + (0.012 if k == 0 else -0.008), -0.205), Vector3(0, y - 0.004, -0.235 + 0.012 * k), Vector3(0.055, y + (0.012 if k == 0 else -0.008), -0.205), Vector3(0.1, -0.062, -0.12)], [0.008, 0.03, 0.034, 0.03, 0.008], 6, 1, lip * (1.0 if k else 0.85))
+		g.tube("white", [Vector3(-0.085, -0.066, -0.17), Vector3(0, -0.07, -0.242), Vector3(0.085, -0.066, -0.17)], [0.004, 0.007, 0.004], 4, 1, Color(0.3, 0.06, 0.1))
+		for s in [-1.0, 1.0]:
+			var e := Vector3(s * 0.078, 0.115, -0.148)
+			g.ball("white", e, Vector3(0.048, 0.04, 0.03), 5, 9, 0, 1, 1, Color(1.0, 0.99, 0.96)); g.ball("white", e + Vector3(s * 0.004, -0.002, -0.022), Vector3(0.024, 0.027, 0.013), 4, 8, 0, 1, 1, Color(0.05, 0.03, 0.04)); g.ball("white", e + Vector3(-0.008, 0.012, -0.034), Vector3.ONE * 0.007, 2, 4)
+			g.tube("skin", [e + Vector3(-0.046, 0.016, -0.012), e + Vector3(0, 0.039, -0.024), e + Vector3(0.046, 0.016, -0.012)], [0.01, 0.015, 0.01], 5, 1, c * 0.8)
+			for k in 6: var a: float = (k - 2.5) * 0.36 + s * 0.25; g.tube("white", [e + Vector3(sin(a) * 0.042, 0.032 * cos(a) + 0.004, -0.024), e + Vector3(sin(a) * 0.066, 0.052 * cos(a) + 0.018, -0.056), e + Vector3(sin(a) * 0.084, 0.06 * cos(a) + 0.036, -0.066)], [0.006, 0.005, 0.001], 4, 1, Color(0.05, 0.03, 0.04)) # lashes
+			g.tube("hair", [e + Vector3(-s * 0.04, 0.082, -0.01), e + Vector3(s * 0.008, 0.098, -0.008), e + Vector3(s * 0.05, 0.08, 0.018)], [0.007, 0.012, 0.005], 4, 1, hr)
+			g.ball("skin", Vector3(s * 0.155, 0.075, 0.015), Vector3(0.022, 0.045, 0.032), 4, 6, 0, 1, 1, c * 0.95); g.ball("white", Vector3(s * 0.165, 0.022, 0.012), Vector3.ONE * 0.012, 3, 5, 0, 1, 1, Color(1.0, 0.8, 0.3))
+		# pulled back so tight that it shines
+		for i in 6:
+			for j in 12:
+				var q := func(u: float, w: float) -> Vector3: var ph: float = u / 6.0 * 1.35; var a: float = w / 12.0 * TAU; return Vector3(sin(a) * 0.172 * sin(ph), 0.12 + cos(a) * 0.19 * sin(ph), 0.2 * cos(ph))
+				g.quad("hair", q.call(i, j), q.call(i, j + 1), q.call(i + 1, j + 1), q.call(i + 1, j), Vector3(0, 0.1, 0), Vector2(0.4, 0.4), hr * (0.95 + 0.12 * (j % 2)))
+		for i in 7: var a: float = (i - 3) * 0.33; g.tube("hair", [Vector3(sin(a) * 0.14, 0.12 + cos(a) * 0.165, -0.075), Vector3(sin(a) * 0.15, 0.13 + cos(a) * 0.18, 0.02)], [0.02, 0.035], 5, 1, hr * (1.0 + 0.12 * (i % 2)))
+		g.tube("skin", [Vector3(0, 0.23, 0.13), Vector3(0, 0.25, 0.165)], [0.052, 0.052], 8, 0.4, Color(1.0, 0.36, 0.62)), {}, b.head) # a hair tie
+	for i in 4:
+		var s := -1.0 if i % 2 else 1.0; var back := i > 1
+		limb(b, "thigh%d" % int(back), func(g: Geo) -> void: g.tube("skin", [Vector3(0, 0.12, 0), Vector3(0, -0.04, 0), Vector3(0, -0.26, -0.02), Vector3(0, -0.49, 0)], [0.115, 0.108, 0.078, 0.058], 8, 2, c); g.ball("skin", Vector3(0, -0.5, -0.012), Vector3(0.058, 0.062, 0.062), 4, 7, 0, 1, 1, c * 0.96), Vector3(s * 0.13, 1.0, 0.48 if back else -0.36))
+	for i in 4: limb(b, "shin", func(g: Geo) -> void:
+		g.tube("skin", [Vector3.ZERO, Vector3(0, -0.14, 0.02), Vector3(0, -0.4, 0.0), Vector3(0, -0.45, 0.0)], [0.054, 0.062, 0.034, 0.036], 7, 2, c); g.tube("skin", [Vector3(0, -0.45, 0.05), Vector3(0, -0.452, -0.03), Vector3(0, -0.468, -0.15)], [0.034, 0.045, 0.036], 6, 1, c)
+		for k in 5: # toes, painted
+			var x := (k - 2) * 0.021; var r := 0.018 if k == 0 else 0.0125; g.ball("skin", Vector3(x, -0.482, -0.185 + absf(k - 1) * 0.008), Vector3(r, r, r * 1.6), 3, 6, 0, 1, 1, c * 1.05); g.ball("white", Vector3(x, -0.473, -0.2 + absf(k - 1) * 0.008), Vector3(r * 0.7, r * 0.5, r * 0.8), 2, 5, 0, 1, 1, Color(1.0, 0.3, 0.55)), Vector3(0, -0.5, 0), {}, b.limbs[i])
+	for s in [-1.0, 1.0]: limb(b, "arm%d" % int(s), func(g: Geo) -> void: g.tube("skin", [Vector3(0, 0.06, 0), Vector3(s * 0.02, -0.12, 0.015), Vector3(0, -0.27, 0.03)], [0.052, 0.046, 0.036], 7, 1.5, c), Vector3(s * 0.17, 0.98, 0.0))
+	for i in 2: limb(b, "fore%d" % i, func(g: Geo) -> void:
+		var s := -1.0 if i == 0 else 1.0
+		g.tube("skin", [Vector3.ZERO, Vector3(0, -0.12, -0.03), Vector3(0, -0.24, -0.09)], [0.037, 0.036, 0.024], 6, 1.5, c); g.ball("skin", Vector3(0, -0.28, -0.115), Vector3(0.024, 0.045, 0.04), 4, 7, 0, 1, 1, c)
+		for k in 4: g.tube("skin", [Vector3(0, -0.305, -0.085 - k * 0.022), Vector3(-s * 0.012, -0.36 + 0.006 * absf(k - 1.5), -0.095 - k * 0.026), Vector3(-s * 0.034, -0.39 + 0.008 * absf(k - 1.5), -0.095 - k * 0.026)], [0.0125, 0.0115, 0.007], 5, 0.5, c * 1.03)
+		g.tube("skin", [Vector3(-s * 0.012, -0.265, -0.14), Vector3(-s * 0.03, -0.3, -0.18), Vector3(-s * 0.034, -0.33, -0.185)], [0.013, 0.012, 0.008], 5, 0.5, c * 1.03), Vector3(0, -0.27, 0.03), {}, b.limbs[8 + i])
+	limb(b, "pony", func(g: Geo) -> void:
+		g.tube("hair", [Vector3.ZERO, Vector3(0, 0.075, 0.075), Vector3(0, 0.045, 0.2), Vector3(0, -0.11, 0.265), Vector3(0, -0.25, 0.265), Vector3(0, -0.33, 0.33), Vector3(0, -0.31, 0.41)], [0.045, 0.072, 0.082, 0.078, 0.06, 0.036, 0.003], 8, 3, hr * 1.1)
+		for s in [-1.0, 1.0]: g.tube("hair", [Vector3(s * 0.03, 0.03, 0.1), Vector3(s * 0.07, -0.08, 0.26), Vector3(s * 0.05, -0.24, 0.3), Vector3(s * 0.06, -0.32, 0.38)], [0.03, 0.04, 0.03, 0.002], 5, 2, hr * 1.35), Vector3(0, 0.25, 0.165), {}, b.head)
+	piece(b, "collar", func(g: Geo) -> void: # it grows straight out of the back
+		g.tube("skin", [Vector3(0, 1.3, 0.4), Vector3(0, 1.38, 0.4)], [0.13, 0.072], 9, 0.6, c * 0.95); g.tube("white", [Vector3(0, 1.36, 0.4), Vector3(0, 1.43, 0.4)], [0.07, 0.07], 10, 0.5, Color(0.93, 0.95, 0.98)); g.cap("white", Vector3(0, 1.43, 0.4), 0.07, 10, Vector3.ZERO, Color(0.86, 0.89, 0.94))
+		for i in 10: var a: float = i * TAU / 10; g.box("white", Vector3(cos(a) * 0.071, 1.395, 0.4 + sin(a) * 0.071), Vector3(0.01, 0.06, 0.01), Vector3.ZERO, Color(0.8, 0.84, 0.9)))
+	limb(b, "pump", func(g: Geo) -> void:
+		g.tube("white", [Vector3.ZERO, Vector3(0, 0.16, 0)], [0.03, 0.03], 8, 0.5, Color(0.8, 0.85, 0.92)); g.tube("white", [Vector3(0, 0.15, -0.055), Vector3(0, 0.175, 0.0), Vector3(0, 0.17, 0.12), Vector3(0, 0.1, 0.235)], [0.032, 0.052, 0.04, 0.02], 8, 0.5, Color(0.97, 0.98, 1.0)); g.cap("white", Vector3(0, 0.215, 0.0), 0.06, 9, Vector3.ZERO, Color(0.92, 0.94, 0.98)); g.tube("white", [Vector3(0, 0.17, 0), Vector3(0, 0.215, 0)], [0.05, 0.06], 9, 0.4, Color(0.88, 0.9, 0.96))
+		g.ball("jarglass", Vector3(0, 0.055, 0.25), Vector3(0.026, 0.038, 0.026), 5, 7, 0, 1, 1, Color(0.6, 0.95, 1.25)), Vector3(0, 1.42, 0.4))

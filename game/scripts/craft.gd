@@ -11,7 +11,7 @@ const ORDER := ["cauldron", "woodbench", "stonecutter", "hobbytable", "cameraben
 # Old recipes that are not magic. They keep their place in Kit.RECIPES, so what you wrote down stays written down
 const MOVED := {
 	"woodbench": ["torch", "rope", "chair", "table", "barrel", "bench", "bed", "trunk", "jarshelf", "perch", "rug", "bluerug", "furrug", "manerug", "crate", "desk", "potiontable", "quillpost", "toadstool", "fishrack", "scarebeast", "plot", "fursofa", "furbed", "banner", "bluebanner", "boneseat", "sharkjaw", "campfire"],
-	"stonecutter": ["brick", "stone", "stoneseat", "statue", "pot", "potted", "firebowl", "blankrune", "toothpost", "stonelamp", "littletree", "beanpot"],
+	"stonecutter": ["brick", "stone", "stoneseat", "statue", "pot", "potted", "firebowl", "blankrune", "toothpost", "stonelamp", "littletree", "beanpot", "eaglestatue"],
 	"hobbytable": ["rod", "rake", "hammer", "wrench", "sketchbook", "telescope", "clearlens", "candle", "ribbon", "hourglass", "chime", "reddye", "bluedye", "yellowdye", "whitedye", "greendye", "purpledye", "orangedye", "blackdye",
 		"redpaint", "bluepaint", "greenpaint", "blackpaint", "whitepaint", "purplepaint", "yellowpaint", "pinkpaint", "tealpaint", "brownpaint", "greypaint", "orangepaint"]}
 const MORE := { # what comes out, how many, what goes in

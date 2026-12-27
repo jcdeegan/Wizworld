@@ -172,7 +172,7 @@ static func make(q: Dictionary, known: Dictionary, home: PackedFloat32Array, bio
 		var p: Vector2 = out.call(x, z)
 		return high.call(p.x, p.y) - base
 	var w := Relics.raise(q.kind, q.seed, ground)
-	box[1] = w.g.arrays(); box[2] = base; box[0] = w
+	box[1] = w.g.arrays(); Geo.sort_flat(box[1]); box[2] = base; box[0] = w
 func finish_works(c: Vector2i) -> void:
 	WorkerThreadPool.wait_for_task_completion(works[c][0])
 	var box: Array = works[c][1]

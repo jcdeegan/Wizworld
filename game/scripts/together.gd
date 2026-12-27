@@ -69,7 +69,7 @@ func inside(h: Hud, W: float, H: float) -> void:
 	h.btn("n_fight", Rect2(W / 2 - 430, H - 98, 270, 48), "Stop dueling" if net.fight else "Ready to duel", 19, "capsule_hot" if net.fight else "capsule")
 	h.btn("n_back", Rect2(W / 2 - 150, H - 98, 300, 48), "Back to it", 21, "p_green")
 	h.btn("n_shut", Rect2(W / 2 + 160, H - 98, 270, 48), "Send everyone home" if net.host else "Go home", 19, "p_dark")
-	h.hints_mid("T: Talk. E: Give, wave or help up. J: Duel", Vector2(W / 2, H - 26), 14)
+	h.hints_mid("T: Talk. H: Wave. E: Give or help up. J: Duel", Vector2(W / 2, H - 26), 14)
 func talking(h: Hud, W: float, H: float) -> void:
 	var r := Rect2(24, H - 176, 560, 46)
 	h.pane(r.grow(8), 1, 20); box(h, r, true)

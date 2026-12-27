@@ -1,31 +1,14 @@
 # Approved beasts and biomes (JC, December 27, 2026)
 
-JC approved everything in this file. JC's words are kept as given. **Not started. Do not begin until JC says so.**
+JC approved everything in this file. JC's words are kept as given. **JC said go on the beasts on December 27, 2026 ("def need more beasts"). The biomes are not started: do not begin them until JC says so.**
+
+**Scrapped by JC on December 27, 2026: Butterbat, The Tall One and Bellwether, with their drops and their spells (Grease, Long Reach, Shockwave). Do not build them or bring them back.**
 
 Keep all existing approved content and decisions. Keep the low-poly PS1 look, the cozy but eerie mood, environmental storytelling and simple, memorable creature designs. Everything should suit a lonely magical survival game.
 
 ## New beasts
 
-### 1. Butterbat
-- Passive, tameable, nocturnal.
-- A small yellow bat with rectangular wings resembling slices of butter.
-- Found in abandoned kitchens, pubs, farms and food stores.
-- Sleeps inside cupboards and partially melts when near heat, becoming slippery.
-- Favorite food: Toast.
-- Drops: Bat butter.
-- Learnable spell: Grease. Makes surfaces extremely slippery.
-
-### 2. The Tall One
-- Hostile, nocturnal, rare, giant cryptid.
-- An enormous pale quadruped with extremely long, thin legs, backward-bending knees and a tiny black head.
-- Found in grassy fields, forest clearings and foggy countryside.
-- Occasionally visible standing completely still above distant treetops.
-- When the player walks underneath it, its neck slowly extends downward to investigate and attack.
-- Make encounters genuinely unsettling. Avoid excessive jumpscares.
-- Drops: Hollow bones and pale hide.
-- Learnable spell: Long Reach. Allows the player to grab distant objects.
-
-### 3. Kettletoad
+### 1. Kettletoad
 - Neutral, tameable.
 - A round copper-colored toad with a kettle spout for a mouth and a handle-shaped growth on its back.
 - Found in marshes, near water and occasionally in abandoned kitchens.
@@ -35,7 +18,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Drops: Copper skin and steam bladder.
 - Learnable spell: Boil. Instantly heats water.
 
-### 4. Windowlicker
+### 2. Windowlicker
 - Hostile, nocturnal.
 - A hairless pale creature with six suction-cup feet, enormous round eyes and a long red tongue.
 - Found around abandoned settlements and occasionally player-built homes.
@@ -45,16 +28,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Drops: Suction pads and sticky saliva.
 - Learnable spell: Wall Crawl. Allows movement along walls and ceilings.
 
-### 5. Bellwether
-- Neutral.
-- A shaggy sheep with an enormous brass bell instead of a head. Its eyes sit on either side of the bell.
-- Found in mountains, highland pastures and near abandoned churches and clock towers.
-- Rings shortly before dangerous weather arrives.
-- Produces a powerful deafening sound when threatened.
-- Drops: Brass, wool and bell clapper.
-- Learnable spell: Shockwave. Knocks nearby enemies and objects backward using sound.
-
-### 6. Tethye
+### 3. Tethye
 - Exact spelling: T-E-T-H-Y-E.
 - Hostile, primarily a battle tower enemy.
 - A large floating eyeball surrounded by a thick ring of crooked ivory teeth.
@@ -63,7 +37,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Drops: Glassy lens and petrified teeth.
 - Learnable spell: Petrify. Temporarily turns a beast into stone.
 
-### 7. Puddle
+### 4. Puddle
 - Neutral, appears during and after rainfall.
 - Resembles an ordinary puddle with two tiny eyes that occasionally emerge from the surface.
 - Found on dirt roads, in fields and throughout abandoned settlements.
@@ -72,7 +46,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Drops: Living water.
 - Learnable spell: Puddle Hop. Allows instant travel between two nearby puddles.
 
-### 8. Candlemouse
+### 5. Candlemouse
 - Passive, tameable, nocturnal.
 - A tiny white mouse made of candle wax with a burning wick at the end of its tail.
 - Found in abandoned libraries, churches, houses, wizard towers and caves.
@@ -84,7 +58,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Drops: Wax, enchanted wick and spark powder.
 - Learnable spell: Firecracker. Produces a burst of colorful explosive sparks that can damage, frighten or distract beasts.
 
-### 9. Dandelion
+### 6. Dandelion
 - Passive, tameable, particularly active during windy weather.
 - A tiny yellow lion with a massive fluffy white dandelion seed head for a mane.
 - Found in fields, meadows and windy hills.
@@ -95,7 +69,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Learnable spell: Featherfall. Allows the player to gently drift toward the ground.
 - (Claude's note: the plant in sprouts.gd already uses the key "dandelion". Give the beast another key in the code.)
 
-### 10. Teacup
+### 7. Teacup
 - Passive, tameable.
 - A tiny porcelain-colored turtle with a floral-patterned bowl-shaped shell and a handle on one side.
 - Found in abandoned pubs, gardens, houses and the Golden Orchard.
@@ -114,7 +88,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Cool breezes, morning mist and occasional rain.
 - Falling enchanted fruit can occasionally stun the player.
 - Unique abandoned structure: An old cider press with dusty bottles, wooden machinery and an underground cellar.
-- Appropriate inhabitants include Dandelions, Butterbats, Teacups and ordinary woodland animals.
+- Appropriate inhabitants include Dandelions, Teacups and ordinary woodland animals.
 
 ### 2. The White Cliffs
 - Enormous white chalk cliffs overlooking deep blue ocean water.
@@ -124,7 +98,7 @@ Keep all existing approved content and decisions. Keep the low-poly PS1 look, th
 - Strong winds, salty fog and occasional coastal storms.
 - Unstable sections of chalk can crumble beneath the player.
 - Unique abandoned structure: A tall vintage lighthouse with an enormous cracked magical lens.
-- Appropriate inhabitants include Bellwethers, Dandelions, seabirds and other coastal wildlife.
+- Appropriate inhabitants include Dandelions, seabirds and other coastal wildlife.
 
 ### 3. Cotton Country
 - A whimsical magical biome similar in spirit to Beanland.
@@ -176,7 +150,7 @@ Make clouds an actual interactive part of the world rather than purely decorativ
 - Dangers include falling rocks, steep drops and difficult climbing conditions.
 - Valuable ores and minerals can be found within exposed rock faces and mountain caves.
 - Unique abandoned structure: An old mountaineer's lodge with wooden climbing equipment, faded maps, ropes and abandoned supplies.
-- Appropriate inhabitants include Bellwethers, mountain goats, eagles and other mountain wildlife.
+- Appropriate inhabitants include mountain goats, eagles and other mountain wildlife.
 - Some peaks should rise completely above the ordinary cloud layer.
 - Particularly tall mountains should provide a natural starting point for reaching the Cloudlands through flight, climbing or cloud-based magic.
 

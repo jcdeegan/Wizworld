@@ -1,14 +1,14 @@
 class_name Wild extends Beast
 # The beasts of the other lands. JC invented them all. Looks are in looks.gd, where they live in herd.gd.
 # Each kind thinks in the function named after it, like in beast.gd.
-const NAMES := {"crab": "Hermit Crab", "elk": "Tree Elk", "lion": "Black Lion", "gnome": "Stone Gnome", "troll": "Troll", "shroomie": "Shroomie", "porcubean": "Porcubean", "yeti": "Yeti", "angler": "Anglerfish", "sunfish": "Sunfish", "wiztrap": "Venus Wiztrap", "snake": "Watersnake", "fish": "Fish", "shark": "Shark", "squid": "Squid", "tropic": "Tropical Fish", "seahorse": "Seahorse", "blobfish": "Blobfish", "goblin": "Goblin"}
-const WET := ["angler", "sunfish", "snake", "fish", "shark", "squid", "tropic", "seahorse", "blobfish"]
-const FIERCE := ["elk", "lion", "troll", "shroomie", "yeti", "snake", "shark", "squid", "angler", "wiztrap"] # hit one of these and it hits back
-const DROPS := {"crab": [["crabclaw", 2]], "elk": [["livingbark", 3]], "lion": [["blackmane", 2]], "gnome": [["stone", 2]], "troll": [["trolltooth", 2]], "shroomie": [["purplegoo", 2]], "porcubean": [["beanquill", 2], ["redbean", 1], ["blackbean", 1]], "yeti": [["yetifur", 3]], "angler": [["lure", 1], ["fish", 1]],
+const NAMES := {"lili": "Lili", "sporetail": "Sporetail", "teenster": "Teenster", "eagle": "Mullet Eagle", "crab": "Hermit Crab", "elk": "Tree Elk", "lion": "Black Lion", "gnome": "Stone Gnome", "troll": "Troll", "shroomie": "Shroomie", "porcubean": "Porcubean", "yeti": "Yeti", "angler": "Anglerfish", "sunfish": "Sunfish", "wiztrap": "Venus Wiztrap", "snake": "Watersnake", "fish": "Fish", "shark": "Shark", "squid": "Squid", "tropic": "Tropical Fish", "seahorse": "Seahorse", "blobfish": "Blobfish", "goblin": "Goblin"}
+const WET := ["lili", "angler", "sunfish", "snake", "fish", "shark", "squid", "tropic", "seahorse", "blobfish"]
+const FIERCE := ["lili", "sporetail", "teenster", "eagle", "elk", "lion", "troll", "shroomie", "yeti", "snake", "shark", "squid", "angler", "wiztrap"] # hit one of these and it hits back
+const DROPS := {"lili": [["lilivine", 3]], "sporetail": [["sporesac", 2]], "teenster": [["cleangel", 2]], "eagle": [["proudfeather", 2], ["mullet", 1]], "crab": [["crabclaw", 2]], "elk": [["livingbark", 3]], "lion": [["blackmane", 2]], "gnome": [["stone", 2]], "troll": [["trolltooth", 2]], "shroomie": [["purplegoo", 2]], "porcubean": [["beanquill", 2], ["redbean", 1], ["blackbean", 1]], "yeti": [["yetifur", 3]], "angler": [["lure", 1], ["fish", 1]],
 	"sunfish": [["sunscale", 1], ["fish", 1]], "wiztrap": [["nectar", 2]], "snake": [["stormscale", 2]], "fish": [["fish", 1]], "shark": [["sharktooth", 3]], "squid": [["ink", 3]], "tropic": [["brightscale", 1]], "seahorse": [["brightscale", 1]], "blobfish": [["blobjelly", 2]], "goblin": [["goblinscale", 2]]}
-const LOVES := {"gnome": "jam", "shroomie": "cocoabean"} # a SUGGESTED favourite food each, for the player to find out. JC decides
-const CLOSE := {"gnome": ["berry", "blueapple", "pie", "cider"], "shroomie": ["coffeebean", "blackbean", "redbean", "greenbean"]} # getting warmer
-const CRY := {"crab": "clack", "elk": "bellow", "lion": "growl", "gnome": "giggle", "troll": "grunt", "shroomie": "squeak", "porcubean": "squeak", "yeti": "roar", "wiztrap": "hiss", "snake": "hiss", "goblin": "cackle"}
+const LOVES := {"gnome": "jam", "shroomie": "cocoabean", "eagle": "pie"} # a SUGGESTED favourite food each, for the player to find out. JC decides
+const CLOSE := {"eagle": ["blueapple", "candyapple", "cider", "mooncider", "greenpie", "fishpie", "tart", "grilledfish"], "gnome": ["berry", "blueapple", "pie", "cider"], "shroomie": ["coffeebean", "blackbean", "redbean", "greenbean"]} # getting warmer
+const CRY := {"lili": "creak", "sporetail": "wheeze", "teenster": "teen", "eagle": "screech", "crab": "clack", "elk": "bellow", "lion": "growl", "gnome": "giggle", "troll": "grunt", "shroomie": "squeak", "porcubean": "squeak", "yeti": "roar", "wiztrap": "hiss", "snake": "hiss", "goblin": "cackle"}
 const LOW := {"elk": -0.9, "crab": -0.25} # the lowest ground each will stand on. The others stay dry
 const WORK := {"wood": ["pine", "oak", "palm", "deadtree", "kapok", "redwood", "snowpine", "oldoak", "willow", "log", "blueapple", "birch", "maple", "cypress", "spruce", "snowspruce", "snag", "bigstump", "beantree", "joshua", "acacia"], "stone": ["rock", "pebble", "vinerock", "snowrock", "sandrock"], "berry": ["bush", "winterberry", "seagrape"]}
 const CHORES := ["follow", "wood", "stone", "berry", "stay"]
@@ -105,7 +105,7 @@ func hurt(n: float) -> void:
 	if kind == "elk" and hp < 30: mood = "flee"
 	if kind == "crab": hide_ = 3.0
 	if kind == "lion": phase = "leave"; think = 3.0
-	main.magic.burst(mid(), {"elk": Color(0.6, 0.45, 0.3), "gnome": Color(0.7, 0.7, 0.7), "shroomie": Color(0.75, 0.4, 1), "wiztrap": Color(0.5, 0.9, 0.35), "squid": Color(1, 0.55, 0.7)}.get(kind, Color(0.85, 0.35, 0.3)), 8, 2.5)
+	main.magic.burst(mid(), {"elk": Color(0.6, 0.45, 0.3), "gnome": Color(0.7, 0.7, 0.7), "shroomie": Color(0.75, 0.4, 1), "wiztrap": Color(0.5, 0.9, 0.35), "squid": Color(1, 0.55, 0.7), "lili": Color(0.5, 0.9, 0.35), "sporetail": Color(0.6, 0.25, 0.85)}.get(kind, Color(0.85, 0.35, 0.3)), 8, 2.5)
 	cry(1.1, 1)
 	if kind == "goblin": empty_sack()
 	elif loot != "": main.drop(loot, position + Vector3(0, 0.6, 0)); loot = ""; carry_look(); prank = 150.0
@@ -148,6 +148,7 @@ func make_way(dt: float) -> void: # never stands inside you
 func prompt() -> String:
 	if not alive or main.mount == self: return ""
 	if kind == "elk": return "Climb on" if mood == "calm" else ""
+	if kind == "teenster": return "Hold out your hands" if mood == "calm" else ""
 	if not kind in LOVES: return ""
 	if tame:
 		if load_() > 0: return "Take %d %s   (R: name)" % [load_(), ", ".join(sack.keys().map(func(k): return Kit.ITEMS[k][0].to_lower()))]
@@ -158,6 +159,10 @@ func prompt() -> String:
 	return "Look at the " + NAMES[kind].to_lower()
 func use() -> void:
 	if kind == "elk": main.climb_on(self); return
+	if kind == "teenster":
+		pump_t = 0.5; turn_to(main.player.position - position, 1.0)
+		if dry > 0: main.say("The pump only wheezes. Give it a while"); Kit.sfx("puff", -6, 1.8); return
+		dry = 75.0; main.arts.wash(20.0); cry(1.1); main.say("Your hands have never been this clean"); return
 	if not tame:
 		if main.hand == "" or Kit.ITEMS[main.hand][1] != "eat": main.say("It keeps looking at your hands. Maybe it is hungry"); cry(1.2); return
 		taste(main.hand); return
@@ -182,7 +187,7 @@ func taste(k: String) -> void:
 	main.give(k, -1); trust += 1; cry(1.4); hop(); main.magic.burst(mid() + Vector3(0, 0.3, 0), Color(1, 0.8, 0.4), 12, 2.4)
 	if trust < TRUST: main.say(["It eats the whole thing in one go", "It would like another. And quickly"][trust - 1]); return
 	tame = true; kept = true; stay = false; chore = "follow"; mood = "calm"; loot = ""; hp = HP[kind]
-	main.fanfare("i_" + k, "violet" if kind == "shroomie" else "green", "A %s is yours" % NAMES[kind], "It spits at whatever is after you. E: stay" if kind == "shroomie" else "Press E to give it things to do"); Kit.sfx("learn", -3, 1.3); main.save_t = 4
+	main.fanfare("i_" + k, {"shroomie": "violet", "eagle": "orange"}.get(kind, "green"), "A %s is yours" % NAMES[kind], {"shroomie": "It spits at whatever is after you. E: stay", "eagle": "It dives at whatever is after you. E: stay"}.get(kind, "Press E to give it things to do")); Kit.sfx("learn" if kind != "eagle" else "lick", -3, 1.3 if kind != "eagle" else 1.0); main.save_t = 4
 	await get_tree().create_timer(2.0).timeout
 	if is_inside_tree() and main.mode == "play" and main.grab.is_empty(): main.name_beast(self)
 func load_() -> int:
@@ -812,6 +817,7 @@ func squid(dt: float, p: Player, d: float) -> void: # wraps you up and takes you
 	var to := p.cam.global_position - head.global_position
 	head.rotation = Vector3(clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.5, 0.5), clampf(wrapf(atan2(-to.x, -to.z) - rotation.y, -PI, PI), -0.7, 0.7), 0)
 func hold_at() -> Vector3: # where it has you
+	if kind == "lili": var q := position + basis * Vector3(0, -1.85, -0.36); return Vector3(q.x, maxf(q.y, main.land.y(q.x, q.z) + 0.05), q.z)
 	if kind == "wiztrap": return head.global_position + head.global_basis * Vector3(0, 0.0, -0.62) - Vector3(0, 1.62, 0)
 	return position + basis * Vector3(0, -1.05, -1.75)
 func let_you_go(p: Player) -> void:
@@ -823,8 +829,245 @@ func let_you_go(p: Player) -> void:
 			if main.ray(position + Vector3(0, 1.2, 0), q + Vector3(0, 1.2, 0), 2 | 4).is_empty() and main.land.y(q.x, q.z) - position.y < 2.0: out = out.rotated(Vector3.UP, a); break
 		var g := position + out * 2.2
 		p.position = Vector3(g.x, maxf(main.land.y(g.x, g.z), position.y) + 0.35, g.z); p.velocity = out * 6.0 + Vector3(0, 3.5, 0)
-	else: p.velocity = -basis.z * 5.0 + Vector3(0, 2, 0); main.magic.burst(position - basis.z, Color(0.1, 0.07, 0.14), 30, 2.5, "drop", 0.5)
+	else: p.velocity = -basis.z * 5.0 + Vector3(0, 2, 0); main.magic.burst(position - basis.z, Color(0.1, 0.07, 0.14) if kind == "squid" else Color(0.45, 0.8, 0.3), 30, 2.5, "drop", 0.5)
 func lamp() -> Array: # light it gives off, if any
 	if kind == "angler": return [position + basis * Vector3(0, 0.75, -0.9), Color(1.5, 0.92, 0.36) * (1.0 + sin(t * 2.1) * 0.12), 7.5]
 	if kind == "snake" and wind > 0: return [position, Color(1.2, 1.1, 0.4) * randf_range(0.6, 1.2), 6.0]
 	return []
+
+# ---------- the Mullet Eagle ----------
+# JC: a bald eagle with a mullet, kind of silly, super American, attacks with its talons
+var miss := 0.0 # sitting in the dirt, putting its hair right
+var lost_t := 0.0
+func air(to: Vector3, speed: float, dt: float, turn := 3.5) -> float: # flies there. Gives back how far it still is
+	var way := to - position
+	vel = vel.lerp(way.normalized() * speed * clampf(way.length() * 0.6, 0.3, 1.0), 1.0 - exp(-dt * turn)); position += (vel + push) * dt
+	position.y = maxf(position.y, maxf(main.land.y(position.x, position.z), 0.0) + 0.02); turn_to(vel, dt, 6.0); return way.length()
+func seat() -> Vector3: # a boulder if there is one, or the ground
+	var l: Array = main.nature.near(home, 26.0).filter(func(x): return x.gone < 0 and x.k in ["rock", "snowrock"] and not x.get("busy", false))
+	l.shuffle()
+	for x in l:
+		var q: Vector3 = x.p + Vector3(0, 1.22 * x.s, 0)
+		if q.distance_to(position) > 3.0 and not main.build.room_at(q) >= 0: return q
+	stroll(14.0); return goal
+func drop_to(q: Vector3) -> void: goal = q; phase = "land"; flying = true
+func eagle(dt: float, p: Player, d: float) -> void:
+	miss -= dt; chew = maxf(chew, 0.0)
+	var foe: Node3D = null
+	var stare_ := false
+	if tame:
+		mood = "calm"
+		if phase in ["roam", "land", "soar", "beside"]:
+			if bite <= 0 and not main.safe: bite = 0.5; foe = menace(p); if foe: prey = foe; phase = "climb"; flying = true; lost_t = 0.0; cry(1.1)
+	elif mood == "angry" and not phase in ["climb", "aim", "dive", "skid"]:
+		phase = "climb"; flying = true; prey = null; lost_t = 0.0
+	elif mood == "flee" and phase != "away": phase = "away"; flying = true; think = 6.0; goal = position + ((position - p.position) * Vector3(1, 0, 1)).normalized() * 45.0 + Vector3(0, 16, 0)
+	if mood == "calm" and not tame and phase in ["climb", "aim"]: drop_to(seat())
+	if tame and phase in ["climb", "aim", "dive"] and (not is_instance_valid(prey) or not prey.get("alive")): phase = "beside"
+	var target: Node3D = prey if tame else null
+	var aim_at: Vector3 = target.mid() if target else p.position + Vector3(0, 1.0, 0)
+	match phase:
+		"climb": # up, and to one side
+			lost_t += dt
+			var side := ((position - aim_at) * Vector3(1, 0, 1)).normalized()
+			if side == Vector3.ZERO: side = Vector3.RIGHT
+			var up := aim_at + side.rotated(Vector3.UP, 0.7) * 8.0 + Vector3(0, 7.5, 0)
+			if air(up, 10.0, dt) < 2.0 or lost_t > 4.0:
+				if main.ray(mid(), aim_at, 2 | 4).is_empty(): phase = "aim"; wind = 0.75; cry(1.0, 3)
+				elif lost_t > 12.0: mood = "calm"; prey = null; drop_to(seat()) if not tame else drop_to(floor_at(p.position + p.basis * Vector3(1.6, 0, 1)))
+		"aim": # it hangs there. That is your moment to move
+			vel = vel.lerp(Vector3(0, 0.6, 0), 1.0 - exp(-dt * 6)); position += vel * dt; turn_to(aim_at - position, dt, 9.0); goal = aim_at + (Vector3(p.velocity.x, 0, p.velocity.z) * 0.22 if not target else Vector3.ZERO)
+			if wind <= 0: phase = "dive"; vel = (goal - mid()).normalized() * 19.0; think = 1.3; rest = 0.0; Kit.sfx("rush", -4, 1.2, position, p.position)
+		"dive":
+			position += vel * dt; turn_to(vel, dt, 12.0)
+			var touch: bool = mid().distance_to(aim_at) < (1.35 if not target else 1.0 + target.SIZE[target.kind] if target is Beast else 1.9)
+			if touch and rest <= 0:
+				rest = 9.0; phase = "climb"; lost_t = 0.0; flying = true; vel = vel * Vector3(0.5, 0, 0.5) + Vector3(0, 8, 0)
+				if target: target.hurt(16.0); target.shove(vel.normalized() * 7.0); bite = 3.5; phase = "beside"; prey = null
+				else: strike(11, 8.0)
+				Kit.sfx("whack", 0, 1.3, position, p.position); main.magic.burst(mid(), Color(0.95, 0.9, 0.8), 8, 3, "speck", 0.12)
+			elif position.y <= maxf(main.land.y(position.x, position.z), 0.0) + 0.1 or think <= 0 or main.ray(mid(), mid() + vel * dt * 2.0, 1 | 2 | 4): # into the dirt, face first
+				var g := floor_at(position + Vector3(0, 0.5, 0))
+				if g.y < 0.1: phase = "climb"; lost_t = 0.0; vel = Vector3(0, 6, 0)
+				else: position.y = g.y; phase = "skid"; miss = 3.0; flying = false; vel *= Vector3(0.45, 0, 0.45); Kit.sfx("squawk", 0, 0.7, position, p.position); main.magic.burst(position, Color(0.6, 0.5, 0.4), 12, 2.5, "speck", 0.16)
+		"skid":
+			var next := position + vel * dt
+			if not bad(next): position = next
+			vel = vel.lerp(Vector3.ZERO, 1.0 - exp(-dt * 3.0)); settle(dt); pace = 0.0
+			if miss <= 0: phase = "climb" if mood == "angry" else "roam"; flying = mood == "angry"; lost_t = 0.0; prey = null; think = 4.0
+		"away":
+			air(goal, 13.0, dt)
+			if think <= 0: mood = "calm"; home = position * Vector3(1, 0, 1); drop_to(seat())
+		"soar": # round and round, looking good
+			var a := t * 0.45
+			air(home + Vector3(cos(a) * 13.0, 0, sin(a) * 13.0) + Vector3(0, main.land.y(home.x, home.z) - home.y + 12.0 + sin(t * 0.7), 0), 7.5, dt, 2.0)
+			if think <= 0: drop_to(seat())
+		"land":
+			var to := goal - position
+			var flat := Vector2(to.x, to.z).length()
+			if main.ray(mid(), mid() + to.normalized() * 1.6, 2 | 4) and to.length() > 2.2: position += Vector3(0, 5, 0) * dt
+			if air(goal + Vector3(0, clampf(flat * 0.35, 0.0, 5.0), 0), 7.5, dt) < 0.4: position = goal; flying = false; vel = Vector3.ZERO; phase = "roam"; think = randf_range(12, 26)
+			lost_t += dt
+			if lost_t > 14.0: lost_t = 0.0; goal = floor_at(position)
+		"beside": # with you
+			flying = true; prey = null
+			var side := Vector3(1.9 if get_index() % 2 else -1.9, 2.3, 0.4)
+			if grip <= 0: grip = 0.4; hidden = d < 16 and not main.ray(mid(), p.position + Vector3(0, 1.5, 0), 4).is_empty()
+			if d > 42 and p.is_on_floor(): position = p.position + p.basis * (side + Vector3(0, 3, 4)); vel = Vector3.ZERO
+			if hidden: drop_to(floor_at(position)) # you went in and shut the door
+			else:
+				air(p.position + p.basis * side, clampf(d * 1.6, 4.0, 14.0), dt, 5.0)
+				if p.velocity.length() < 0.5 and d < 4.5:
+					var q := floor_at(p.position + p.basis * Vector3(side.x, 0, 0.6))
+					if q.y > 0.1: drop_to(q)
+		_: # sitting
+			stare_ = d < 12
+			flying = false; settle_(dt)
+			if tame:
+				if not stay and (d > 5.0 or p.velocity.length() > 2.0 and d > 3.2) and not (hidden and d < 16 and grip > 0): phase = "beside"
+				elif grip <= 0: grip = 0.6; hidden = not main.ray(mid(), p.position + Vector3(0, 1.5, 0), 4).is_empty()
+				if gift <= 0 and d < 7 and main.mode == "play" and main.fighting <= 0: gift = randf_range(260, 420); main.drop("fish", position + Vector3(0, 0.6, 0)); cry(1.2, -4)
+			else:
+				var food: bool = main.hand != "" and Kit.ITEMS[main.hand][1] == "eat"
+				var close: bool = d < 6.5 and not food and not main.safe and not main.feel("shade") and sees(p, d, 9.0)
+				if close:
+					if seen_t <= 0: cry(1.0, -2); main.tip("eagle", "You are very close to a very proud bird")
+					seen_t += dt * (1.0 if p.velocity.length() > 0.6 or d < 3.5 else 0.35)
+					if seen_t > 5.0: seen_t = 0.0; mood = "angry"; mood_t = 15.0; cry(0.9, 4)
+				else: seen_t = maxf(seen_t - dt * 0.5, 0.0)
+				if think <= 0 and not close and not food:
+					if randf() < 0.55: phase = "soar"; think = randf_range(14, 24); flying = true; cry(1.0, -3)
+					else: drop_to(seat())
+	if tame: gift -= dt
+	# how it holds itself
+	var k := 1.0 - exp(-dt * 8.0)
+	var up_ := phase == "aim"
+	var stoop := phase == "dive"
+	var fl := sin(t * (15.0 if up_ or vel.y > 1.5 else 8.0)) * (0.75 if up_ or vel.y > 0.5 else (0.12 if phase == "soar" else 0.45))
+	var proud := clampf(seen_t / 5.0, 0.0, 1.0)
+	body.rotation.x = lerp_angle(body.rotation.x, (0.35 if stoop else (-0.15 if up_ else -1.15)) if flying else (0.9 if miss > 2.0 else -0.12 * proud), k); body.position.y = lerpf(body.position.y, 0.35 if flying else 0.0, k); body.rotation.z = lerp_angle(body.rotation.z, -0.35 if phase == "soar" else (sin(t * 9) * 0.12 if miss > 0 else 0.0), k)
+	for i in 2:
+		var s := 1.0 if i else -1.0
+		var w := Vector3(0, s * -0.85, s * 0.35) if stoop else (Vector3(0, 0, s * (0.18 + fl)) if flying else Vector3(-0.15, 0, s * (-1.42 + 0.75 * proud + (sin(t * 20) * 0.3 if miss > 0 else 0.0))))
+		limbs[i].rotation = limbs[i].rotation.lerp(w, 1.0 - exp(-dt * (26.0 if flying else 9.0))); limbs[i].position.x = s * 0.17
+		limbs[2 + i].rotation.x = lerp_angle(limbs[2 + i].rotation.x, -1.35 if stoop or up_ else (0.9 if flying else 0.0), k) # talons out
+	var wave := sin(t * 6.0) * 0.08
+	limbs[4].rotation = limbs[4].rotation.lerp(Vector3(1.15 + sin(t * 30) * 0.12 if stoop else (0.75 + sin(t * 9) * 0.12 if flying else wave * 0.5 - 0.1 * proud), 0, sin(t * 3.0) * 0.1 + (sin(t * 14) * 0.5 if miss > 0 and miss < 1.6 else 0.0)), k)
+	if flying: head.rotation = head.rotation.lerp(Vector3(1.0 if not stoop and not up_ else -0.25, 0, 0), k)
+	elif stare_ and miss <= 0: look_at_you(p, d, 12.0, dt, 1.0, 1.2); turn_to(p.position - position, dt, 2.0)
+	else: head.rotation = head.rotation.lerp(Vector3(0.5 * float(miss > 2.0), sin(t * 0.8) * 0.6, sin(t * 0.5) * 0.12 + (sin(t * 14) * 0.35 if miss > 0 else 0.0)), k) # tosses its hair
+	if chew > 0: head.rotation.x += sin(chew * 16) * 0.3 * dt * 20
+	if talk <= 0: talk = randf_range(24, 60); if d < 45: cry(randf_range(0.95, 1.1), -5)
+var prey: Node3D
+func settle_(dt: float) -> void: # on a boulder it stays on the boulder
+	grip -= dt
+	if stuck > 0: stuck -= dt; return
+	stuck = 0.5
+	var h: Dictionary = main.ray(position + Vector3(0, 0.6, 0), position - Vector3(0, 0.5, 0), 1 | 2 | 4)
+	if h: position.y = h.position.y
+	else: drop_to(floor_at(position))
+
+# ---------- three from JC's notebook ----------
+var shut := 0.0
+func lili(dt: float, p: Player, d: float) -> void: # a lily pad. It is closer every time you look
+	depth = 0.9
+	var got: bool = main.grab.get("by") == self
+	var flat := Vector2(p.position.x - position.x, p.position.z - position.z).length()
+	var facing := (mid() - p.cam.global_position).normalized().dot(-p.cam.global_basis.z)
+	var watched: bool = facing > 0.8 and not p.under and main.mode == "play"
+	var reach := 0.0
+	var hunts: bool = dread <= 0 and stun <= 0 and rest <= 0 and not main.feel("shade") and main.mode != "dead"
+	if got: vel = Vector3.ZERO; rotation.y += dt * 0.35; reach = 1.0
+	elif stun > 0: swim(position + (position - p.position) * Vector3(1, 0, 1), 2.8, dt, 0.03)
+	elif hunts and in_sea(p) and flat < 12.0:
+		mood = "angry"; mood_t = 1.5; swim(p.position, 1.1 if watched else 3.1, dt, 0.03); reach = smoothstep(5.0, 1.5, flat)
+		if flat < 4.0: turn_to(p.position - position, dt, 5.0)
+		if flat < 1.15 and p.position.y < 0.6 and bite <= 0: bite = 2.0; main.seize(self); if main.grab.get("by") == self: Kit.sfx("snap", 2, 0.6, position, p.position)
+	elif hunts and flat < 17.0 and flat > 3.0 and not watched: swim(p.position, 0.55, dt, 0.03) # it waits for you by the shore
+	elif watched and flat < 17.0: vel = vel.lerp(Vector3.ZERO, 1.0 - exp(-dt * 6)) # nothing to see here
+	else:
+		if think <= 0: think = randf_range(9, 20); deep(7.0)
+		swim(goal, 0.25, dt, 0.03)
+	position.y = lerpf(position.y, -0.35 if got else 0.02 + sin(t * 1.1) * 0.015, 1.0 - exp(-dt * 5.0)); body.rotation.x = 0.0; pace = vel.length()
+	var k := 1.0 - exp(-dt * 7.0)
+	shut = lerpf(shut, 1.15 + sin(t * 9.0) * 0.12 if got else (-0.28 * reach if reach > 0.5 else 0.0), 1.0 - exp(-dt * (16.0 if got else 5.0)))
+	var room_: float = -main.land.y(position.x, position.z)
+	var tuck := clampf((2.3 - room_) / 1.0, 0.0, 1.0)
+	for i in 2:
+		var q := -1.0 if i == 0 else 1.0
+		limbs[i].rotation.z = -q * shut
+		limbs[2 + i].rotation = limbs[2 + i].rotation.lerp(Vector3(reach * 1.75 + sin(t * 1.3 + i) * 0.1, 0, q * (0.5 - reach * (0.75 if got else 0.2)) + sin(t * 0.9 + i * 2.0) * 0.08), k); limbs[4 + i].rotation = limbs[4 + i].rotation.lerp(Vector3(-0.5 * reach if not got else 0.7, 0, -q * 0.25), k)
+		var kick := sin(t * (2.0 + pace * 3.0) + i * PI) * (0.12 + minf(pace, 2.0) * 0.22)
+		limbs[6 + i].rotation = limbs[6 + i].rotation.lerp(Vector3(kick + tuck * 1.45, 0, q * 0.26), k); limbs[8 + i].rotation = limbs[8 + i].rotation.lerp(Vector3(-absf(kick) - tuck * 1.9, 0, -q * 0.2), k)
+
+var tail_ := 0.0
+const CURL := [-0.05, -0.5, -0.75, -0.8, -0.55]
+func sporetail(dt: float, p: Player, d: float) -> void: # keeps its distance, and its smile
+	var seen := sees(p, d, 24.0 if main.is_night() else 15.0) and not p.wet
+	seen_t = 5.0 if seen else seen_t - dt
+	if mood == "angry" and d < 26 and not main.safe: seen_t = maxf(seen_t, 0.5)
+	if dread > 0: seen_t = 0.0
+	if phase == "load": # tail up. Now you know
+		pace = lerpf(pace, 0.0, 1.0 - exp(-dt * 9)); settle(dt); turn_to(p.position - position, dt, 7.0)
+		if wind <= 0:
+			phase = "hunt"; bite = maxf(bite, 0.7); rest = randf_range(3.2, 4.6); var tip_: Vector3 = limbs[12].global_transform * Vector3(0, 0, 0.5)
+			if seen_t > 0: main.herd.spore(self, tip_, p.position + Vector3(0, 1.0, 0) + Vector3(p.velocity.x, 0, p.velocity.z) * 0.3); tail_ = -0.5
+	elif seen_t > 0:
+		if phase != "hunt": phase = "hunt"; rest = 1.2; cry(1.0, 2)
+		mood = "angry"; mood_t = 1.5
+		if d < 2.1 and bite <= 0: bite = 1.7; strike(10, 6); Kit.sfx("growl", 0, 1.4, position, p.position)
+		elif rest <= 0 and d < 15 and d > 3.0 and clear: phase = "load"; wind = 0.85; cry(1.25, 3)
+		elif d < 6.0: run_away(p, 4.4, dt)
+		elif d > 12.0: walk(p.position, 3.6, dt)
+		else: # round you, sideways
+			if think <= 0: think = 1.3; goal = p.position + ((position - p.position) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, 0.7 if get_index() % 2 else -0.7) * 8.5
+			walk(goal, 2.2, dt)
+	else:
+		phase = "roam"; mood = "calm"
+		if think <= 0: think = randf_range(6, 13); stroll(14.0)
+		walk(goal, 1.1, dt)
+	var k := 1.0 - exp(-dt * 7.0)
+	tail_ = lerpf(tail_, 1.0 if phase == "load" else 0.0, 1.0 - exp(-dt * (6.0 if phase == "load" else 4.0)))
+	var sw := legs(5.0 + pace * 2.4, 0.3 + minf(pace * 0.07, 0.4), true)
+	for i in 4: limbs[4 + i].rotation.x = absf(sin(t * (5.0 + pace * 2.4) + (0.0 if i in [0, 3] else PI))) * clampf(pace, 0, 1) * (0.35 if i < 2 else -0.35)
+	for i in 5: limbs[8 + i].rotation = Vector3(CURL[i] - tail_ * [0.55, 0.3, 0.15, 0.05, 0.1][i] + sin(t * 2.2 - i * 0.7) * 0.05, sin(t * 1.6 - i * 0.8) * 0.13 * (1.0 - tail_), 0)
+	limbs[12].scale = Vector3.ONE * (1.0 + maxf(tail_, 0.0) * (0.3 + sin(t * 30.0) * 0.06))
+	body.position.y = lerpf(body.position.y, -0.07 * maxf(tail_, 0.0) + absf(sw) * 0.02, k)
+	if seen_t > 0: look_at_you(p, d, 26.0, dt, 0.65, 1.1)
+	else: head.rotation = head.rotation.lerp(Vector3(0, sin(t * 0.6) * 0.5, 0), k)
+	head.rotation.z = lerpf(head.rotation.z, 0.32 * sin(t * 0.8) if d < 26 else 0.0, k) # it tilts its head
+	if talk <= 0: talk = randf_range(12, 30); cry(randf_range(0.85, 1.1), -4)
+
+var pump_t := 0.0
+var dry := 0.0
+var bored := 0.0
+func teenster(dt: float, p: Player, d: float) -> void: # very clean, very curious, and not to be hit
+	pump_t -= dt; dry -= dt; bored -= dt
+	var near_ := false
+	if mood == "angry":
+		if d > 24 or main.safe: mood = "calm"
+		elif d < 2.0 and bite <= 0: bite = 1.6; strike(9, 10, 4.0); cry(1.2, 2); Kit.sfx("whack", 0, 1.1, position, p.position)
+		elif bite <= 0 and d < 12 and main.ray(mid(), p.position + Vector3(0, 1, 0), 2 | 4).is_empty(): bite = 1.9; pump_t = 0.5; main.herd.gel(self, limbs[13].global_transform * Vector3(0, 0.25, 0.1), p.position + Vector3(0, 1.0, 0)); cry(1.1)
+		if d > 5.5: walk(p.position, 5.2, dt)
+		elif d > 2.4: walk(p.position, 2.2, dt)
+		else: pace = lerpf(pace, 0, 1.0 - exp(-dt * 8)); settle(dt); turn_to(p.position - position, dt, 6.0)
+	elif d < 9.0 and bored < 12.0 and p.velocity.length() < 5.0 and not main.safe and not main.feel("shade") and dread <= 0: # what is THAT
+		near_ = near_to(p.position, 2.0, 2.4, dt)
+		if near_: bored += dt * 2.0; if bored > 12.0: bored = 45.0; think = 0.0; cry(0.85)
+	else:
+		if think <= 0: think = randf_range(6, 14); stroll(16.0)
+		walk(goal, 1.6, dt)
+	var rate := 3.6 + pace * 1.7
+	var sw := legs(rate, 0.32 + minf(pace * 0.06, 0.35), true)
+	for i in 4: limbs[4 + i].rotation.x = -maxf(sin(t * rate + (1.2 if i in [0, 3] else 1.2 + PI)), 0.0) * clampf(pace / 1.5, 0, 1) * (0.5 + minf(pace * 0.1, 0.5))
+	body.position.y = absf(sw) * 0.07; body.rotation.z = sin(t * rate) * 0.025 * clampf(pace, 0, 1)
+	var k := 1.0 - exp(-dt * 8.0)
+	var rub := sin(t * 13.0) * 0.14 * float(fmod(t, 7.0) < 3.0 and pace < 2.5) # always at it
+	for i in 2:
+		var q := -1.0 if i == 0 else 1.0
+		limbs[8 + i].rotation = limbs[8 + i].rotation.lerp(Vector3((1.0 if near_ else 0.35) + rub * q - (0.5 * sin(t * rate + i * PI) * clampf(pace / 4.0, 0, 1)), 0, -q * 0.12), k)
+		limbs[10 + i].rotation = limbs[10 + i].rotation.lerp(Vector3(0.5 + (0.35 if near_ else 0.0), 0, -q * 0.42), k)
+	limbs[12].rotation = Vector3(sin(t * rate * 1.0 - 0.6) * 0.2 * clampf(pace, 0, 1.5) + sin(t * 1.4) * 0.05, 0, sin(t * rate * 0.5) * 0.25 * clampf(pace, 0, 1))
+	limbs[13].position.y = 1.42 - 0.07 * absf(sin(clampf(pump_t, 0.0, 0.5) / 0.5 * TAU))
+	look_at_you(p, d, 14.0, dt, 1.8, 1.0); head.rotation.z = lerpf(head.rotation.z, sin(t * 0.7) * 0.22 if near_ else 0.0, k)
+	if talk <= 0: talk = randf_range(16, 40); cry(randf_range(0.95, 1.15), -4)

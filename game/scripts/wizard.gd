@@ -108,6 +108,13 @@ func wear(l: Dictionary, paint: Texture2D) -> void:
 		var a := Vector3(q[0] * arm, H * 0.91, 0)
 		var e: Vector3 = a.lerp(q[1], 0.5) + Vector3(q[0] * 0.05, -0.02, 0.05)
 		arms_[q[0]] = [a, e, q[1]]
+		if q[0] < 0: # the free arm is in pieces of its own, so that it can wave
+			var up_ := Geo.new(); var lo_ := Geo.new(); var hem := Geo.new(); var palm := Geo.new()
+			up_.tube("cloth", [a, e], [fat + 0.025, fat + 0.012], 7, 1); up_.ball("cloth", e, Vector3.ONE * (fat + 0.012), 4, 7)
+			lo_.tube("cloth", [e, q[1].lerp(e, 0.16)], [fat + 0.012, flare], 7, 1); hem.tube("cloth", [q[1].lerp(e, 0.2), q[1].lerp(e, 0.13)], [flare + 0.004, flare + 0.012], 7, 0.2)
+			palm.ball("skin", q[1], Vector3(0.05, 0.05, 0.055), 4, 6)
+			free_arm = [bit(up_, l.robe), bit(lo_, l.robe), bit(hem, l.trim), bit(palm, l.skin), bit(open_hand(q[1], (q[1] - e).normalized(), 1.0), l.skin)]; free_arm[4].visible = false
+			continue
 		s.tube("cloth", [a, e, q[1].lerp(e, 0.16)], [fat + 0.025, fat + 0.012, flare], 7, 1); t.tube("cloth", [q[1].lerp(e, 0.2), q[1].lerp(e, 0.13)], [flare + 0.004, flare + 0.012], 7, 0.2)
 	if l.cut == 3:
 		for k in 6:
@@ -144,7 +151,7 @@ func wear(l: Dictionary, paint: Texture2D) -> void:
 	f.tube("skin", [Vector3(0, H - 0.05, 0), Vector3(0, C.y - R.y * 0.7, 0)], [0.066 + 0.02 * b, 0.066 + 0.015 * b], 7)
 	skull(f, C, R, l.jaw)
 	var fist := maxf(0.05, Staffs.girth(st, hand_at.y - STAND) + 0.018)
-	f.ball("skin", hand_at, Vector3(fist, 0.05, fist), 4, 7); f.ball("skin", left, Vector3(0.05, 0.05, 0.055), 4, 6)
+	f.ball("skin", hand_at, Vector3(fist, 0.05, fist), 4, 7);
 	var F := features(l, R)
 	var ears: int = 2 if l.hat == 4 else int(l.ears) # a hood covers them
 	for x in [-1.0, 1.0]:
@@ -197,6 +204,39 @@ func wear(l: Dictionary, paint: Texture2D) -> void:
 
 const STAND := 1.02 # how high the staff's middle is when its foot is on the ground
 var body: Callable
+var free_arm := []
+var hi := 0.0 # seconds of waving left
+const HI := 2.3
+func bit(g: Geo, tint: String) -> MeshInstance3D: return Kit.show_mesh(g.mesh({"tint": Color(tint)}), self)
+static func open_hand(at: Vector3, d: Vector3, s: float) -> Geo: # palm to the front (-z), fingers along d
+	var g := Geo.new()
+	var x := d.cross(Vector3(0, 0, 1)).normalized() # the side the thumb is on
+	var z := x.cross(d).normalized()
+	g.tube("skin", [at - d * 0.03 * s, at + d * 0.02 * s, at + d * 0.075 * s], [0.026 * s, 0.043 * s, 0.04 * s], 7, 1)
+	for i in 4:
+		var k := (i - 1.5) / 1.5
+		var b := at + d * (0.066 - absf(k) * 0.006) * s + x * k * -0.033 * s
+		var way := (d - x * k * 0.24).normalized()
+		var n: float = [0.066, 0.076, 0.072, 0.056][i] * s
+		g.tube("skin", [b, b + way * n * 0.55 - z * 0.004 * s, b + way * n], [0.0125 * s, 0.0115 * s, 0.008 * s], 5, 1)
+	g.tube("skin", [at + d * 0.01 * s + x * 0.03 * s, at + d * 0.045 * s + x * 0.066 * s, at + d * 0.082 * s + x * 0.078 * s], [0.016 * s, 0.013 * s, 0.009 * s], 5, 1)
+	return g
+func wave() -> void: hi = HI
+static func lift(left: float) -> float: return smoothstep(0.0, 0.32, HI - left) * smoothstep(0.0, 0.38, left) # up, and down again
+func _process(dt: float) -> void:
+	if free_arm.is_empty() or not is_instance_valid(free_arm[0]): return
+	var was := hi
+	hi = maxf(hi - dt, 0.0)
+	if was <= 0.0: return
+	var u := lift(hi); var a: Vector3 = arms_[-1.0][0]; var e: Vector3 = arms_[-1.0][1]
+	var sw := sin((HI - hi) * 11.5) * 0.42 * u
+	var top := Transform3D(Basis(Vector3(0, 0, 1), -1.75 * u - sw * 0.12) * Basis(Vector3.RIGHT, 0.25 * u), Vector3.ZERO)
+	top.origin = a - top.basis * a
+	var low := Transform3D(Basis(Vector3(0, 0, 1), -1.2 * u + sw), Vector3.ZERO)
+	low.origin = e - low.basis * e
+	free_arm[0].transform = top
+	for i in 4: free_arm[1 + i].transform = top * low
+	free_arm[3].visible = u < 0.35; free_arm[4].visible = u >= 0.35
 var arms_ := {} # shoulder, elbow and hand on each side
 var skull_at := Vector3.ZERO
 var skull_r := Vector3.ONE

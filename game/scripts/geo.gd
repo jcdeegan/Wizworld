@@ -106,6 +106,67 @@ func arrays() -> Dictionary: # for models made on another thread: finish them wi
 	var out := {}
 	for m in parts: out[m] = parts[m].commit_to_arrays()
 	return out
+# Surfaces that lie on, or nearly on, each other flicker. This finds them, and decides which one is on top (UV2.x: how many lie under it).
+static func sort_flat(a: Dictionary, near := 0.035) -> int:
+	var tris := [] # [surface, first corner, normal, distance, area]
+	var cells := {}
+	for m in a:
+		if m.ends_with("sway"): continue
+		var v: PackedVector3Array = a[m][Mesh.ARRAY_VERTEX]
+		for i in range(0, v.size(), 3):
+			var n := (v[i + 1] - v[i]).cross(v[i + 2] - v[i]); var l := n.length()
+			if l < 0.004: continue # a sliver
+			n /= l
+			var s := n # one name for both ways of facing
+			if s.y < -0.01 or absf(s.y) <= 0.01 and (s.x < -0.01 or absf(s.x) <= 0.01 and s.z < 0): s = -s
+			var d := s.dot(v[i])
+			var key := Vector4i(roundi(s.x * 60), roundi(s.y * 60), roundi(s.z * 60), floori(d / near))
+			tris.append([m, i, s, d, l * 0.5, (a[m][Mesh.ARRAY_NORMAL] as PackedVector3Array)[i].dot(s) > 0])
+			if not cells.has(key): cells[key] = []
+			cells[key].append(tris.size() - 1)
+	var over := [] # [under, on top]
+	for key in cells:
+		var mine: Array = cells[key]
+		var also: Array = cells.get(key + Vector4i(0, 0, 0, 1), [])
+		if mine.size() + also.size() < 2: continue
+		var s: Vector3 = tris[mine[0]][2]
+		var x := s.cross(Vector3.UP if absf(s.y) < 0.9 else Vector3.RIGHT).normalized(); var y := s.cross(x)
+		var flat := []
+		for id in mine + also:
+			var v: PackedVector3Array = a[tris[id][0]][Mesh.ARRAY_VERTEX]; var i: int = tris[id][1]
+			var p := PackedVector2Array()
+			for k in 3: p.append(Vector2(v[i + k].dot(x), v[i + k].dot(y)))
+			var r := Rect2(p[0], Vector2.ZERO).expand(p[1]).expand(p[2]); flat.append([r.position.x, r, p, id])
+		flat.sort_custom(func(q, w): return q[0] < w[0])
+		for i in flat.size():
+			var end: float = flat[i][1].end.x - 0.02
+			for j in range(i + 1, flat.size()):
+				if flat[j][0] > end: break
+				var c: Rect2 = flat[i][1].intersection(flat[j][1])
+				if c.size.y < 0.02 or c.size.x < 0.02: continue
+				var p: Array = tris[flat[i][3]]; var q: Array = tris[flat[j][3]]
+				if key.w != floori(p[3] / near) and key.w != floori(q[3] / near) or absf(p[3] - q[3]) > near: continue
+				if (p[2] as Vector3).dot(q[2]) < 0.9995: continue
+				var area := 0.0
+				for z in Geometry2D.intersect_polygons(flat[i][2], flat[j][2]):
+					for k in z.size(): area += z[k].cross(z[(k + 1) % z.size()]) * 0.5
+				if absf(area) < 0.004: continue
+				var top: bool = q[4] < p[4] if absf(q[4] - p[4]) > 0.001 else flat[j][3] > flat[i][3] # the smaller one, when they are level
+				if p[5] == q[5] and absf(p[3] - q[3]) > 0.0015: top = (q[3] > p[3]) == p[5] # else the outer one
+				over.append([flat[i][3], flat[j][3]] if top else [flat[j][3], flat[i][3]])
+	var layer := {}
+	for go in 4:
+		var moved := false
+		for o in over:
+			var n: int = mini(layer.get(o[0], 0) + 1, 5)
+			if n > layer.get(o[1], 0): layer[o[1]] = n; moved = true
+		if not moved: break
+	var out := {}
+	for m in a: var l := PackedVector2Array(); l.resize(a[m][Mesh.ARRAY_VERTEX].size()); l.fill(Vector2(0, 0.0 if m.ends_with("sway") else 1.0)); out[m] = l
+	for id in layer:
+		for k in 3: out[tris[id][0]][tris[id][1] + k] = Vector2(layer[id], 1)
+	for m in a: a[m][Mesh.ARRAY_TEX_UV2] = out[m]
+	return over.size()
 static func finish(a: Dictionary, opts := {}) -> ArrayMesh:
 	var am := ArrayMesh.new()
 	for m in a:

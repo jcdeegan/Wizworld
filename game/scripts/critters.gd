@@ -4,7 +4,7 @@ class_name Critters extends Node3D
 const KINDS := {"rabbit": 9.0, "squirrel": 7.0, "frog": 3.2, "songbird": 7.5, "crow": 9.0, "gull": 9.0, "duck": 8.0, "macaw": 9.0, "lizard": 4.5, "tortoise": 2.6, "scorpion": 0.0, "fox": 13.0, "deer": 17.0, "penguin": 3.0, "hedgehog": 3.0, "owl": 6.0, "bat": 0.0, "vulture": 0.0,
 	"butterfly": 1.6, "moth": 0.0, "bee": 0.0, "dragonfly": 1.8, "beetle": 0.0, "snail": 0.0, "jumpbean": 0.0, "tumbleweed": 0.0}
 const WHO := { # kind, how likely, by day (1), night (2) or both (0), most at once
-	Biomes.HOME: [["rabbit", 5, 0, 3], ["squirrel", 4, 1, 2], ["songbird", 7, 1, 5], ["butterfly", 8, 1, 6], ["owl", 2, 2, 1], ["moth", 5, 2, 4], ["deer", 1.5, 0, 2], ["snail", 1, 0, 2], ["bat", 3, 2, 3]],
+	Biomes.HOME: [["rabbit", 6, 0, 5], ["squirrel", 5, 1, 4], ["songbird", 8, 1, 7], ["butterfly", 9, 1, 8], ["owl", 3, 2, 2], ["moth", 6, 2, 6], ["deer", 2.5, 0, 3], ["snail", 1.5, 0, 2], ["bat", 3, 2, 3], ["bee", 3, 1, 3], ["beetle", 2, 0, 2], ["fox", 0.8, 0, 1]],
 	Biomes.BEACH: [["gull", 8, 1, 5], ["butterfly", 2, 1, 2], ["lizard", 3, 1, 2], ["tortoise", 1, 1, 1]], Biomes.MARSH: [["frog", 8, 0, 5], ["dragonfly", 7, 1, 5], ["duck", 3, 1, 3], ["bat", 4, 2, 4], ["moth", 4, 2, 4], ["snail", 2, 0, 2], ["crow", 2, 1, 2]],
 	Biomes.JUNGLE: [["macaw", 7, 1, 4], ["butterfly", 9, 1, 7], ["lizard", 5, 1, 3], ["frog", 4, 0, 3], ["beetle", 4, 0, 3], ["bat", 4, 2, 4], ["moth", 5, 2, 5]], Biomes.FIELDS: [["rabbit", 9, 0, 6], ["butterfly", 10, 1, 9], ["bee", 7, 1, 6], ["songbird", 6, 1, 6], ["deer", 3, 0, 3], ["fox", 1.4, 0, 1], ["crow", 3, 1, 4], ["hedgehog", 2, 2, 1], ["moth", 4, 2, 4]],
 	Biomes.REDWOOD: [["squirrel", 6, 1, 3], ["songbird", 6, 1, 4], ["deer", 4, 0, 3], ["owl", 5, 2, 2], ["butterfly", 3, 1, 3], ["beetle", 3, 0, 2], ["bat", 3, 2, 3], ["snail", 3, 0, 3], ["fox", 1.5, 0, 1]], Biomes.FUNGI: [["snail", 8, 0, 6], ["beetle", 6, 0, 4], ["moth", 9, 0, 7], ["frog", 3, 0, 2]],
@@ -16,6 +16,7 @@ const AIRY := ["butterfly", "moth", "bee", "dragonfly", "bat", "vulture"]
 const BIRDS := ["songbird", "crow", "gull", "macaw", "duck", "owl"]
 const CALLS := {"songbird": ["tweet", 7.0], "crow": ["caw", 14.0], "gull": ["gullcry", 13.0], "frog": ["croak", 5.0], "owl": ["hoot", 11.0], "duck": ["quack", 12.0], "macaw": ["caw", 13.0], "bee": ["buzz", 3.0], "penguin": ["quack", 11.0]}
 var main: Node
+var fresh := true
 var all: Array[Dictionary] = []
 var meshes := {}
 var wait := 0.0
@@ -215,6 +216,8 @@ func _process(dt: float) -> void:
 	t += dt; wait -= dt; guest(dt)
 	if cold < KINDS.size() * 3: body(KINDS.keys()[cold / 3], cold % 3); cold += 1 # so nobody costs a hitch the first time
 	var p: Vector3 = main.player.position
+	if fresh and main.made and main.mode == "play": # somebody is about when you first look round
+		fresh = false; for i in 26: if all.size() < 14: try_one(true)
 	if wait <= 0:
 		wait = 0.35
 		if not main.player.under: for i in 3: if all.size() < 34: try_one()

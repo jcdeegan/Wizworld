@@ -89,7 +89,7 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - GUI (December 27, 2026): hud.gd draws what you see while playing and has the building blocks (pane, hole, veil, box_, tile, btn, pill, meter, keycap, hints, scroll). pages.gd draws the pages and the tabs. show.gd makes 3D views, small stills and the acted spell scenes. panel.gdshader draws all glass panels behind everything else, 16 at most. tools/gui.py paints buttons and cards: run it after textures.py. Things on show stand at y 4200, where solid.gdshader lights them like a studio. Do not read v_wp in corner_light: it runs before v_wp is set and breaks the ground. JC wants it to feel like Spore, with a little RuneScape and Wizard101, and everything obvious.
 
 ## Playing together (December 27, 2026)
-- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 2) whenever a message or the world changes shape.
+- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 3) whenever a message or the world changes shape.
 - Pieces and things are compared five times a second (scan) and only changes are sent, so building code does not have to announce anything. A new field on a thing must be added to Build.pack_thing AND Net.thing_hash. Plants, land, drops and deaths are told by small hooks (nature.told, land.told, new_drop, dead).
 - net.quiet is true while something from somebody else is put in: hooks must stay silent then.
 - Each beast is run by one computer (far = false there). Before you change a beast in any way, call main.net.take_over(beast). Everything the others must know about it goes in Beast.facts() and learn_facts(). Same idea for the Demon (take_demon).
@@ -107,3 +107,13 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - ossify.gd is the fight. Everything in it is measured from the middle of the castle. One computer runs him (keeper), says where he is ten times a second ("oss") and announces every attack ("ossact"), which every computer then plays by itself. Each player is only ever hurt by their own computer. If the keeper leaves or falls, the next one carries on.
 - fiend.gd: anything of his you can hit. It extends Demon, so spells and weapons already know what to do. Ask f.fat for its size.
 - Test parts: ossi hell1 to hell6, hell7 with SAVE= (an older world), and duo5 with duo6.
+
+## Beasts from JC's notebook, the start and the wave (December 27, 2026)
+- Tests: tools/test.sh folder eagle1 eagle2 lili sporetail teenster early wave.
+- Kit.RECIPES, Sprouts.GROWS and the like: add only at the end. Sprouts.START grows round the crash with dice of its own, so older worlds keep their plants.
+- A cloud of spores with pw -1 is a beast's and hurts you; from 0 up it is a player's.
+- The free arm of a Wizard is five meshes of its own (`free_arm`), so that it can wave. Limp.wizard puts them back first.
+- tools/textures.py runs gui.py at its end. Running it alone used to overwrite newer interface art.
+
+## Flicker (z-fighting)
+Vertices snap to screen dots, so two surfaces less than a few centimetres apart trade places. `Geo.sort_flat(arrays)` ranks them (UV2.x = layer, UV2.y = exact depth) and `solid.gdshader` does the rest. Call it on the arrays of anything big before `Geo.finish`; for a flat thing lying on another, `Kit.mat(name, {"plane": 1.0, "lift": 1.0})`. To check: parts `figa` to `figh` in tour.gd. For real fights only, run them in a throwaway copy whose solid.gdshader paints each triangle one flat colour (hash of `VERTEX_ID / 3`) and never discards.

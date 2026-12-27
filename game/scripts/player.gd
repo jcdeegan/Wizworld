@@ -47,8 +47,11 @@ func _ready() -> void:
 	cam.position.y = 1.6; cam.near = 0.06; cam.far = 700; cam.fov = 72
 	add_child(cam)
 	dress()
-	cam.add_child(staff)
+	cam.add_child(staff); cam.add_child(other); other.visible = false
 
+var other := Node3D.new() # your other hand. It waves
+var hi := 0.0
+func wave() -> void: hi = Wizard.HI
 func dress() -> void: # hold the staff you made, in the sleeve you chose
 	for c in staff.get_children(): c.free()
 	var l: Dictionary = main.look
@@ -64,6 +67,10 @@ func dress() -> void: # hold the staff you made, in the sleeve you chose
 	var t := Geo.new()
 	t.tube("cloth", [at + Vector3(0.025, -0.04, 0.07), at + Vector3(0.04, -0.065, 0.115)], [0.095, 0.1], 7, 0.2)
 	for q in [[h, l.skin], [s, l.robe], [t, l.trim]]: Kit.show_mesh(q[0].mesh({"front": 0.6, "tint": Color(q[1])}), staff)
+	for c in other.get_children(): c.free()
+	var hs := Geo.new(); var ht := Geo.new() # turns at the elbow, which is the origin
+	hs.tube("cloth", [Vector3(-0.02, -0.12, 0.12), Vector3(0, 0, 0), Vector3(0, 0.27, 0)], [0.12, 0.1, 0.085], 7, 2); ht.tube("cloth", [Vector3(0, 0.255, 0), Vector3(0, 0.3, 0)], [0.093, 0.099], 7, 0.2)
+	for q in [[Wizard.open_hand(Vector3(0, 0.335, 0), Vector3.UP, 1.35), l.skin], [hs, l.robe], [ht, l.trim]]: Kit.show_mesh(q[0].mesh({"front": 0.6, "tint": Color(q[1])}), other)
 
 func look(d: Vector2) -> void:
 	yaw -= d.x; pitch = clampf(pitch - d.y, -1.5, 1.5)
@@ -192,6 +199,10 @@ func carry(dt: float) -> void: # the hand and the staff
 	jab = move_toward(jab, 0, dt * 3.6); sway = sway.lerp(Vector2.ZERO, 1.0 - exp(-dt * 9))
 	low = lerpf(low, 1.0 if duck else 0.0, 1.0 - exp(-dt * 11))
 	cam.position = Vector3(0, 1.6 - low * 0.65 - sunk * 1.35 * (1.0 - low * 0.5) + sin(bob * 2) * 0.03, 0) + (Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.16 if shake > 0 else Vector3.ZERO)
+	other.visible = hi > 0.0
+	if hi > 0.0:
+		hi = maxf(hi - dt, 0.0); var u := Wizard.lift(hi)
+		other.position = Vector3(-0.40 - sway.x * 0.2, lerpf(-0.95, -0.36, u) + sin(bob * 2.0) * 0.006 + sway.y * 0.2, -0.80); other.rotation = Vector3(-0.08, 0.12, 0.06 + sin((Wizard.HI - hi) * 11.5) * 0.36 * u)
 	var j := sin(jab * PI)
 	staff.position = Vector3(0.50 + sin(bob) * 0.012 - sway.x * 0.25 - j * 0.12, -0.46 + absf(cos(bob)) * 0.014 + sway.y * 0.2 + j * 0.08, -0.72 - j * 0.22)
 	staff.rotation = Vector3(-0.22 - j * 0.75, 0.1, -0.02 + j * 0.42)
