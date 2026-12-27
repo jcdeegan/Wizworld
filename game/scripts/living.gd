@@ -93,7 +93,7 @@ func dress(k: String, tex: String, c: Color, c2: Color, size: Vector2, way: Vect
 		f.m.set_shader_parameter(q, {"tex": Kit.tex(tex), "tint": c, "tint2": c2, "size": size, "way": way.normalized() if way != Vector3.ZERO else Vector3.UP, "streak": opts.get("streak", 0.0), "wander": opts.get("wander", 0.0), "glow": opts.get("glow", 0.0), "spin": opts.get("spin", 0.0), "blink": opts.get("blink", 0.0), "low": 0.05}[q])
 func raining() -> bool: return now in ["rain", "storm"] and amt > 0.3
 func set_weather(k: String, secs := 120.0) -> void:
-	if now in ["rain", "storm"] and k == "" and amt > 0.5 and randf() < 0.7: main.lucky.begin()
+	if now in ["rain", "storm"] and k == "" and amt > 0.5 and randf() < 0.7 and not (main.net.guest() and main.net.near(260)): main.lucky.begin()
 	if k == now: left = secs; return
 	now = k; left = secs; amt = 0.0
 	match k:
@@ -112,7 +112,7 @@ func open_sky(p: Vector3) -> bool: return main.build.room_at(p) < 0 and main.ray
 
 func _process(dt: float) -> void:
 	if not main or not main.player or not main.view.get_camera_3d(): return
-	var live: bool = main.mode not in ["title", "menu", "wizard"]
+	var live: bool = not main.stopped()
 	var eye: Vector3 = main.view.get_camera_3d().global_position
 	var at: int = main.land.biome(eye.x, eye.z) if main.mode != "title" else 0
 	var night: bool = main.is_night()

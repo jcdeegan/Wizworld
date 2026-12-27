@@ -10,7 +10,7 @@ func can(d: Dictionary) -> bool:
 	return d.gone < 0 and d.node != null and is_instance_valid(d.node) and Nature.big(d.k) and not d.k in Flora.STONY and not d.k in COLD and not d.get("busy", false) and not d.has("lit") and d.p.y > 0.2 and all.size() < MOST
 func light(d: Dictionary, spread := 2) -> bool: # spread: how many more times it may jump
 	if not can(d) or main.living.raining(): return false
-	d.lit = true
+	d.lit = true; main.net.fire(d)
 	var f := {"d": d, "t": 0.0, "n": Node3D.new(), "spread": spread, "next": randf_range(3.5, 7.0), "hot": 0.0, "fl": []}
 	add_child(f.n); f.n.position = d.p; all.append(f)
 	var tall: float = clampf(d.node.get_child(d.node.get_child_count() - 1).get_aabb().size.y * d.s, 1.4, 9.0)
@@ -27,7 +27,7 @@ func light(d: Dictionary, spread := 2) -> bool: # spread: how many more times it
 	return true
 func stop(f: Dictionary) -> void: f.d.erase("lit"); f.n.queue_free(); all.erase(f)
 func _process(dt: float) -> void:
-	if not main or main.mode in ["title", "menu", "wizard"]: return
+	if not main or main.stopped(): return
 	for f in all.duplicate():
 		var d: Dictionary = f.d
 		if d.gone >= 0 or d.node == null or not is_instance_valid(d.node): stop(f); continue # felled, or left behind
@@ -53,7 +53,7 @@ func _process(dt: float) -> void:
 				if near and randf() < 0.62: light(near.pick_random(), f.spread - 1)
 		if f.t >= 17.0:
 			stop(f)
-			if not wet: char_(d, f.wide)
+			if not wet and not f.has("far"): char_(d, f.wide)
 func char_(d: Dictionary, wide := 0.38) -> void: # a black stump, for a while, and something worth having
 	main.nature.take(d, main.days)
 	for i in 2: main.drop("charcoal", d.p + Vector3(randf_range(-0.7, 0.7), 0.7, randf_range(-0.7, 0.7)))

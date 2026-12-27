@@ -854,7 +854,7 @@ func lamps() -> Array:
 	var n := rune("lantern")
 	return [[main.player.position + Vector3(0, 1.3, 0), Color(0.75, 0.6, 0.35) * minf(0.6 + n * 0.25, 1.6), 7.0 + n * 2.0]] if n > 0 and main.is_night() else []
 func _process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu"]: return
+	if not main or not main.player or main.stopped() or main.mode == "menu" and not main.net.on: return
 	now += dt; tick -= dt; cool = maxf(cool - dt, 0); done_t -= dt
 	if done_t <= 0 and cut.size() == RUNES[carving][1].size(): cut.clear()
 	if main.mode == "play":

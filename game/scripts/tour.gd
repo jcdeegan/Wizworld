@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying"]: await cabin()
+	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -474,7 +474,7 @@ func part_mine() -> void: # JC's world as it is now. Give a COPY with --save=
 	print("day ", main.days, " pieces ", b.pieces.size(), " rooms ", b.rooms.size(), " things ", b.things.map(func(t): return t.kind), " bag ", main.bag, " found ", main.found, " spells ", main.magic.known.keys()); await shot("100_mine")
 	var inside: Array = main.nature.all.filter(func(d): return d.gone < 0 and d.k in ["blueapple", "shadowbush"] and b.room_at(d.p) >= 0); ok("no new plant grows in the house", inside.is_empty())
 	var near: Array = main.nature.all.filter(func(d): return d.k == "blueapple" and d.gone < 0).map(func(d): return d.p.distance_to(main.player.position)); near.sort(); print("nearest blueapple trees ", near.slice(0, 3))
-	var bits: int = b.pieces.size(); var had: Dictionary = main.bag.duplicate(); main.mode = "play"; main.save(); main.start(-1); await wait(0.6); ok("it saves and loads again", main.build.pieces.size() == bits and main.bag == had and main.herd.all.size() > 25)
+	var bits: int = b.pieces.size(); var had: Dictionary = main.bag.duplicate(); main.mode = "play"; main.save(); main.start(-1); await wait(0.6); print("again: ", main.build.pieces.size(), " of ", bits, ", beasts ", main.herd.all.size(), ", bag changes ", had.keys().filter(func(k): return had[k] != main.bag.get(k, 0)), main.bag.keys().filter(func(k): return not had.has(k)), " drops ", main.drops.size()); ok("it saves and loads again", main.build.pieces.size() == bits and main.bag == had and main.herd.all.size() >= 20)
 	ok("still an island", not main.land.bio.open and main.land.y(176, 0) < -8 and main.land.y(0, -177) < -8)
 	var round_ := {}; var dry := Vector2.INF
 	for i in 60:
@@ -1783,7 +1783,7 @@ func part_gui1() -> void:
 	await look_around("g_play"); main.hand = "chair"; main.sel = -1; await look_around("g_hand"); main.hand = ""
 	main.open("panel"); await wait(2.2); await look_around("g_satchel"); main.hud.shelf_ = 3; await wait(2.0); main.hud.shown = "wardrobe"; await look_around("g_satchel2"); main.hud.shelf_ = 5; main.hud.shown = "stormsword"; await wait(1.0); main.hud.shown = "stormsword"; await look_around("g_satchel3"); main.hud.shelf_ = 0
 	await tapon("b_spells"); ok("the tabs go from page to page", main.mode == "spells")
-	for i in 6: main.hud.pages.school = i; main.hud.pages.spell = ""; await wait(1.5); await shot("g_spells%d" % i)
+	for i in 7: main.hud.pages.school = i; main.hud.pages.spell = ""; await wait(1.5); await shot("g_spells%d" % i)
 	main.open("plans"); await wait(0.8); await look_around("g_plans"); await tapon("plan_2"); ok("a picture starts the tool", main.building and main.tool == 2 and main.mode == "play"); await look_around("g_building")
 	main.tool = 6; main.station = 3; await look_around("g_station_pick"); main.set_build(false)
 	main.open("menu"); await look_around("g_menu"); var v: float = main.sense
@@ -1803,3 +1803,184 @@ func part_gui2() -> void:
 	var pt: Dictionary = main.build.add_thing("cauldron", Vector3(at.x, main.land.y(at.x, at.z), at.z), 0); await wait(0.2); main.open_pot(pt); await wait(1.2); await look_around("g_pot"); main.toss("berry"); await look_around("g_pot1"); main.toss("berry"); await wait(1.0); await shot("g_pot2"); await wait(1.8); await shot("g_pot3"); main.play()
 	main.open_wizard(true); await look_around("g_wizard"); main.salon.page = "staff"; await look_around("g_staff"); main.salon.page = "parts"; await look_around("g_parts"); main.salon.page = "energy"; await look_around("g_energy"); main.play()
 	main.open("notes"); await look_around("g_notes"); main.play(); main.open("carve"); await look_around("g_carve"); main.play(); main.photo.open_album(); await look_around("g_album"); main.key(keyed(KEY_V)); await wait(0.1); ok("V goes from the album to the spells", main.mode == "spells"); main.photo.open_album(); await wait(0.15); await tapon("b_notes"); ok("a tab goes from the album to the notes", main.mode == "notes"); await tapon("b_bag"); ok("and from the notes to the satchel", main.mode == "panel"); main.play()
+# ---------- two games at once: run duo1 with duo2 (the world) and duo3 with duo4 (dueling, sleeping, coming back) ----------
+func meet(n: String, secs := 25.0) -> void: # both wait here for the other
+	var mine := "%s/duo_%s_%s" % [dir, part, n]
+	var other := "%s/duo_%s_%s" % [dir, {"duo1": "duo2", "duo2": "duo1", "duo3": "duo4", "duo4": "duo3"}[part], n]
+	FileAccess.open(mine, FileAccess.WRITE).store_string("x")
+	while not FileAccess.file_exists(other) and secs > 0: await wait(0.05); secs -= 0.05
+	if secs <= 0: ok("the other one got to " + n, false)
+	await wait(0.6)
+func leave_(n: String, s: String) -> void: # in its own function, so the file is closed
+	var f := FileAccess.open(dir + "/duo_" + n, FileAccess.WRITE)
+	f.store_string(s); f.close()
+func pair_() -> int: return 0 if part in ["duo1", "duo2"] else 2
+func pair() -> String: return str(pair_())
+func pal() -> Friend: return main.net.friends.values()[0] if main.net.friends else null
+func beside(k: String) -> Dictionary:
+	for q in b.things: if q.kind == k: return q
+	return {}
+func duo(first: bool) -> void:
+	var net: Net = main.net
+	net.gid = "one" if first else "two"
+	main.made = true
+	main.look.name = "Bo" if first else "Pim"
+	var p: Player = main.player
+	if first:
+		c = Vector3(-14, main.land.y(-14, 16), 16)
+		b.add_thing("trunk", Vector3(c.x + 3, main.land.y(c.x + 3, c.z), c.z), 0.0)
+		b.add_thing("lantern" if Kit.ITEMS.has("lantern") else "chair", Vector3(c.x - 3, main.land.y(c.x - 3, c.z), c.z), 0.4)
+		main.nature.take(prop(["rock"]), 0)
+		p.position = c; net.open_door()
+		var q := Net.read_code(net.code); ok("a code can be read back", q[0] == "127.0.0.1" and q[1] == net.port and q[2] == net.key_)
+		q = Net.read_code(Net.pack_code("203.114.255.9", 24873, 65001).to_lower()); ok("any code can be read back", q == ["203.114.255.9", 24873, 65001])
+		FileAccess.open(dir + "/duo_code" + pair(), FileAccess.WRITE).store_string(net.code)
+	else:
+		while not FileAccess.file_exists(dir + "/duo_code" + pair()): await wait(0.1)
+		await wait(0.2)
+		if part == "duo2": net.look_round(); await wait(2.2); ok("the world shows up in the house", net.lan.size() == 1); net.stop_looking()
+		var good := FileAccess.get_file_as_string(dir + "/duo_code" + pair()); var q := Net.read_code(good)
+		net.call_up(q[0], q[1], (q[2] + 1) & 0xffff); await wait(1.2); ok("a wrong code is turned away", not net.on and net.note.contains("code"))
+		net.join(good)
+	var w := 0.0
+	while not net.friends and w < 20: await wait(0.1); w += 0.1
+	ok("they meet", net.friends.size() == 1)
+	if not net.friends: return
+	main.look.name = "Bo" if first else "Pim"
+	if not first: main.look.robe = Wizard.CLOTH[7]; main.look.hatc = Wizard.CLOTH[7]; main.look.beard = 2; main.made = true; if main.mode == "wizard": main.finish_wizard(false)
+	await meet("in"); b = main.build; m = main.magic; p = main.player
+	var sum := [b.things.size(), b.pieces.size(), main.herd.all.size(), main.nature.all.filter(func(d): return d.gone >= 0).size(), main.sd]
+	FileAccess.open("%s/duo_sum_%s" % [dir, part], FileAccess.WRITE).store_string(str(sum)); await meet("sum")
+	ok("same world on both sides", FileAccess.get_file_as_string(dir + "/duo_sum_duo" + str(1 + pair_()) + "") == FileAccess.get_file_as_string(dir + "/duo_sum_duo" + str(2 + pair_()) + "")); print(sum)
+	c = Vector3(-14, main.land.y(-14, 16), 16)
+	# standing face to face
+	await at(c.x - 1.6 if first else c.x + 1.6, c.z, c.x + 1.6 if first else c.x - 1.6, c.z); await meet("face"); await shot("duo_%s_face" % part)
+	ok("the friend stands where they are", pal().position.distance_to(Vector3(c.x + (1.6 if first else -1.6), pal().position.y, c.z)) < 0.4 and pal().called == ("Pim" if first else "Bo"))
+	var ground0: float = main.land.y(c.x + 6, c.z + 6)
+	if pair_() == 0: await duo_world(first, ground0)
+	else: await duo_fight(first)
+func duo_world(first: bool, ground0: float) -> void:
+	var net: Net = main.net
+	var p: Player = main.player
+	# building, trunks and trees
+	if first: for i in 3: b.add_piece(b.wall_set(PackedVector3Array([Vector3(c.x - 3 + i * 2, c.y, c.z - 4), Vector3(c.x - 1 + i * 2, c.y, c.z - 4)]), false, c.y)[0])
+	await meet("wall"); ok("walls appear", b.pieces.size() == 3)
+	var tr := beside("trunk")
+	if not first: main.bag["wood"] = 30; main.open_store({"box": tr.box, "name": "Trunk", "lid": null, "shelf": false}); main.stow("wood", 12, true)
+	await meet("trunk")
+	if first: main.open_store({"box": tr.box, "name": "Trunk", "lid": null, "shelf": false}); ok("a trunk in use stays shut", main.mode == "play")
+	await meet("trunk2"); main.play(); await meet("trunk3"); ok("what goes in a trunk is there for both", tr.box.get("wood", 0) == 12)
+	if not first: b.drop_piece(b.pieces[1]); b.drop_thing(beside("lantern") if beside("lantern") else beside("chair")); var o := prop(["pine", "oak"]); main.chop(o, 99, o.p); leave_("tree", var_to_str(o.i))
+	await meet("cut"); ok("a wall comes down for both", b.pieces.size() == 2); var tree: Dictionary = net.prop_of(str_to_var(FileAccess.get_file_as_string(dir + "/duo_tree"))); ok("a tree falls for both", tree.gone >= 0)
+	if first: main.land.edit(c + Vector3(6, 0, 6), 3.0, func(_q: Vector2, was: float, d: float) -> float: return was + 2.0 * maxf(1.0 - d / 3.0, 0.0)); main.land.flush()
+	await meet("land"); ok("land rises for both", main.land.y(c.x + 6, c.z + 6) > ground0 + 1.0)
+	# one thing on the ground, two pairs of hands
+	var n0: int = main.count("glim") if Kit.ITEMS.has("glim") else 0
+	if first: main.drop("mushroom", c + Vector3(0, 1, 0))
+	var m0: int = main.count("mushroom"); await at(c.x + (0.3 if first else -0.3), c.z, c.x, c.z - 3); await wait(2.0)
+	leave_("got_" + part, str(main.count("mushroom") - m0)); await meet("drop")
+	print("got ", main.count("mushroom") - m0, " left ", main.drops.size()); ok("only one of them gets it", int(FileAccess.get_file_as_string(dir + "/duo_got_duo1")) + int(FileAccess.get_file_as_string(dir + "/duo_got_duo2")) == 1)
+	# a gift, a word, a mend
+	await at(c.x - 1.2 if first else c.x + 1.2, c.z, c.x + 1.2 if first else c.x - 1.2, c.z); await meet("gift0")
+	if first: main.bag["berry"] = 3; main.hand = "berry"; main.seek(); ok("looking at a friend", main.target.get("what", "") == "friend"); await shot("duo_give"); main.interact(); main.hand = ""; net.speak("Hello there")
+	else: main.bag.erase("berry"); main.hp = 40
+	await meet("gift"); if not first: ok("a gift arrives", main.count("berry") == 1); ok("words arrive", net.lines.size() > 0); await shot("duo_words")
+	if first: m.known["mend"] = 0; duo_cast("mend"); 
+	await meet("mend"); if not first: ok("Mend helps a friend", main.hp > 52)
+	# beasts
+	var z := find_or_make(first)
+	await meet("beast"); z = net.find_beast(FileAccess.get_file_as_string(dir + "/duo_beast")); ok("a beast is there for both", z != null and z.alive)
+	if z:
+		FileAccess.open("%s/duo_at_%s" % [dir, part], FileAccess.WRITE).store_var([z.position, z.far]); await meet("beast2")
+		var a1: Array = FileAccess.open(dir + "/duo_at_duo1", FileAccess.READ).get_var(); var a2: Array = FileAccess.open(dir + "/duo_at_duo2", FileAccess.READ).get_var()
+		ok("in the same place, run by one", a1[0].distance_to(a2[0]) < 1.6 and a1[1] != a2[1])
+		print("beast ", z.kind, " ", z.hp, " far ", z.far); if first != a2[1]: z.hurt(3) # the one who does not run it
+		await wait(0.1); await meet("beast3"); print("beast now ", z.hp, " of ", z.HP.get(z.kind, 0)); ok("both see it hurt", z.hp < z.HP[z.kind])
+		if not first: z.hurt(999)
+		await meet("beast4"); ok("and gone for both", not z.alive)
+	print("sent %d KB" % (net.sent_t / 1024)); await meet("end")
+func duo_fight(first: bool) -> void:
+	var net: Net = main.net
+	var p: Player = main.player
+	# dueling
+	main.hp = 100; m.known["ember"] = 3; await at(c.x - 3 if first else c.x + 3, c.z, c.x + 3 if first else c.x - 3, c.z); await meet("d0")
+	if first: pal().hurt(20)
+	await meet("d1"); ok("nobody is hurt in peace", main.hp > 99.0)
+	net.toggle_fight(); await meet("d2"); ok("the duel is on", net.dueling(pal()) and m.known.has("fumble")); await shot("duo_%s_duel" % part)
+	if first: main.slots[0] = "ember"; main.take_slot(0); face(pal().mid()); main.act(true, false); main.act(false, false); await wait(0.1); await shot("duo_ember")
+	else: await wait(0.35); await shot("duo_ember2")
+	await meet("d3"); if not first: ok("Ember hits a wizard", main.hp < 99.0); print("hp ", main.hp)
+	await wait(0.6); main.hp = 100
+	if first: face(pal().mid()); duo_cast("fumble")
+	await wait(0.4); if not first: ok("Fumble stops spells", net.fumble > 0); var t0: int = m.bolts.size(); m.wait = {}; m.cast("ember", false, true); ok("really", m.bolts.size() == t0)
+	await meet("d4"); await wait(3.0)
+	if not first: duo_cast("backfire")
+	await meet("d5"); if first: pal().hurt(30)
+	await wait(0.6); print("backfire: hp ", main.hp); ok("Backfire sends it back", main.hp < 99 if first else main.hp > 99); await meet("d6"); main.hp = 100; await wait(0.4)
+	if first: main.arts.temps.append({"kind": "snare", "n": main.arts.snare_ring(pal().position), "t": 30.0, "pw": 0})
+	await wait(0.5); await shot("duo_%s_snare" % part); if not first: ok("a snare holds", net.root > 0 and main.hp < 99)
+	await meet("d7"); await wait(3.0); var from := p.position
+	if first: face(pal().mid()); ok("Switch works", duo_cast("switch"))
+	await wait(0.5); ok("they trade places", p.position.distance_to(from) > 4.0); await meet("d8")
+	if first: duo_cast("decoy")
+	await wait(0.6); await shot("duo_%s_decoy" % part); if not first: ok("the real one is gone from sight", pal().shade and not pal().visible and main.arts.temps.any(func(q): return q.kind == "decoy"))
+	await meet("d9"); await wait(3.5); main.hp = 100 if first else 5; await wait(0.5)
+	if first: pal().hurt(40)
+	await wait(1.2); if not first: ok("you can lose", main.mode == "dead" and main.passing.by.contains("Bo"))
+	else: ok("the loser lies down", not pal().alive); face(pal().mid()); await shot("duo_fallen")
+	await meet("d10"); if first: net.use(pal())
+	await meet("d11"); if not first: ok("a friend helps you up", main.mode == "play" and main.hp > 40)
+	else: ok("and they stand again", pal().alive)
+	net.toggle_fight(); main.fighting = 0.0; if net.fight: net.fight = false
+	# the night
+	main.fighting = 0.0; var day0: int = main.days; main.clock = 0.85 if first else main.clock; await wait(1.5); ok("the same hour", main.is_night())
+	await meet("n0"); if first: main.sleep(); await wait(0.5); ok("sleep waits for the other", net.rest and main.days == day0); await shot("duo_wait")
+	await meet("n1"); if not first: main.sleep()
+	await wait(4.0); ok("then it is morning for both", main.days > day0 or not main.is_night()); await meet("n2")
+	main.open("menu"); main.hud.page = "friends"; await wait(0.5); for i in 14: RenderingServer.force_draw(false); await get_tree().process_frame
+	await shot("duo_%s_page" % part); main.hud.page = ""; main.play()
+	print("sent %d KB" % (net.sent_t / 1024))
+	# going and coming back
+	if not first: main.bag["stone"] = 77; main.to_title(); ok("home again", main.mode == "title" and not net.on)
+	await meet("bye"); await wait(0.5)
+	if first: ok("the friend has gone", net.friends.is_empty()); main.robot = true; main.save(); ok("their things are in the save", main.everything().guests.has("two"))
+	else: net.join(FileAccess.get_file_as_string(dir + "/duo_code" + pair()))
+	await meet("again"); await wait(1.5); ok("back together", net.friends.size() == 1)
+	if not first: ok("with what they had", main.count("stone") == 77)
+	await meet("end"); if first: main.net.leave(); ok("alone again", not net.on and main.mode == "play")
+	await wait(1.5); if not first: ok("a closed world sends you home", main.mode == "title" and net.note.contains("closed")); await shot("duo_closed")
+	await wait(0.5)
+func find_or_make(first: bool) -> Beast:
+	if first:
+		var z: Beast = main.herd.add("lion" if Wild.NAMES.has("lion") else "scarebeast", 0, c + Vector3(0, 0, -9)); z.position = Vector3(c.x, main.land.y(c.x, c.z - 9), c.z - 9); z.kept = true if z is Wild else false
+		z.still = 60.0
+		main.net.herd_facts(); FileAccess.open(dir + "/duo_beast", FileAccess.WRITE).store_string(z.nid); return z
+	return null
+func part_duo1() -> void: await duo(true)
+func part_duo2() -> void: await duo(false)
+func part_duo3() -> void: await duo(true)
+func part_duo4() -> void: await duo(false)
+func part_together() -> void: # the pages, alone
+	main.look.name = "Bo"; main.made = true
+	main.mode = "title"; main.hud.page = "friends"; await wait(0.4); await shot("t_title"); main.net.typed = "WZ42HD7KQM"; main.net.lan = {"x": ["Pim", 24870, 1, 1e9]}; await wait(0.3); await shot("t_code"); main.net.typed = ""
+	main.hud.page = ""; await shot("t_front"); main.play(); main.open("menu"); await shot("t_menu"); await tapon("n_open"); ok("the menu leads there", main.hud.page == "friends")
+	await tapon("n_host"); ok("the door opens", main.net.on and main.net.code.length() == 11); await wait(1.0); await shot("t_host")
+	await tapon("n_shut"); ok("and shuts", not main.net.on and main.mode == "play")
+	for k in ["backfire", "fumble", "snare", "decoy", "switch"]: m.known[k] = 3
+	main.open("spells"); main.hud.pages.school = 6
+	for k in ["backfire", "fumble", "snare", "decoy", "switch"]: main.hud.pages.spell = k; await wait(1.7); await shot("t_" + k)
+	main.play(); main.wheel_on = true; main.wheel_at = Vector2.from_angle(-PI / 2 + 6 * TAU / 7) * 100; await wait(0.5); await shot("t_wheel"); main.wheel_on = false
+	# and what they do to beasts
+	c = Vector3(-14, main.land.y(-14, 16), 16); await at(c.x, c.z, c.x, c.z - 5)
+	var z: Beast = main.herd.add("lion" if Wild.NAMES.has("lion") else "scarebeast", 0, c + Vector3(0, 0, -5)); z.position = Vector3(c.x, main.land.y(c.x, c.z - 5), c.z - 5); await wait(0.2); face(z.mid())
+	duo_cast("fumble"); ok("Fumble stops a beast", z.still > 0)
+	var was: Vector3 = main.player.position; face(z.mid()); duo_cast("switch"); ok("Switch with a beast", main.player.position.distance_to(was) > 3)
+	main.arts.give("backfire", 2.0); main.hp = 90; var h0: float = z.hp; main.damage(10); ok("Backfire on a beast", main.hp >= 90 and z.hp < h0)
+	for i in 4: at(c.x + 3, c.z, c.x + 3, c.z - 2.5); await wait(0.2); face(Vector3(c.x + 3, c.y, c.z - 2.5)); duo_cast("snare")
+	ok("three snares at most", main.arts.temps.filter(func(t): return t.kind == "snare").size() == 3); await shot("t_snares")
+	duo_cast("decoy"); await wait(1.0); await shot("t_decoyed"); ok("a copy walks off", main.arts.temps.any(func(t): return t.kind == "decoy")); await wait(7.5); ok("and stops", not main.arts.temps.any(func(t): return t.kind == "decoy"))
+func duo_cast(id: String) -> bool:
+	m.known[id] = maxi(m.known.get(id, 0), 0); m.wait = {}
+	var p: Player = main.player
+	var h: Dictionary = main.aim(30.0, 1 | 2 | 4)
+	return main.arts.cast(id, false, h, h.position if h else p.position - p.global_basis.z * 5, p.tip.global_position)

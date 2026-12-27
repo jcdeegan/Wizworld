@@ -58,7 +58,7 @@ const FOOD := { # health, boost, seconds, words
 	"stuffed": [34, "", 0, "Two meals in one. Health"], "beansalad": [20, "", 0, "Fresh. Health"], "refried": [24, "", 0, "Fried, and then fried. Health"], "everything": [100, "mend", 60, "It has everything in it. You feel completely new"], "mooncider": [30, "float", 300, "Nearly weightless, for a good while"], "glowsoup": [10, "owl", 150, "The dark looks lighter"], "sleepsoup": [15, "mend", 45, "Your cuts begin to close"], "beanjam": [18, "", 0, "Odd, but good. Health"],
 	"platter": [60, "", 0, "The whole shore at once. More than half your health"], "goostew": [26, "strong", 60, "It fizzes. Your spells hit harder"], "barktonic": [10, "hard", 180, "Your skin goes hard. Half as much hurts you"], "fairycordial": [15, "mend", 90, "Your cuts begin to close"], "sharktonic": [10, "fin", 240, "You can breathe down there, and nothing swims faster"], "quicktonic": [10, "quick", 120, "Spells come back twice as fast"],
 	"firefly": [10, "shine", 300, "You are glowing"], "trollbrew": [15, "strong", 150, "Your spells hit much harder"]}
-const BOOSTS := {"swift": "Quick feet", "float": "Weightless", "owl": "Night eyes", "shade": "Unnoticed", "gills": "Gills", "mend": "Mending", "strong": "Strong spells", "hard": "Hard skin", "fin": "Shark swim", "quick": "Quick spells", "shine": "Glowing", "thorns": "Thorns", "stride": "Long steps", "wing": "Wings", "wind": "Fair wind", "runes": "Runes awake", "eclipse": "Eclipse"}
+const BOOSTS := {"backfire": "Backfire", "decoy": "Out of sight", "swift": "Quick feet", "float": "Weightless", "owl": "Night eyes", "shade": "Unnoticed", "gills": "Gills", "mend": "Mending", "strong": "Strong spells", "hard": "Hard skin", "fin": "Shark swim", "quick": "Quick spells", "shine": "Glowing", "thorns": "Thorns", "stride": "Long steps", "wing": "Wings", "wind": "Fair wind", "runes": "Runes awake", "eclipse": "Eclipse"}
 const RECIPES := [ # a, b, result, how many
 	["wood", "fiber", "torch", 2], ["stone", "clay", "brick", 4], ["stone", "glowcap", "glowstone", 1], ["berry", "mushroom", "stew", 1],
 	["berry", "moonbell", "cordial", 1], ["berry", "glowcap", "syrup", 1], ["fiber", "fiber", "rope", 1], ["rope", "wood", "chair", 1],
@@ -148,6 +148,12 @@ const SPELLS := { # name, glass colour, cooldown, what it does, hunch before you
 	"starfall": ["Starfall", "gold", 20.0, "Left: stars come down where you aim", "It is drawn in the sky, if you know where the lines go.", 1],
 	"comet": ["Comet", "blue", 16.0, "Left: leave the ground, fast, the way you are looking", "Something with a tail is up there, in points of light.", 1],
 	"eclipse": ["Eclipse", "dark", 60.0, "Left: the light goes out, and everything that hunts loses you", "There is a door in the stars. It is open.", 1],
+	# from dueling, though beasts feel them too. SUGGESTED
+	"backfire": ["Backfire", "violet", 13.0, "Left: for a moment, the next thing that hits you goes back where it came from", "Get hit often enough and you learn to see it coming.", 25],
+	"fumble": ["Fumble", "orange", 15.0, "Left: whoever you point at drops what they were doing. A wizard cannot cast", "Something had hold of your staff arm. You got it back. Do that again.", 2],
+	"snare": ["Snare", "green", 9.0, "Left: a hidden ring on the ground. Whoever steps in it stays there", "Quicksand is very patient.", 1],
+	"decoy": ["Decoy", "blue", 26.0, "Left: you walk on, and also you do not. Nothing knows which is you", "Somebody carved you, a long time ago. Go and stand in front of it.", 1],
+	"switch": ["Switch Places", "teal", 11.0, "Left: you there, them here", "Step through shadows until distance stops meaning much.", 15],
 	# from photography. SUGGESTED too
 	"flashbulb": ["Flashbulb", "gold", 14.0, "Left: a burst of light. Whatever looks at you stops, dazzled", "Beasts look different on paper. Collect a few faces.", 3],
 	"develop": ["Darkroom", "red", 6.0, "Left: develop your film, right where you stand", "Watch enough pictures come up out of nothing.", 6],
@@ -164,13 +170,14 @@ const ENERGY := { # name, glass colour, what it is like, better spells, worse sp
 const ORDER := ["split", "lift", "mold", "glow", "ember", "home", "gust", "regrow", "toast"] # the first nine
 const GROUPS := [["Fighting", "red", ["ember", "quills", "storm", "quake", "freeze", "flush", "roar", "sigh", "thorns", "shell", "ink", "starfall", "eclipse"]], ["Getting about", "blue", ["gust", "rush", "blink", "vine", "bounce", "stalk", "stride", "moonstep", "wing", "gills", "wind", "home", "comet"]],
 	["Land and building", "orange", ["split", "timber", "lift", "mold", "flat", "ridge", "bridge", "hut", "dome", "brush"]], ["Growing things", "green", ["regrow", "furrow", "sow", "rain", "sprout", "fetch", "fishcall", "helping"]], ["Handy", "gold", ["glow", "flare", "toast", "mend", "glass", "seek", "pocket", "twice", "potcall", "turnsun", "call", "echo", "runeflare"]],
-	["Camera", "gold", ["flashbulb", "develop", "stepin", "thirdeye", "daydream"]]]
+	["Camera", "gold", ["flashbulb", "develop", "stepin", "thirdeye", "daydream"]], ["Dueling", "violet", ["backfire", "fumble", "snare", "decoy", "switch"]]]
 
 var mats := {}
 var texs := {}
 var voices: Array[AudioStreamPlayer] = []
 var spot := 0
 var volume := 0.8
+var heard := Callable() # playing together: the others hear it too
 var solid: Shader = load("res://shaders/solid.gdshader")
 
 func tex(n: String) -> Texture2D:
@@ -221,6 +228,7 @@ func _ready() -> void:
 		add_child(a); voices.append(a)
 
 func sfx(n: String, db := 0.0, pitch := 1.0, from := Vector3.INF, ear := Vector3.INF) -> void:
+	if heard.is_valid(): heard.call(n, db, pitch, from)
 	if from != Vector3.INF and ear != Vector3.INF: db -= from.distance_to(ear) * 0.7
 	if db < -45.0: return
 	spot = (spot + 1) % voices.size()

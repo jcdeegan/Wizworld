@@ -78,7 +78,7 @@ tools/test.sh /some/folder plays every part, five at a time (about four minutes)
 - Test parts: couch stations steel photo flying limp wet dying.
 
 ## Not built
-Next, in Vision.md: the "make it alive" list (animals, weather, desert, dangers, small touches, painting), then field notes that fill themselves in and the ink map. Giant beasts, castles, tech, the spaceship, controller support, friends.
+Next, in Vision.md: the "make it alive" list (animals, weather, desert, dangers, small touches, painting), then field notes that fill themselves in and the ink map. Giant beasts, castles, tech, the spaceship, controller support.
 
 Beasts-and-biomes.md holds JC's approved list of ten new beasts, five new biomes and solid clouds (December 27, 2026). Not started: wait for JC to say go, and add no others. Never show the player favorite foods or how a spell is learned.
 - The living world: sprouts.gd (extra plants, lava, quicksand), living.gd (weather, air, sky), critters.gd (animals, Nessie, Mothman), blaze.gd (burning trees), lucky.gd (rainbow and leprechaun), painting.gd (the easel). Plants from sprouts.gd have ids from 100000 and their own random numbers: never mix them into Flora.
@@ -87,3 +87,15 @@ Beasts-and-biomes.md holds JC's approved list of ten new beasts, five new biomes
 ## Two people work on this
 JC and Nate each have their own Claude. **Read updates/README.md before changing anything**, then the newest files in updates/ and both files in updates/now/. Say what you are starting in your own file there, and add an update file with everything you push. Never add something the other one has finished or claimed.
 - GUI (December 27, 2026): hud.gd draws what you see while playing and has the building blocks (pane, hole, veil, box_, tile, btn, pill, meter, keycap, hints, scroll). pages.gd draws the pages and the tabs. show.gd makes 3D views, small stills and the acted spell scenes. panel.gdshader draws all glass panels behind everything else, 16 at most. tools/gui.py paints buttons and cards: run it after textures.py. Things on show stand at y 4200, where solid.gdshader lights them like a studio. Do not read v_wp in corner_light: it runs before v_wp is set and breaks the ground. JC wants it to feel like Spore, with a little RuneScape and Wizard101, and everything obvious.
+
+## Playing together (December 27, 2026)
+- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO whenever a message or the world changes shape.
+- Pieces and things are compared five times a second (scan) and only changes are sent, so building code does not have to announce anything. A new field on a thing must be added to Build.pack_thing AND Net.thing_hash. Plants, land, drops and deaths are told by small hooks (nature.told, land.told, new_drop, dead).
+- net.quiet is true while something from somebody else is put in: hooks must stay silent then.
+- Each beast is run by one computer (far = false there). Before you change a beast in any way, call main.net.take_over(beast). Everything the others must know about it goes in Beast.facts() and learn_facts(). Same idea for the Demon (take_demon).
+- main.foes() includes rival wizards, but only while both duel. A Friend has what spells need (hurt, hold, shove, mid, SIZE). The one who hits decides that it hit, the one who is hit does the damage.
+- Never pause with `mode in ["title", "menu", "wizard"]`: ask main.stopped(). Never change Engine.time_scale while net.on.
+- Things made with Arts.stand() are copied to the others by themselves. Other temps need a case in put_ghost().
+- What is personal is in Net.OWN, everything else in a save belongs to the world. A guest never writes a save file: their things go to the host every 15 seconds and when they leave.
+- Spell groups hold at most 14 (the wheel), and the wheel has seven slices now.
+- Tests: duo1 with duo2 and duo3 with duo4 are pairs, always run both of a pair. together is the screens. Tests never touch the router. In a test, write files with leave_(): a file opened inline stays open until the function ends.

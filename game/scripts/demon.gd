@@ -4,6 +4,9 @@ class_name Demon extends Node3D
 var main: Node
 const HAUNTS := [Biomes.HOME, Biomes.MARSH, Biomes.REDWOOD, Biomes.OVERGROWN, Biomes.SNOWPINE] # it keeps to dark, lonely land. Claude's pick, JC may change it
 var alive := false
+var far := false # somebody else runs it
+var owner_ := 0
+var goal_ := [Vector3.ZERO, 0.0]
 var hp := 60.0
 var next := 25.0
 var head := Node3D.new()
@@ -81,11 +84,12 @@ func _ready() -> void:
 		arms[i].position = Vector3(s * 0.32, -0.12, 0); add_child(arms[i]); Kit.show_mesh(a.mesh(), arms[i])
 
 func rise(at: Vector3) -> void:
-	alive = true; visible = true; hp = 60; dying = 0; push = Vector3.ZERO; scale = Vector3.ONE
+	alive = true; visible = true; far = false; hp = 60; dying = 0; push = Vector3.ZERO; scale = Vector3.ONE
 	position = at; talk = 1.5
 func hurt(n: float) -> void:
 	n *= main.might()
 	if not alive or dying > 0: return
+	if far: main.net.take_demon()
 	hp -= n; flash = 0.2; Kit.sfx("shriek", -8, 1.5, global_position, main.player.position)
 	main.magic.burst(global_position, Color(1, 0.2, 0.1), 8, 3)
 	if hp <= 0: die(true)
@@ -93,16 +97,26 @@ func die(killed: bool) -> void:
 	dying = 1.4; next = randf_range(60, 100); Kit.sfx("shriek", 0, 0.7)
 	if killed:
 		for i in 2: main.drop("ash", global_position + Vector3(i * 0.4, 0, 0))
-func shove(v: Vector3) -> void: push = v
+func shove(v: Vector3) -> void:
+	if far: main.net.take_demon()
+	push = v
 func mid() -> Vector3: return global_position
 func hit_by(cam: Camera3D, far: float) -> bool:
 	if not alive: return false
 	var to := global_position - cam.global_position
 	return to.length() < far and to.normalized().dot(-cam.global_basis.z) > 0.985
 
+func follow(dt: float) -> void: # it is after somebody else
+	var k := 1.0 - exp(-dt * 6.0)
+	global_position = global_position.lerp(goal_[0], k) if global_position.distance_to(goal_[0]) < 14 else goal_[0]; rotation.y = lerp_angle(rotation.y, goal_[1], k)
+	for i in 2: var s := -1.0 if i == 0 else 1.0; wings[i].rotation = Vector3(0, s * -0.25 + s * sin(t * 4.2) * 0.35, s * sin(t * 4.2) * 0.4)
+	if dying > 0: dying = maxf(dying - dt, 0.0); scale = Vector3.ONE * maxf(dying / 1.4, 0.01)
+	talk -= dt; main.near_demon = global_position.distance_to(main.player.position)
+	if talk <= 0: talk = randf_range(5, 9); Kit.sfx("breath", 4, 0.85, global_position, main.player.position)
 func _process(dt: float) -> void:
-	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store"]: return
+	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store"] and not (main.net.on and not main.stopped()): return
 	t += dt
+	if far and alive: follow(dt); return
 	var p: Player = main.player
 	if not alive:
 		if main.is_night() and not main.robot:

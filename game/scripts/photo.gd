@@ -33,7 +33,7 @@ var turn_: Node3D
 var stage_of := ""
 
 func pack() -> Dictionary: return {"set": set_, "album": album, "next": next_id, "chosen": chosen}
-func unpack(s: Dictionary) -> void: set_.merge(s.get("set", {}), true); album = s.get("album", []); next_id = s.get("next", 1); chosen = s.get("chosen", 0)
+func unpack(s: Dictionary) -> void: set_.merge(s.get("set", {}), true); album = s.get("album", []); next_id = s.get("next", 1 if not main.net.guest() else 1000000 + randi() % 100000000); chosen = s.get("chosen", 0)
 func _ready() -> void:
 	glass.size = SIZE; glass.disable_3d = true; glass.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(glass)
 	var sm := ShaderMaterial.new()
@@ -51,9 +51,10 @@ func film() -> String:
 	return ""
 func waiting() -> int: return album.filter(func(q): return q.raw).size()
 func shown() -> Array: return album.filter(func(q): return not q.get("gone", false))
+var foreign := {} # pictures other wizards hung on these walls
 func by_id(i: int) -> Dictionary:
 	for q in album: if q.i == i: return q
-	return {}
+	return foreign.get(i, {})
 func tex_of(i: int) -> Texture2D:
 	if not texs.has(i):
 		var q := by_id(i)
@@ -270,7 +271,7 @@ func watch_walls() -> void: # the wall may go before the picture does
 
 # ---------- every frame ----------
 func _process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu"]: return
+	if not main or not main.player or main.stopped() or main.mode == "menu" and not main.net.on: return
 	cool = maxf(cool - dt, 0); flash_t = maxf(flash_t - dt, 0); shut = maxf(shut - dt, 0); dream = maxf(dream - dt, 0); tick -= dt
 	if tick <= 0: tick = 1.0; watch_walls()
 	if up and (main.mode != "play" or main.hand != "camera" or main.building or main.grab or main.mount): up = false

@@ -2,8 +2,8 @@ class_name Pages extends RefCounted
 # The big screens: satchel, spells, building, storage, the cauldron, the title, your worlds and the menu. hud.gd has the pieces they are made of.
 # Every word here is SUGGESTED, JC has not looked at them yet.
 const TABS := [["b_bag", "s_bag", "Satchel", "Tab", "panel", "gold"], ["b_spells", "s_star", "Spells", "V", "spells", "violet"], ["b_plans", "s_hammer", "Build", "B", "plans", "orange"], ["b_notes", "s_book", "Notes", "N", "notes", "teal"], ["b_wizard", "s_c_hat", "Wizard", "C", "wizard", "blue"], ["b_album", "s_photo", "Album", "P", "album", "green"], ["b_menu", "s_menu", "Menu", "Esc", "menu", "dark"]]
-const SEALS := ["s_ember", "s_wing", "s_hut", "s_sprout", "s_glow", "s_flashbulb"] # one for each kind of spell
-const COLS := ["red", "blue", "orange", "green", "gold", "teal"]
+const SEALS := ["s_ember", "s_wing", "s_hut", "s_sprout", "s_glow", "s_flashbulb", "s_backfire"] # one for each kind of spell
+const COLS := ["red", "blue", "orange", "green", "gold", "teal", "violet"]
 const GLOW := {"red": Color(1.0, 0.45, 0.4), "blue": Color(0.45, 0.72, 1.0), "orange": Color(1.0, 0.68, 0.35), "green": Color(0.55, 0.95, 0.5), "gold": Color(1.0, 0.86, 0.45), "teal": Color(0.4, 0.95, 0.9), "violet": Color(0.8, 0.6, 1.0), "dark": Color(0.6, 0.7, 1.0)}
 const TITLE := Color(1, 0.93, 0.68)
 const SOFT := Color(0.8, 0.88, 1.0)
@@ -132,12 +132,12 @@ func spells(W: float, H: float) -> void:
 	h.text("Spells", a.position + Vector2(22, 34), 27, TITLE, false); h.text("%d of %d" % [main.magic.known.size(), Kit.SPELLS.size()], a.position + Vector2(158, 36), 14, SOFT)
 	for i in Kit.GROUPS.size():
 		var g: Array = Kit.GROUPS[i]
-		var r := Rect2(a.position + Vector2(12, 62 + i * 72), Vector2(176, 64))
+		var r := Rect2(a.position + Vector2(12, 60 + i * minf((tall - 68) / Kit.GROUPS.size(), 72)), Vector2(176, minf((tall - 68) / Kit.GROUPS.size(), 72) - 7))
 		var on := school == i
 		var kn: int = g[2].filter(func(k): return main.magic.known.has(k)).size()
 		h.press_("school_%d" % i, r, on, "")
 		h.box_(r, GLOW[COLS[i]] * (0.62 if on else (0.42 if r.has_point(h.mouse()) else 0.24)), GLOW[COLS[i]] if on else Color(0.5, 0.58, 0.85, 0.55), 20)
-		h.draw_texture_rect(Kit.ui("b_" + COLS[i]), Rect2(r.position + Vector2(7, 8), Vector2(48, 48)), false); h.draw_texture_rect(Kit.ui(SEALS[i]), Rect2(r.position + Vector2(16, 17), Vector2(30, 30)), false)
+		h.draw_texture_rect(Kit.ui("b_" + COLS[i]), Rect2(r.position + Vector2(7, r.size.y / 2 - 24), Vector2(48, 48)), false); h.draw_texture_rect(Kit.ui(SEALS[i]), Rect2(r.position + Vector2(16, r.size.y / 2 - 15), Vector2(30, 30)), false)
 		h.text(g[0], r.position + Vector2(62, 23), 12 if g[0].length() > 15 else (14 if g[0].length() > 12 else 15), Color.WHITE, false)
 		h.meter(Rect2(r.position + Vector2(63, 40), Vector2(100, 9)), float(kn) / g[2].size(), GLOW[COLS[i]])
 		if r.has_point(h.mouse()): h.hover_say = "%d of %d learned" % [kn, g[2].size()]
@@ -375,6 +375,7 @@ func cauldron(W: float, H: float) -> void: # your things on the left, what you k
 
 # ---------- the title, your worlds, the menu ----------
 func title(W: float, H: float) -> void:
+	if h.page == "friends": main.net.page.friends(h, W, H); return
 	var t := "Wizworld"
 	var px := 124
 	var up := h.page == "worlds"
@@ -389,13 +390,14 @@ func title(W: float, H: float) -> void:
 		h.draw_string(h.font, Vector2(-w / 2, 0), t[i], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1.0, 0.97, 0.88)); x += w
 	h.draw_set_transform(Vector2.ZERO)
 	if up: worlds(W, H); return
-	var b := Rect2(W / 2 - 176, H * 0.43, 352, 292 if main.has_save() else 160)
+	var b := Rect2(W / 2 - 176, H * 0.43, 352, 348 if main.has_save() else 216)
 	h.pane(b, 1, 40)
 	var y := b.position.y + 22
 	if main.has_save():
 		h.btn("continue", Rect2(W / 2 - 150, y, 300, 66), "Continue", 27, "p_green"); y += 78
 		h.btn("worlds", Rect2(W / 2 - 150, y, 300, 48), "Your worlds", 20); y += 56
 	h.btn("new", Rect2(W / 2 - 150, y, 300, 48 if main.has_save() else 60), "New world", 20 if main.has_save() else 26, "capsule_hot" if main.has_save() else "p_green"); y += 56 if main.has_save() else 68
+	h.btn("n_open", Rect2(W / 2 - 150, y, 300, 48), "Play together", 20); y += 56
 	h.btn("quit", Rect2(W / 2 - 150, y, 300, 48), "Quit", 20, "p_dark")
 func worlds(W: float, H: float) -> void: # eight places on a shelf, with whoever lives there
 	var r := Rect2(W / 2 - 440, H * 0.235, 880, H * 0.72)
@@ -428,7 +430,7 @@ func menu(W: float, H: float) -> void:
 	var a := Rect2(W / 2 - 540, 92, 480, H - 240)
 	var b := Rect2(W / 2 - 40, 92, 580, H - 240)
 	h.pane(a, 0); h.pane(b, 1)
-	h.text("Paused", a.position + Vector2(26, 36), 27, TITLE, false)
+	h.text("Paused" if not main.net.on else "The world goes on without you", a.position + Vector2(26, 36), 27, TITLE, false)
 	h.btn("resume", Rect2(a.position + Vector2(30, 66), Vector2(420, 58)), "Back to it", 24, "p_green")
 	for i in 2:
 		var y := a.position.y + 158 + i * 50
@@ -438,7 +440,7 @@ func menu(W: float, H: float) -> void:
 		h.hots.append(["slide_%d" % i, r.grow(8), 0]); h.meter(r, v, GLOW.blue); h.glass("", Vector2(r.position.x + 4 + (r.size.x - 8) * v, y), 17, "gold", "")
 	var full: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 	h.text("Whole screen", Vector2(a.position.x + 34, a.position.y + 258), 17, Color.WHITE, false); h.btn("fullscreen", Rect2(a.position + Vector2(160, 238), Vector2(130, 40)), "On" if full else "Off", 17, "p_green" if full else "p_dark")
-	h.btn("to_title", Rect2(a.position + Vector2(30, a.size.y - 126), Vector2(420, 48)), "Save and change world", 19); h.btn("leave", Rect2(a.position + Vector2(30, a.size.y - 68), Vector2(420, 48)), "Save and quit", 19, "p_red")
+	h.btn("n_open", Rect2(a.position + Vector2(30, a.size.y - 184), Vector2(420, 48)), "Play together" if not main.net.on else "Friends", 19, "capsule_hot"); h.btn("to_title", Rect2(a.position + Vector2(30, a.size.y - 126), Vector2(420, 48)), "Save and change world", 19); h.btn("leave", Rect2(a.position + Vector2(30, a.size.y - 68), Vector2(420, 48)), "Save and quit", 19, "p_red")
 	h.text("Keys", b.position + Vector2(26, 36), 27, TITLE, false)
 	for i in KEYS.size():
 		var p := b.position + Vector2(24 + (i / 8) * 280, 82 + (i % 8) * (b.size.y - 104) / 8.0)

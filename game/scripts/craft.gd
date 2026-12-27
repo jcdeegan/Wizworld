@@ -407,7 +407,7 @@ func burn(w: Node3D) -> void: # it goes on for a while
 		var q: Node3D = it.get_ref()
 		if q and q.alive: q.hurt(5); main.magic.burst(q.mid(), Color(1, 0.5, 0.2), 5, 2))
 func _process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu"]: return
+	if not main or not main.player or main.stopped() or main.mode == "menu" and not main.net.on: return
 	drawing(dt)
 	for s in shots.duplicate(): fly(s, dt)
 func drawing(dt: float) -> void: # hold to draw, let go to loose

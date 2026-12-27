@@ -88,6 +88,7 @@ var painting: Painting
 var craft: Craft
 var photo: Photo
 var living: Living
+var net := Net.new() # playing together. See net.gd
 var blaze: Blaze
 var critters: Critters
 var lucky: Lucky
@@ -116,7 +117,7 @@ func _ready() -> void:
 	var front := CanvasLayer.new()
 	front.layer = 1; add_child(front)
 	hud = Hud.new(); hud.main = self; notes.main = self
-	front.add_child(notes); front.add_child(hud); add_child(passing)
+	front.add_child(notes); front.add_child(hud); add_child(passing); net.main = self; add_child(net)
 	for n in ["day", "night", "fire", "music_day", "music_night"]:
 		var a := AudioStreamPlayer.new()
 		var s: AudioStreamWAV = load("res://sound/%s.wav" % n)
@@ -179,12 +180,13 @@ func bin_world(f: String) -> void: # to the Trash, so a mistake can be undone
 	read_shelf()
 	if f == file: file = newest(); start(-1 if has_save() else randi() % 9999, true)
 func to_title() -> void:
-	save(); file = newest(); start(-1, true); hud.page = ""
+	save(); net.leave(); file = newest(); start(-1, true); hud.page = ""
 
 # ---------- making the world ----------
-func start(new_seed: int, title := false) -> void:
-	var s := {}
-	if has_save() and (title or new_seed < 0):
+func start(new_seed: int, title := false, given := {}) -> void: # given: a world that came from a friend
+	var s := given
+	if s: new_seed = s.seed
+	elif has_save() and (title or new_seed < 0):
 		var f := FileAccess.open(file, FileAccess.READ)
 		s = f.get_var(); new_seed = s.seed
 	if world: world.free()
@@ -192,7 +194,7 @@ func start(new_seed: int, title := false) -> void:
 	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
 	notes.pages = {}; notes.spread = 0; notes.caret = {}
 	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
-	nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
+	nature.told = net.prop; land.told = net.corner; nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
 	for n in [land, nature, build, magic, arts, demon, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
 	salon = Salon.new(); salon.main = self; salon.visible = false; world.add_child(salon)
 	cine.far = 700; cine.fov = 60
@@ -209,7 +211,7 @@ func start(new_seed: int, title := false) -> void:
 	nature.populate(sd)
 	player.position = Vector3(0, land.y(0, 0) + 0.2, 0)
 	player.yaw = -0.6
-	hobby.unpack(s.get("hobby", {})); photo.unpack(s.get("photo", {})); craft.unpack(s.get("craft", {}))
+	photo.foreign = s.get("foreign", {}); hobby.unpack(s.get("hobby", {})); photo.unpack(s.get("photo", {})); craft.unpack(s.get("craft", {}))
 	if s:
 		clock = s.clock; days = s.days; nature.day = days; hp = s.hp; bag = s.bag; slots = s.slots; sel = s.sel; found = s.found; home = s.home; home_on = s.get("home_on", []); tips = s.tips; tried = s.get("tried", {}); stolen = s.get("stolen", {})
 		player.position = s.pos; player.yaw = s.yaw; notes.pages = s.notes
@@ -225,7 +227,8 @@ func start(new_seed: int, title := false) -> void:
 	nature.crash(); land.finish(); land.dirty.clear(); roam.arrive(player.position)
 	sites.arrive(player.position); world.add_child(player); world.add_child(hobby); world.add_child(craft); world.add_child(photo); hobby.paint_dome()
 	hud.show_.ahead()
-	herd.populate(sd, s.get("beasts", {}))
+	if not given: herd.populate(sd, s.get("beasts", {})); net.guests = s.get("guests", {})
+	else: herd.today = days
 	was_night = is_night()
 	if title: mode = "title"; cine.current = true
 	else: play()
@@ -241,23 +244,31 @@ func known_land(s: Dictionary) -> float: # how far out an older world has been u
 func save() -> void:
 	if mode == "title" or not world: return
 	if magic.held: magic.set_down(false)
+	if net.guest(): net.tell(["mine", net.my_things()], true, 1); return # their computer keeps it
+	var all := everything()
+	var f := FileAccess.open(file + ".new", FileAccess.WRITE)
+	f.store_var(all); f.close()
+	DirAccess.rename_absolute(file + ".new", file)
+func everything() -> Dictionary: # the world and you
 	var kept := bag
 	bag = bag.duplicate(); craft.call_home() # arrows still lying about are saved as if you had picked them up
-	var f := FileAccess.open(file + ".new", FileAccess.WRITE)
-	f.store_var({"seed": sd, "seen": seen, "clock": clock, "days": days, "hp": maxf(hp, 20), "bag": bag, "slots": slots, "sel": sel, "found": found, "home": home, "tips": tips, "pos": player.position, "yaw": player.yaw, "notes": notes.pages,
-		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}))
-	f.close(); bag = kept
-	DirAccess.rename_absolute(file + ".new", file)
+	var all := {"seed": sd, "seen": seen, "clock": clock, "days": days, "hp": maxf(hp, 20), "bag": bag, "slots": slots, "sel": sel, "found": found, "home": home, "tips": tips, "pos": player.position, "yaw": player.yaw, "notes": notes.pages,
+		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}).merged({"guests": net.guests} if net.guests else {}).merged({"foreign": photo.foreign} if photo.foreign else {})
+	bag = kept
+	return all
+func stopped() -> bool: return mode == "title" or mode in ["menu", "wizard"] and not net.on # nobody can stop a world with two in it
 func keep_options() -> void:
 	if robot: return # a test must never change what you chose
 	var c := ConfigFile.new()
 	c.set_value("o", "sense", sense); c.set_value("o", "volume", Kit.volume); c.save("user://options.cfg")
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST:
-		save(); get_tree().quit()
+		save(); net.leave(); get_tree().quit()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT and mode == "play" and not robot and not quiet: open("menu")
 
 func open_store(d: Dictionary) -> void:
+	var by := net.in_use(d.box, d.get("cell", ""))
+	if by != "": say("%s has it open" % by); return
 	store = d; open("store"); Kit.sfx("door", -4, 1.3)
 	if d.lid: create_tween().tween_property(d.lid, "rotation:x", -1.25, 0.3)
 func shut_store() -> void:
@@ -299,12 +310,15 @@ func can_sleep() -> bool: return is_night() or clock > 0.72
 func sleep() -> void: # the whole night, if you want
 	if not can_sleep(): say("You are not tired yet"); return
 	if fighting > 0: say("Not while something is hunting you"); return
-	if black > 0: return
+	if black > 0 or not net.all_rest(): return
+	sleep_now()
+func sleep_now() -> void:
+	if mode in ["menu", "store", "cauldron", "panel", "spells", "plans"]: play()
 	Kit.sfx("breath", -4, 0.7)
 	await fade(1.0, 1.1)
 	if mode != "dead":
 		var part := fposmod(0.27 - clock, 1.0)
-		time_on(part); hp = 100; player.breath = 1.0; demon.alive = false; demon.visible = false; demon.next = 60
+		time_on(part); hp = 100; player.breath = 1.0; demon.alive = false; demon.visible = false; demon.far = false; demon.next = 60
 		for b in herd.all:
 			if b is Wild and b.tame and Wild.WORK.has(b.chore) and b.able: b.owed += part * DAY
 		save_t = 3
@@ -351,7 +365,7 @@ func struck(far: float) -> Node3D: # the nearest creature you are pointing at, i
 		var d: float = c.distance_to(f.mid())
 		if d - (f.SIZE[f.kind] if f is Beast else 1.0) < near and f.hit_by(player.cam, far): best = f; near = d
 	return best
-func foes() -> Array: return ([demon] if demon.alive else []) + herd.all.filter(func(b): return b.alive and not b.tame and b != mount)
+func foes() -> Array: return ([demon] if demon.alive else []) + net.rivals() + herd.all.filter(func(b): return b.alive and not b.tame and b != mount)
 # ---------- held, and riding ----------
 func seize(b: Wild) -> void: # it has you
 	if grab or mode == "dead" or sites.riding != Sites.NONE: return
@@ -368,7 +382,7 @@ func struggle() -> void: # every click, every time
 	var b: Wild = grab.by
 	b.hp -= 1.5; b.flash = 0.12; magic.burst(b.mid(), Color(1, 0.6, 0.6), 2, 2)
 	if b.hp <= 0: b.hurt(1)
-	elif grab.out >= 1.0: wriggle_free()
+	elif grab.out >= 1.0: wriggle_free(); magic.deed("fumble")
 func wriggle_free(quiet_ := false) -> void:
 	if not grab: return
 	var b: Wild = grab.by
@@ -382,6 +396,8 @@ func held_tight(dt: float) -> void:
 	if grab.bite <= 0: grab.bite = 1.0; damage(7 if grab.by.kind == "wiztrap" else 6)
 func climb_on(b: Wild) -> void:
 	if mount or grab or sites.riding != Sites.NONE: return
+	for f in net.friends.values(): if f.mount == b.nid: say("%s is riding that one" % f.called); return
+	net.take_over(b)
 	if magic.held: magic.set_down(false)
 	if building: set_build(false)
 	mount = b; b.kept = true; b.mood = "calm"; b.vel = Vector3.ZERO; b.push = Vector3.ZERO; b.aloft = false; b.head.rotation = Vector3.ZERO; player.climb = {}; b.cry(1.0); tip("elk", "Shift to run, Space to leap. E to climb down")
@@ -409,7 +425,7 @@ func aim(far: float, mask: int) -> Dictionary:
 func drop(k: String, p: Vector3) -> void:
 	var s := Kit.sprite("i_" + k, 0.42)
 	world.add_child(s); s.position = p
-	drops.append({"k": k, "n": s, "v": Vector3(randf_range(-1.5, 1.5), 3, randf_range(-1.5, 1.5)), "t": 0.0})
+	drops.append({"k": k, "n": s, "v": Vector3(randf_range(-1.5, 1.5), 3, randf_range(-1.5, 1.5)), "t": 0.0}); net.new_drop(drops[-1])
 
 func chop(d: Dictionary, dmg: float, at: Vector3) -> void:
 	d.hp -= dmg; last_kind = d.k
@@ -423,18 +439,20 @@ func chop(d: Dictionary, dmg: float, at: Vector3) -> void:
 	if d.k in Flora.STONY: magic.deed("mold")
 	else:
 		magic.deed("split")
-		var f := Kit.show_mesh(m.mesh, world, d.p) # it comes down away from you
-		f.scale = m.scale
-		var away: Vector3 = (d.p - player.position) * Vector3(1, 0, 1)
-		var ax := Vector3.UP.cross(away.normalized()).normalized()
-		var t2 := create_tween()
-		t2.tween_method(func(a: float) -> void: f.basis = Basis(ax, a).scaled(m_scale(d)), 0.0, 1.5, 1.05).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-		t2.tween_interval(0.5); t2.tween_callback(f.queue_free); Kit.sfx("fall")
+		d.why = (d.p - player.position) * Vector3(1, 0, 1); topple(d, d.why); Kit.sfx("fall")
 	if d.k == "blueapple" and d.get("picked", -1.0) < 0:
 		for i in 3: drop("blueapple", d.p + Vector3(randf_range(-1, 1), 2.4, randf_range(-1, 1)))
 	for i in g[1]: drop(g[0] if g[0] != "beans" else ["coffeebean", "redbean", "blackbean"].pick_random(), d.p + Vector3(randf_range(-0.6, 0.6), 0.8 + 0.2 * i, randf_range(-0.6, 0.6)))
 	nature.take(d, days)
 func m_scale(d: Dictionary) -> Vector3: return Vector3.ONE * d.s
+func topple(d: Dictionary, away: Vector3) -> void: # it comes down away from whoever cut it
+	var m: Node3D = d.node.get_child(d.node.get_child_count() - 1)
+	var f := Kit.show_mesh(m.mesh, world, d.p)
+	f.scale = m.scale
+	var ax := Vector3.UP.cross(away.normalized()).normalized() if away.length() > 0.01 else Vector3.RIGHT
+	var t2 := f.create_tween()
+	t2.tween_method(func(a: float) -> void: f.basis = Basis(ax, a).scaled(m_scale(d)), 0.0, 1.5, 1.05).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t2.tween_interval(0.5); t2.tween_callback(f.queue_free)
 func harvest(d: Dictionary) -> void:
 	last_kind = d.k
 	if not d.k in Flora.STONY: magic.deed("furrow")
@@ -455,7 +473,14 @@ func harvest(d: Dictionary) -> void:
 	if d.k == "moonbell": magic.deed("moonstep")
 
 func damage(n: float) -> void:
-	if mode == "dead": return
+	if mode == "dead" or mode == "wizard": return # nothing reaches you at the mirror
+	if feel("backfire"): # whatever did it gets it back, and more
+		var near := arts.foes(player.position + Vector3(0, 1, 0), 14.0)
+		near.sort_custom(func(a, b): return a.mid().distance_to(player.position) < b.mid().distance_to(player.position))
+		arts.auras.erase("backfire"); magic.burst(player.position + Vector3(0, 1.2, 0), Color(0.7, 0.6, 1), 26, 5); Kit.sfx("clack", 2, 1.6)
+		if near: near[0].hurt(n * 1.5 + 6.0)
+		return
+	magic.deed("backfire")
 	if arts.guard > 0: # the shell takes it
 		var held_: float = minf(n, arts.guard)
 		arts.guard -= held_; n -= held_; Kit.sfx("clack", 0, 0.8); magic.burst(player.position + Vector3(0, 1.1, 0), Color(1, 0.6, 0.4), 8, 3)
@@ -469,14 +494,15 @@ func damage(n: float) -> void:
 		for f in arts.foes(player.position + Vector3(0, 0.8, 0), 2.6): f.hurt(5.0 * hobby.rune("thorn"))
 	staff_talk("hurt"); passing.blame(n); hp -= n; hurt = 1.0; fighting = 8.0; Kit.sfx("hurt")
 	if mode == "cauldron": leave_pot()
-	if mode in ["panel", "notes", "name", "store"] or mode in Hobby.MODES: play()
+	if mode in ["panel", "notes", "name", "store"] or mode in Hobby.MODES or net.on and mode in ["menu", "spells", "plans"]: play()
 	if hp <= 0: die()
 func die() -> void:
 	mode = "dead"; grab = {}; climb_down(player.position); photo.up = false
 	if magic.held: magic.set_down(false)
 	passing.start()
 func come_back() -> void:
-	hp = 100; fighting = 0; demon.alive = false; demon.visible = false; demon.next = 40
+	hp = 100; fighting = 0
+	if not demon.far: demon.alive = false; demon.visible = false; demon.next = 40
 	land_at(home_at() if home != Vector3.INF else Vector3(0, land.y(0, 0) + 0.2, 0))
 	cine.fov = 60; player.cam.current = true; player.staff.visible = true; play(); black = 0.0
 	say("You wake up. Everything you carried is still here")
@@ -798,6 +824,7 @@ func bonk() -> void: # just a stick, for now
 	elif h and h.collider.has_meta("prop"): chop(h.collider.get_meta("prop"), 1, h.position)
 
 func key(e: InputEventKey) -> void:
+	if net.key(e): return
 	if mode == "dead":
 		if e.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]: passing.wake()
 		return
@@ -816,6 +843,8 @@ func key(e: InputEventKey) -> void:
 		return
 	if e.echo: return
 	var k := e.keycode
+	if net.on and mode == "play" and k == KEY_J and not wheel_on: net.toggle_fight(); return
+	if net.on and mode == "play" and k in [KEY_T, KEY_ENTER] and not wheel_on: net.talk = ""; open("talk"); return
 	if mode in Hobby.MODES and not (mode == "album" and k in [KEY_TAB, KEY_I, KEY_V, KEY_B, KEY_N, KEY_C]): hobby.key(k); return
 	if mode in ["panel", "spells"] and k >= KEY_1 and k <= KEY_9: hud.assign(k - KEY_1); return
 	if mode == "plans" and k >= KEY_1 and k <= KEY_9: # straight to that tool
@@ -880,13 +909,19 @@ func interact() -> void:
 			if target.d.k == "moonbell" and not is_night(): say("It is shut tight. Maybe at night"); return
 			harvest(target.d)
 		"hawk":
+			if not net.yours(target.d): say("It only listens to %s" % net.called(target.d.owner_)); return
+			net.take_over(target.d)
 			if target.d.tame: target.d.order()
 			elif count("blueapple") > 0: target.d.feed()
 			else: say("It looks you over for something blue")
-		"beast": target.d.use()
+		"beast":
+			if not net.yours(target.d): say("It only listens to %s" % net.called(target.d.owner_)); return
+			if target.d.kind != "elk": net.take_over(target.d)
+			target.d.use()
 		"down": climb_down()
 		"gold": lucky.take()
 		"touch": hobby.touch(target.d)
+		"friend": net.use(target.d)
 		"station": craft.open_at(target.d)
 		"photo": photo.open_album(target.d.pic)
 		"door": build.toggle(target.d)
@@ -911,6 +946,8 @@ func seek() -> void: # what would E do right now?
 	var c := player.cam.global_position
 	var f := -player.cam.global_basis.z
 	var h := aim(3.4, 2 | 4 | 32)
+	if net.on: target = net.seek(c, f)
+	if target: return
 	if h and h.collider.has_meta("thing") and h.collider.get_meta("thing").has("box") and sites.riding == Sites.NONE: target = {"what": "box", "d": h.collider.get_meta("thing"), "say": "Open " + Kit.ITEMS[h.collider.get_meta("thing").kind][0].to_lower()}; return
 	target = sites.seek(c, f, h)
 	if target: return
@@ -953,7 +990,7 @@ func seek() -> void: # what would E do right now?
 # ---------- every frame ----------
 func _process(dt: float) -> void:
 	if not world: return
-	if mode not in ["title", "menu", "wizard"]:
+	if not stopped():
 		time_on(dt / DAY)
 		if skip >= 0: # a spell is turning the sky
 			var left := fposmod(skip - clock, 1.0)
@@ -966,7 +1003,7 @@ func _process(dt: float) -> void:
 		var a := Time.get_ticks_msec() / 24000.0
 		cine.position = Vector3(cos(a) * 17, maxf(land.y(cos(a) * 17, sin(a) * 17), 2) + 4.0, sin(a) * 17)
 		cine.look_at(Vector3(cos(a + 2.2) * 40, 8, sin(a + 2.2) * 40))
-	elif mode not in ["menu", "wizard"]: live(dt)
+	elif not stopped(): live(dt)
 	sky.global_position = view.get_camera_3d().global_position if view.get_camera_3d() else Vector3.ZERO
 	hurt = move_toward(hurt, 0.0, dt * 1.2); passing.step(dt)
 	frame.material.set_shader_parameter("gone", smoothstep(0.0, 1.6, passing.t) if mode == "dead" else 0.0)
@@ -1045,7 +1082,7 @@ func live(dt: float) -> void:
 			if p.y < g: p.y = g; d.v = Vector3.ZERO
 			d.n.position = p
 			if d.v == Vector3.ZERO and d.get("deck", Sites.NONE) != Sites.NONE: d.on = [d.deck, sites.up[d.deck].xf.affine_inverse() * p]
-		if d.t > 0.7 and to.length() < 0.7:
+		if d.t > 0.7 and to.length() < 0.7 and mode != "dead" and net.may_take(d):
 			give(d.k, 1); d.n.queue_free(); drops.erase(d)
 	if mode == "cauldron": watch_pot(dt)
 	if mode == "cauldron" and brew > 0:
@@ -1085,7 +1122,7 @@ func show_preview() -> void:
 func nature_returns() -> void:
 	for d in nature.all:
 		if d.get("picked", -1.0) >= 0 and days - d.picked >= 2: nature.ripen(d)
-		if d.gone >= 0 and days - d.gone >= 3 and not Nature.FINDS.has(d.k) and d.p.distance_to(player.position) > 50 and build.room_at(d.p) < 0: nature.bring(d)
+		if d.gone >= 0 and days - d.gone >= 3 and not Nature.FINDS.has(d.k) and net.clear_of(d.p, 50) and d.p.distance_to(player.position) > 50 and build.room_at(d.p) < 0: nature.bring(d)
 
 # How it feels to look at. By day like an old photograph, each land its own. At night like somewhere you should not be. SUGGESTED numbers
 const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0, 0.84), Color(0.95, 1.05, 0.84), Color(1.1, 1.02, 0.82), Color(1.06, 0.97, 0.86), Color(1.03, 0.92, 1.05), Color(1.1, 0.98, 0.84), Color(0.98, 1.0, 1.06), Color(0.95, 1.0, 1.08), Color(1.0, 1.0, 0.96), Color(1.04, 1.02, 0.84), Color(1.02, 1.04, 0.88), Color(0.96, 1.02, 1.04), Color(1.06, 1.04, 0.92), Color(1.12, 1.0, 0.8)]
@@ -1156,7 +1193,7 @@ func light(dt: float) -> void:
 	for s in sites.up.values():
 		for l in s.w.lamps: ls.append([s.xf * l[0], l[1] * flick, l[2]])
 	for o in magic.orbs: ls.append([o.n.global_position, Color(0.95, 0.85, 0.55) * clampf(o.t, 0, 1), 11.0 + magic.rank("glow")])
-	ls.append_array(arts.lamps()); ls.append_array(hobby.lamps()); ls.append_array(photo.lamps()); ls.append_array(living.lamps()); ls.append_array(blaze.lamps()); ls.append_array(critters.lamps()); ls.append_array(lucky.lamps())
+	ls.append_array(arts.lamps()); ls.append_array(hobby.lamps()); ls.append_array(photo.lamps()); ls.append_array(living.lamps()); ls.append_array(blaze.lamps()); ls.append_array(critters.lamps()); ls.append_array(lucky.lamps()); ls.append_array(net.lamps())
 	for q in magic.bolts:
 		if q.has("quill") or q.has("flask"): continue
 		if not q.has("prop") or q.prop.fire: ls.append([q.n.global_position, Color(1.4, 0.7, 0.3) * (2.0 if q.sun else 1.0), 24.0 if q.sun else 9.0])

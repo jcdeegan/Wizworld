@@ -97,6 +97,7 @@ func strike(n: float, force: float, up := 3.0) -> void:
 func shove(w: Vector3) -> void: push = w * {"elk": 0.3, "troll": 0.15, "yeti": 0.35, "wiztrap": 0.0, "shark": 0.4, "squid": 0.3}.get(kind, 1.0)
 func hurt(n: float) -> void:
 	if not alive or tame: return
+	main.net.take_over(self)
 	if kind == "crab" and hide_ > 0: n *= 0.3; Kit.sfx("clack", 0, 0.8, position, main.player.position)
 	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0)
 	if still > 0 and not iced: still = 0.0
@@ -113,14 +114,15 @@ func fall() -> void:
 	go_limp(); alive = false; visible = false; gone_day = main.days; kept = false
 	if main.mount == self: main.climb_down()
 	if main.grab.get("by") == self: main.wriggle_free(true)
-	if id != "": main.herd.gone[id] = main.days
+	if id != "": main.herd.gone[id] = main.days; main.net.dead(id, main.days)
 	main.magic.burst(mid(), Color(0.95, 0.85, 0.7), 24, 4.5); Kit.sfx("squelch" if kind in ["shroomie", "wiztrap", "squid", "blobfish"] else "whack", 1, 0.7, mid(), main.player.position)
 	for q in DROPS[kind]:
 		for i in q[1]: main.drop(q[0], mid() + Vector3(randf_range(-0.4, 0.4), 0.2, randf_range(-0.4, 0.4)))
 
 # ---------- every frame ----------
 func _process(dt: float) -> void:
-	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"]: return
+	if far and main: main.net.puppet(self, dt); return
+	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
 	sight -= dt; stun -= dt; slow -= dt; hide_ -= dt; fright -= dt; wind -= dt; rest -= dt; prank -= dt; door_t -= dt
 	if alive and main.mount == self: # you have the reins. player.gd moves it
 		t += dt; flash -= dt; gait(dt); return

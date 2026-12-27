@@ -295,7 +295,7 @@ func bumps(u: Dictionary, way: Vector3) -> bool: # another boat, a tower, your o
 		if h and (not h.collider.has_meta("site") or h.collider.get_meta("site") != u.cell) and not (h.collider.has_meta("thing") and h.collider.get_meta("thing").get("on") is Array and h.collider.get_meta("thing").on[0] == u.cell): return true
 	return false
 func _physics_process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu", "wizard"]: return
+	if not main or not main.player or main.stopped(): return
 	if riding != NONE and not up.has(riding): riding = NONE
 	for c in up:
 		var u: Dictionary = up[c]
@@ -383,12 +383,12 @@ func use(t: Dictionary) -> void:
 	match t.what:
 		"gate":
 			var g: Dictionary = up[t.d[0]].gates[t.d[1]]
-			if g.open and (g.n.global_transform * Vector3(g.w / 2, 0, 0)).distance_to(pl.position) < 0.75: main.say("You are standing in the way"); return
-			g.open = not g.open; g.n.collision_layer = 0 if g.open else 4
+			if g.open and not t.has("far") and (g.n.global_transform * Vector3(g.w / 2, 0, 0)).distance_to(pl.position) < 0.75: main.say("You are standing in the way"); return
+			g.open = not g.open; main.net.gate(t.d[0], t.d[1], g.open); g.n.collision_layer = 0 if g.open else 4
 			var o: Array = up[t.d[0]].w.gates[t.d[1]]
 			create_tween().tween_property(g.n, "rotation:y", o[1] + (1.75 if g.open else 0.0), 0.45); Kit.sfx("door", 0, 0.8)
 			if g.open: g.n.collision_layer = 32 # still there for E, never in your way
-		"chest": main.open_store({"name": "Old trunk", "box": loot(t.d[0], t.d[1]), "lid": up[t.d[0]].lids[t.d[1]], "shelf": false})
+		"chest": main.open_store({"name": "Old trunk", "cell": "%s %d" % [t.d[0], t.d[1]], "box": loot(t.d[0], t.d[1]), "lid": up[t.d[0]].lids[t.d[1]], "shelf": false})
 		"bit":
 			var k: String = up[t.d[0]].w.bits[t.d[1]][0]
 			if not state[t.d[0]].has("bits"): state[t.d[0]].bits = {}
@@ -396,6 +396,7 @@ func use(t: Dictionary) -> void:
 		"ladder": pl.climb = {"cell": t.d[0], "l": t.d[1], "t": t.d[2]}; pl.velocity = Vector3.ZERO; face_way(up[t.d[0]].xf.basis * t.d[1][2])
 		"board": pl.position = up[t.d].xf * up[t.d].w.board; pl.velocity = Vector3.ZERO; Kit.sfx("splash", -6)
 		"helm":
+			for f in main.net.friends.values(): if f.boat and f.boat[0] == t.d: main.say("%s is steering" % f.called); return
 			riding = t.d; pl.velocity = Vector3.ZERO; face_way(up[t.d].xf.basis * Vector3.FORWARD); main.tip("boat", "W and S to go, A and D to turn, E to let go")
 		"leave":
 			var s := riding

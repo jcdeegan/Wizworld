@@ -15,6 +15,7 @@ func blame(n: float) -> void: # remembered for a few seconds, whoever is nearest
 	if n <= 0: return
 	var p: Vector3 = main.player.position
 	by = ""; by_t = 6.0
+	if main.net.last_foe_t > 0 and main.net.fight: by = "It was " + main.net.last_foe; return
 	if main.player.breath <= 0: by = "The water kept you"; return
 	if main.grab and is_instance_valid(main.grab.by): by = "It was the " + main.grab.by.title(); return
 	var best: float = 9.0
@@ -29,7 +30,7 @@ func start() -> void:
 	limp = Limp.wizard(main, who, p.velocity.limit_length(9.0) * 0.8 + p.global_basis.z * 1.6 + Vector3(0, 2.2, 0)); who.queue_free()
 	eye = p.position + Vector3(0, 1.4, 0)
 	main.cine.global_transform = p.cam.global_transform; main.cine.fov = p.cam.fov; main.cine.current = true; p.staff.visible = false; p.velocity = Vector3.ZERO
-	Kit.sfx("fall", 2, 0.8); Engine.time_scale = 0.45 if not main.robot else 1.0 # slowly at first
+	Kit.sfx("fall", 2, 0.8); Engine.time_scale = 0.45 if not main.robot and not main.net.on else 1.0 # slowly at first
 func step(dt: float) -> void:
 	by_t -= dt
 	if lids > 0 and main.mode != "dead": lids = maxf(lids - dt * 0.55, 0)
@@ -66,6 +67,11 @@ func wake() -> void:
 	if main.mode != "dead": return
 	if is_instance_valid(limp): Limp.all.erase(limp); limp.queue_free()
 	t = -1.0; lids = 1.0; main.come_back()
+func helped(by_whom: String) -> void: # somebody pulled you up
+	if waking or t < 0: return
+	if is_instance_valid(limp): Limp.all.erase(limp); limp.queue_free()
+	stop(); lids = 0.6; main.hp = 45.0; main.fighting = 0.0; main.cine.fov = 60; main.player.staff.visible = true; main.player.velocity = Vector3.ZERO; main.black = 0.0; main.play()
+	main.say("%s helped you up" % by_whom); Kit.sfx("chime", -2)
 func stop() -> void: Engine.time_scale = 1.0; t = -1.0; waking = false
 func draw(h: Hud, W: float, H: float) -> void:
 	var bar := smoothstep(0.2, 1.4, t) * H * 0.105

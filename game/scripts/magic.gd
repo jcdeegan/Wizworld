@@ -35,6 +35,7 @@ func learn(id: String) -> void:
 	Kit.sfx("learn"); main.staff_talk("learn", true)
 
 func burst(p: Vector3, col: Color, n := 8, speed := 3.0, tex := "spark", size := 0.22, ride: Node3D = null) -> void: # ride: something that may be moving
+	main.net.spark(p, col, n, speed, tex, size)
 	for i in n:
 		var s := Kit.sprite(tex, size, 1.0)
 		s.material_override = Kit.mat(tex, {"bill": 1.0, "glow": 1.0, "tint": col})
@@ -57,6 +58,9 @@ func used(id: String) -> void:
 func cast(id: String, alt: bool, first: bool) -> void:
 	if id == "" or not known.has(id) or not can(id): return
 	if not first and not id in ["mold", "split"]: return
+	if main.net.fumble > 0:
+		if first: main.say("Your staff will not listen yet"); Kit.sfx("nope", -8)
+		return
 	var pl: Player = main.player
 	var hit: Dictionary = main.aim(16.0, 1 | 2 | 4)
 	var at: Vector3 = hit.position if hit else pl.cam.global_position - pl.cam.global_basis.z * 14.0
@@ -128,7 +132,7 @@ func cast(id: String, alt: bool, first: bool) -> void:
 			var d := -pl.cam.global_basis.z
 			if alt:
 				if main.demon.alive and main.demon.global_position.distance_to(pl.position) < 13: main.demon.shove(d * (13.0 + power(id) * 2)); main.demon.hurt(4)
-				for b in main.herd.all:
+				for b in main.net.rivals() + main.herd.all:
 					var off: Vector3 = b.mid() - pl.cam.global_position
 					if b.alive and not b.tame and off.length() < 11 and off.normalized().dot(d) > 0.6: b.shove(d * (11.0 + power(id) * 2))
 				burst(tip + d * 2, Color(0.7, 1, 0.95), 10, 5); arts.last_gale = arts.now
@@ -163,6 +167,7 @@ func mix(n: String, how: String) -> void:
 # ---------- Lift ----------
 func pick_up(hit: Dictionary) -> void:
 	var o: Object = hit.collider if hit else null
+	if o and main.net.held_by.has(o.get_meta("prop").i if o.has_meta("prop") else -1): main.say("Somebody else has hold of that"); return
 	if o and o.has_meta("prop"):
 		var d: Dictionary = o.get_meta("prop")
 		if not d.k in Flora.STONY and rank("lift") < 3: main.say("Trees are too heavy until Lift reaches rank 3"); return
@@ -194,7 +199,7 @@ func settle(h: Dictionary) -> void:
 	main.herd.startle(p, 1.4); Kit.sfx("wall", -8, 0.7)
 
 func _process(dt: float) -> void:
-	if not main or main.mode in ["title", "menu", "wizard"]: return
+	if not main or main.stopped(): return
 	now += dt
 	for k in wait: wait[k] = maxf(wait[k] - dt * (2.0 if main.feel("quick") else 1.0), 0)
 	if held:
@@ -222,7 +227,7 @@ func _process(dt: float) -> void:
 			if b.sun: main.demon.shove(b.v.normalized() * 16)
 			done = true
 		if not done:
-			for f in main.herd.all:
+			for f in main.net.rivals() + main.herd.all:
 				if f.alive and not f.tame and Geometry3D.get_closest_point_to_segment(f.mid(), from, to).distance_to(f.mid()) < f.SIZE[f.kind] + 0.35:
 					if not b.has("flask"): f.hurt(b.dmg)
 					done = true; break

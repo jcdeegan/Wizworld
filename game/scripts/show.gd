@@ -122,6 +122,7 @@ func pic(k: String) -> Texture2D: # a small picture: painted for plain things, t
 	if pics.has(k): return pics[k]
 	if not k in queue and doing != k: queue.append(k)
 	return Kit.tex("i_" + k) if ResourceLoader.exists("res://textures/i_%s.png" % k) else null
+var drawn_ := 0 # the same picture twice means nothing was drawn
 var faces := {}
 var tries := {}
 func ahead() -> void: # ready before the building page is opened
@@ -148,7 +149,8 @@ func _process(dt: float) -> void:
 		wait_ += 1
 		if wait_ >= 3: # a hidden window draws nothing, so an empty picture means: later
 			var im := small.get_texture().get_image()
-			if im and not im.is_invisible(): pics[doing] = ImageTexture.create_from_image(im)
+			var h := hash(im.get_data()) if im else 0
+			if im and not im.is_invisible() and h != drawn_: drawn_ = h; pics[doing] = ImageTexture.create_from_image(im)
 			elif tries.get(doing, 0) < 40: tries[doing] = tries.get(doing, 0) + 1; queue.append(doing)
 			doing = ""
 	if doing == "" and queue:
@@ -261,6 +263,30 @@ func play(id: String) -> Callable: # sets the scene, and gives back what happens
 				cast(t); bolt.visible = id == "storm" and (t > 1.0 and t < 1.12 or t > 1.2 and t < 1.45); cloud.visible = id == "storm"; big_(cloud, go(t, 0.3, 0.9) * (1 - go(t, 2.2, 2.7)))
 				for i in 4: var u := (t - 0.6 - i * 0.16) / 0.55; l[i].visible = id == "starfall" and u > 0 and u < 1; l[i].position = (at + Vector3(-1.6 + i * 0.3, 3.4, 0)).lerp(at + Vector3(i * 0.3 - 0.45, 0.4, 0.3), clampf(u, 0, 1))
 				burst_(b, at + Vector3(0, 0.7, 0), t, 1.05, 1.3); d.rotation.z = -0.4 * go(t, 1.05, 1.15) * (1 - go(t, 1.6, 2.2))
+		"backfire", "fumble", "snare", "decoy", "switch":
+			var c: Color = {"backfire": Color(0.8, 0.6, 1.0), "fumble": Color(1.0, 0.68, 0.3), "snare": Color(0.5, 1.0, 0.5), "decoy": Color(0.5, 0.75, 1.0), "switch": Color(0.4, 1.0, 0.9)}[id]
+			var d := Wizard.new(); set_.add_child(d)
+			var k := Wizard.blank(); k.robe = Wizard.CLOTH[3]; k.hatc = k.robe; k.beard = 1
+			if id == "decoy": k = main.look
+			d.wear(k, ImageTexture.create_from_image(main.robe if id == "decoy" else Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)))
+			var o := orb(c, 0.17); var h := hoop(c); var b := dots(18, c, 0.32); var b2 := dots(14, c, 0.28)
+			return func(t: float) -> void:
+				d.position = at; d.rotation = Vector3(0, PI / 2 + 0.2, 0); d.visible = true; d.scale = Vector3.ONE; o.visible = false; h.visible = false; wiz.visible = true; wiz.position = W0; burst_(b2, at, -1.0, 0.0, 1.0)
+				match id:
+					"backfire":
+						var u := (t - 0.35) / 1.5; var s := u * 2.0 if u < 0.5 else 2.0 - u * 2.0
+						o.visible = u > 0 and u < 1; o.position = (at + Vector3(-0.4, 1.2, 0)).lerp(W0 + Vector3(0.6, 1.1, 0.1), s); burst_(b, W0 + Vector3(0.6, 1.1, 0.1), t, 1.1, 0.7); burst_(b2, at + Vector3(0, 1, 0), t, 1.85, 0.9); d.rotation.z = -0.4 * go(t, 1.85, 2.0) * (1 - go(t, 2.3, 2.7)); d.rotation.x = -0.3 * sin(go(t, 0.1, 0.5) * PI)
+					"fumble":
+						cast(t); burst_(b, at + Vector3(-0.4, 1.0, 0.2), t, 0.8, 0.9)
+						if is_instance_valid(d.staff): d.staff.rotation.x = 1.5 * go(t, 0.85, 1.25) * (1 - go(t, 2.4, 2.7))
+						d.rotation.z = 0.12 * sin(t * 22) * go(t, 0.85, 0.95) * (1 - go(t, 1.6, 2.2))
+					"snare":
+						var u := go(t, 0.6, 1.3); d.position = Vector3(2.6, 0, 0).lerp(at, u); h.visible = t > 0.25; h.position = at + Vector3(0, 0.05, 0); h.scale = Vector3.ONE * (1.0 - 0.35 * go(t, 1.3, 1.5)); burst_(b, at + Vector3(0, 0.3, 0), t, 1.3, 1.1); d.rotation.z = 0.1 * sin(t * 24) * float(t > 1.35 and t < 2.6)
+					"decoy":
+						var u := go(t, 0.5, 2.6); d.visible = t > 0.5; d.rotation.y = -PI / 2; d.position = W0.lerp(Vector3(1.7, 0, 0), u) + Vector3(0, absf(sin(t * 8)) * 0.05, 0); wiz.visible = t < 0.5 or t > 2.6; burst_(b, W0 + Vector3(0, 1, 0), t, 0.5, 0.9)
+					"switch":
+						var s := t > 1.0 and t < 2.4; var q := maxf(absf(1.0 - 2.0 * go(t, 0.8, 1.2)), 0.03) * maxf(absf(1.0 - 2.0 * go(t, 2.2, 2.6)), 0.03)
+						wiz.position = at if s else W0; d.position = W0 if s else at; wiz.scale = Vector3(q, 2.0 - q, q); d.scale = wiz.scale; burst_(b, at + Vector3(0, 1, 0), t, 1.0, 0.9); burst_(b2, W0 + Vector3(0, 1, 0), t, 1.0, 0.9)
 		"quake", "roar", "sigh":
 			var d := thing("scarebeast", at, 0.8, -1.2); var l := []
 			for i in 3: l.append(hoop({"quake": Color(1.0, 0.6, 0.25), "roar": Color(0.95, 0.75, 0.3), "sigh": Color(0.45, 0.7, 1.0)}[id]))

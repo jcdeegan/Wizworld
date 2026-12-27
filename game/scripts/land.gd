@@ -210,8 +210,20 @@ func edit(p: Vector3, r: float, change: Callable, mark := true) -> void:
 				if not mods.has(c): mods[c] = {}
 				mods[c][Vector2i(i, j)] = now
 			if mark: turn_soil(i, j)
+			if told.is_valid(): told.call(i, j, now)
 			for a in [i - 1, i, i + 1]:
 				for b in [j - 1, j, j + 1]: dirty[chunk(a, b)] = true
+var told := Callable() # playing together: every corner that moves
+func set_corner(i: int, j: int, y: float) -> void: # somebody else moved it
+	if inside(i, j): h[j * N + i] = y
+	var c := chunk(i, j)
+	if tiles.has(c): tiles[c].h[spot(i, j, c)] = y
+	if not inside(i, j):
+		if not mods.has(c): mods[c] = {}
+		mods[c][Vector2i(i, j)] = y
+	turn_soil(i, j)
+	for a in [i - 1, i, i + 1]:
+		for b in [j - 1, j, j + 1]: dirty[chunk(a, b)] = true
 func flush() -> void:
 	for c in dirty:
 		if chunks.has(c): make(c)

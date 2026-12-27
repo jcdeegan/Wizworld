@@ -211,7 +211,7 @@ func guest(dt: float) -> void:
 func gone(c: Dictionary) -> void: c.n.queue_free(); all.erase(c)
 
 func _process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu", "wizard"]: return
+	if not main or not main.player or main.stopped(): return
 	t += dt; wait -= dt; guest(dt)
 	if cold < KINDS.size() * 3: body(KINDS.keys()[cold / 3], cold % 3); cold += 1 # so nobody costs a hitch the first time
 	var p: Vector3 = main.player.position

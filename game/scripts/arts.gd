@@ -25,6 +25,8 @@ func give(b: String, s: float) -> void: auras[b] = maxf(auras.get(b, 0.0), s)
 func fx(p: Vector3, c: Color, n := 10, v := 3.0, t := "spark", s := 0.22) -> void: main.magic.burst(p, c, n, v, t, s)
 func foes(at: Vector3, r: float) -> Array: return main.foes().filter(func(f): return f.mid().distance_to(at) < r + (f.SIZE[f.kind] if f is Beast else 1.0))
 func hold(f: Node3D, s: float, iced := false) -> void: # it stops where it is
+	if f is Friend: f.hold(s, iced); return
+	main.net.take_over(f) if f is Beast else (main.net.take_demon() if f.far else null)
 	if f is Demon: f.slow = maxf(f.slow, s); return
 	f.still = s; f.iced = iced; f.push = Vector3.ZERO
 	if main.grab.get("by") == f: main.wriggle_free()
@@ -50,10 +52,33 @@ func stand(kind: String, g: Geo, xf: Transform3D, secs: float, deck := Sites.NON
 	cs.shape = ConcavePolygonShape3D.new(); cs.shape.backface_collision = true; cs.shape.set_faces(g.skin); b.add_child(cs)
 	Kit.show_mesh(g.mesh(opts), b); add_child(b); b.global_transform = xf
 	var t := {"kind": kind, "n": b, "t": secs}
+	if main.net.on: t.geo = [g.arrays(), g.skin, opts]
 	if deck != Sites.NONE: t.on = [deck, main.sites.up[deck].xf.affine_inverse() * xf]
 	temps.append(t)
 	return t
+func stand_from(kind: String, geo: Array, xf: Transform3D, secs: float) -> Dictionary: # somebody else made it
+	var b := StaticBody3D.new()
+	b.collision_layer = 4; b.collision_mask = 0; b.set_meta("temp", kind)
+	var cs := CollisionShape3D.new()
+	cs.shape = ConcavePolygonShape3D.new(); cs.shape.backface_collision = true; cs.shape.set_faces(geo[1]); b.add_child(cs)
+	Kit.show_mesh(Geo.finish(geo[0], geo[2]), b); add_child(b); b.global_transform = xf
+	var t := {"kind": kind, "n": b, "t": secs}
+	temps.append(t)
+	return t
+func snare_ring(at: Vector3, faint := false) -> Node3D:
+	var g := Geo.new()
+	var c := Color(0.35, 1.0, 0.45) if not faint else Color(0.3, 0.5, 0.3)
+	var flat: float = at.y - main.land.y(at.x, at.z) # on a floor it lies flat, on the land it follows the land
+	var low := func(x: float, z: float) -> Vector3: return Vector3(x, (main.land.y(at.x + x, at.z + z) - at.y if flat < 0.15 else 0.0) + 0.07, z)
+	for i in 24:
+		var a := TAU * i / 24.0
+		var b := TAU * (i + 0.7) / 24.0
+		g.quad("white*glow", low.call(cos(a) * 0.98, sin(a) * 0.98), low.call(cos(b) * 0.98, sin(b) * 0.98), low.call(cos(b) * 0.8, sin(b) * 0.8), low.call(cos(a) * 0.8, sin(a) * 0.8), Vector3(0, -9, 0), Vector2.ONE, c)
+	var n := Kit.show_mesh(g.mesh(), self, Vector3.ZERO, 0.0 if not faint else 7.0) # a rival sees it only from close by
+	n.global_position = at
+	return n
 func gone(t: Dictionary) -> void:
+	main.net.temp_gone(t)
 	temps.erase(t)
 	var at: Vector3 = t.n.global_position
 	for d in main.drops: # whatever lay on it falls
@@ -126,7 +151,8 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 		"roar":
 			var any := false
 			for f in foes(pl.position, 15.0 + pw):
-				if f is Demon: f.shove((f.global_position - pl.position).normalized() * 9); continue
+				if f is Demon or f is Friend: f.shove((f.global_position - pl.position).normalized() * 9); continue
+				main.net.take_over(f)
 				f.mood = "flee"; f.mood_t = 8.0 + pw; f.think = 0; f.still = 0.0; f.dread = 8.0 + pw; any = true
 				if f is Wild and f.kind == "lion": f.phase = "leave"
 				if main.grab.get("by") == f: main.wriggle_free()
@@ -172,6 +198,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 			var h: Dictionary = main.ray(c.global_position, c.global_position + d * far, 1 | 2 | 4)
 			var to: Vector3 = (h.position + h.normal * 0.5 if h else c.global_position + d * far) - Vector3(0, 0.0 if h and h.normal.y > 0.5 else 0.9, 0)
 			var got := false
+			main.magic.deed("switch")
 			for i in 9:
 				var p := to.lerp(pl.position, i / 9.0)
 				p.y = maxf(p.y, main.land.y(p.x, p.z) + 0.05)
@@ -233,7 +260,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 					g.quad("icebrick", q[0], q[1], q[2], q[3], Vector3.ZERO, Vector2(0.5, 0.5), Color.WHITE * (1.0 + 0.08 * ((i + j) % 2)))
 			stand("dome", g, Transform3D(Basis(), pl.position), 30.0 + pw * 12, main.sites.deck_under(pl.position))
 			for f in main.foes():
-				if f is Beast and f.global_position.distance_to(pl.position) < 3.6: f.position += ((f.position - pl.position) * Vector3(1, 0, 1)).normalized() * 3.4
+				if f is Beast and f.global_position.distance_to(pl.position) < 3.6: main.net.take_over(f); f.position += ((f.position - pl.position) * Vector3(1, 0, 1)).normalized() * 3.4
 			if main.grab: main.wriggle_free()
 			main.look_t = 0; Kit.sfx("freeze", 2, 0.7); main.say("Cast it again to let yourself out")
 		"flat", "ridge":
@@ -334,9 +361,40 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 		"eclipse":
 			give("eclipse", 14.0 + pw * 3); give("shade", 14.0 + pw * 3); main.fighting = 0.0; Kit.sfx("sigh", 2, 0.5)
 			for f in foes(pl.position, 40.0):
-				if f is Beast: f.mood = "calm"; f.mood_t = 0.0
+				if f is Beast: main.net.take_over(f); f.mood = "calm"; f.mood_t = 0.0
 		# to help yourself
-		"mend": main.hp = minf(main.hp + 18 + pw * 7, 100); give("mend", 6.0); fx(pl.position + Vector3(0, 1.2, 0), Color(1, 0.7, 0.8), 18, 2); Kit.sfx("chime", 0, 0.8)
+		"backfire": give("backfire", 1.6 + pw * 0.15); fx(pl.position + Vector3(0, 1.1, 0), Color(0.7, 0.6, 1), 16, 2.0); Kit.sfx("chime", 0, 1.5)
+		"fumble":
+			var who: Node3D = main.struck(18.0)
+			if not who: main.say("Point at somebody"); return false
+			fx(who.mid(), Color(1, 0.7, 0.3), 16, 3.5); Kit.sfx("clack", 0, 0.8)
+			if who is Friend: main.net.tell(["fumble", 3.0 + pw * 0.3], true, who.id)
+			else:
+				if who is Wild and who.kind == "goblin": who.hurt(1)
+				hold(who, 2.0 + pw * 0.4)
+				if who is Beast and who.alive: who.mood = "calm"; who.mood_t = 0.0
+		"snare":
+			var g: Dictionary = main.ray(at + Vector3(0, 0.5, 0), at - Vector3(0, 9, 0), 1 | 4)
+			if not g or g.normal.y < 0.6 or g.collider.has_meta("temp") or main.sites.afloat(g.collider): main.say("It needs steady ground"); return false
+			temps.append({"kind": "snare", "n": snare_ring(g.position), "t": 90.0, "pw": pw}); fx(g.position, Color(0.4, 1, 0.5), 10, 1.5); Kit.sfx("snap", -6, 0.8)
+			var l := temps.filter(func(t): return t.kind == "snare" and not t.has("far"))
+			while l.size() > 3: gone(l.pop_front())
+		"decoy":
+			var w := Friend.stand_in(main, null)
+			w.global_transform = Transform3D(Basis(Vector3.UP, pl.yaw), pl.position)
+			temps.append({"kind": "decoy", "n": w, "t": 6.0 + pw * 0.5}); give("shade", 6.0 + pw * 0.5); give("decoy", 3.0 + pw * 0.3); main.fighting = 0.0; fx(pl.position + Vector3(0, 1, 0), Color(0.5, 0.65, 1), 12, 2); Kit.sfx("teleport", -6, 1.5)
+		"switch":
+			var who: Node3D = main.struck(22.0)
+			if not who or who is Demon: main.say("Point at a beast or a wizard"); return false
+			if main.mount or main.sites.riding != Sites.NONE or main.grab: main.say("Not while you are holding on to something"); return false
+			var there: Vector3 = who.global_position
+			if not room(there + Vector3(0, 0.1, 0)) or there.y < main.land.y(there.x, there.z) - 0.2: main.say("You would not fit there"); return false
+			if who is Friend: main.net.tell(["swap", pl.position], true, who.id)
+			else: main.net.take_over(who); who.position = Vector3(pl.position.x, maxf(pl.position.y, there.y if not who.grounded() else -99.0), pl.position.z); who.goal = who.position; who.think = 0.0
+			fx(pl.position + Vector3(0, 1, 0), Color(0.5, 1, 0.9), 14, 2.5); pl.position = there + Vector3(0, 0.05, 0); pl.velocity = Vector3.ZERO; pl.fall = 0; fx(there + Vector3(0, 1, 0), Color(0.5, 1, 0.9), 14, 2.5); Kit.sfx("teleport", -3, 1.2)
+		"mend":
+			for f in main.net.friends.values(): if f.alive and f.position.distance_to(pl.position) < 6.0: main.net.tell(["heal", 18.0 + pw * 7], true, f.id); fx(f.mid(), Color(1, 0.7, 0.8), 14, 2)
+			main.hp = minf(main.hp + 18 + pw * 7, 100); give("mend", 6.0); fx(pl.position + Vector3(0, 1.2, 0), Color(1, 0.7, 0.8), 18, 2); Kit.sfx("chime", 0, 0.8)
 		"turnsun":
 			if main.fighting > 0: main.say("Not while something is hunting you"); return false
 			main.skip = 0.79 if alt else 0.28; Kit.sfx("learn", -2, 0.6); main.say("The sky starts to turn")
@@ -576,8 +634,10 @@ func notice() -> void: # once a second
 	if main.demon.alive and main.near_demon < 10: watch("wing")
 	if main.sites.riding != Sites.NONE: watch("wind")
 	if main.found.size() >= 20: watch("potcall")
+	if p.sunk > 0.05: watch("snare")
 	for u in main.sites.up.values():
 		if u.q.kind == "sandcastle" and p.position.distance_to(u.xf.origin) < 11: main.tip("duck", "The door is low. X to crouch, X again to stand")
+		for s in u.w.statues: if (u.xf * s[0]).distance_to(p.position) < 5.0: watch("decoy")
 		if not PLACES.has(u.q.kind) or main.magic.known.has(PLACES[u.q.kind]): continue
 		var v: Vector3 = u.xf.affine_inverse() * p.position
 		if absf(v.x) < u.q.half.x + 1.0 and absf(v.z) < u.q.half.y + 1.0 and v.y > -4: watch(PLACES[u.q.kind])
@@ -591,7 +651,7 @@ func lamps() -> Array:
 	if main.feel("shine"): l.append([main.player.position + Vector3(0, 1.4, 0), Color(1.0, 0.82, 0.45), 13.0])
 	return l
 func _process(dt: float) -> void:
-	if not main or not main.player or main.mode in ["title", "menu", "wizard"]: return
+	if not main or not main.player or main.stopped(): return
 	now += dt; tick -= dt; study[2] -= dt
 	for k in auras.keys():
 		auras[k] -= dt
@@ -611,14 +671,27 @@ func _process(dt: float) -> void:
 				continue
 			"whirl":
 				t.n.rotation.y -= dt * 7
-				for f in foes(t.n.global_position, 9.0):
+				for f in foes(t.n.global_position, 9.0) if not t.has("far") else []:
 					var way: Vector3 = (t.n.global_position - f.global_position) * Vector3(1, 0, 1)
 					var step := (way.limit_length(1.0) * 6.0 + way.normalized().rotated(Vector3.UP, 1.2) * 3.0) * dt
+					if f is Friend: f.drag(step); continue
+					if f is Beast: main.net.take_over(f)
 					if f is Demon: f.global_position += step * 0.6
 					elif f.kind != "wiztrap" and not f.bad(f.position + step): f.position += step
 				for q in main.drops:
 					if q.n.position.distance_to(t.n.global_position) < 8: q.erase("on"); q.v = (t.n.global_position - q.n.position) * 2.0 + Vector3(0, 0.5, 0)
 				if randf() < dt * 30: var a := randf() * TAU; fx(t.n.global_position + Vector3(cos(a), 0, sin(a)) * 3, Color(0.5, 0.8, 1), 1, 1.5, "drop", 0.18)
+			"snare":
+				if not t.has("far"):
+					for f in foes(t.n.global_position + Vector3(0, 0.5, 0), 0.4):
+						if (f.global_position - t.n.global_position).length() > 1.3 + (f.SIZE[f.kind] if f is Beast else 0.0): continue
+						f.hurt(8.0 + t.pw * 2); if is_instance_valid(f) and f.alive: hold(f, 5.0 + t.pw * 0.5)
+						fx(t.n.global_position, Color(0.4, 1, 0.5), 24, 4); Kit.sfx("snap", 2, 0.6); t.t = 0.0; break
+			"decoy": # it walks on, as if nothing had happened
+				var q: Vector3 = t.n.global_position - t.n.global_basis.z * dt * 2.6
+				if main.ray(t.n.global_position + Vector3(0, 0.8, 0), q + Vector3(0, 0.8, 0) - t.n.global_basis.z * 0.5, 2 | 4) or main.land.y(q.x, q.z) < -0.6: t.n.rotation.y += dt * 3.0
+				else: t.n.global_position = Vector3(q.x, move_toward(t.n.global_position.y, main.land.y(q.x, q.z), dt * 6.0) + absf(sin(t.t * 7.0)) * 0.004, q.z)
+				t.n.rotation.z = sin(t.t * 7.0) * 0.06
 			"rain":
 				for i in 3: # drops from the cloud, and what they fall on
 					var a := randf() * TAU
@@ -647,4 +720,6 @@ func _process(dt: float) -> void:
 			"ice", "bridge", "dome", "bounce": t.n.visible = t.t > 3.0 or fmod(t.t * 5.0, 1.0) > 0.3 # a warning
 		if t.t <= 0:
 			if t.kind in ["ice", "dome", "bridge", "bounce"]: gone(t)
-			else: temps.erase(t); t.n.queue_free()
+			else:
+				if t.kind == "decoy": fx(t.n.global_position + Vector3(0, 1, 0), Color(0.5, 0.65, 1), 20, 3)
+				main.net.temp_gone(t); temps.erase(t); t.n.queue_free()

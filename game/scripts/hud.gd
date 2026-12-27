@@ -188,9 +188,10 @@ func paint_all() -> void:
 		main.salon.draw(self)
 		if mood_t > 0: text(mood, Vector2((W - 540) / 2, H - 62), 17, Color(0.86, 0.8, 1, clampf(mood_t, 0, 1)))
 		tooltip(W); return
+	main.net.page.over(self, W, H)
 	if main.photo.dream > 0 and main.mode == "play" and not main.photo.up: main.photo.draw_dream(self, W, H)
 	if main.mode in Hobby.MODES: main.hobby.draw_mode(self, W, H)
-	elif not main.mode in ["store", "cauldron"]: bar(W, H)
+	elif not main.mode in ["store", "cauldron"] and page != "friends": bar(W, H)
 	if main.mode == "play": main.hobby.draw_play(self, W, H)
 	if speech_t > 0 and is_instance_valid(talker) and main.mode == "play": bubble(W, H)
 	if main.mode == "play" and not main.photo.up: reticle(W, H)
@@ -204,8 +205,11 @@ func paint_all() -> void:
 		"plans": pages.plans(W, H)
 		"cauldron": pages.cauldron(W, H)
 		"store": pages.trunk(W, H)
-		"menu": pages.menu(W, H)
+		"menu":
+			if page == "friends": main.net.page.friends(self, W, H)
+			else: pages.menu(W, H)
 		"name": naming(W, H)
+		"talk": main.net.page.talking(self, W, H)
 	main.passing.draw_lids(self, W, H)
 	var y := H * 0.36
 	for g in [] if main.mode in ["panel", "store", "spells", "plans"] or main.mode in Hobby.MODES else gains.duplicate(): # these wait until you can see them
@@ -349,7 +353,7 @@ func building_now(W: float, H: float) -> void: # stations to choose from, and ho
 		text(Craft.about(k)[0], r.position + Vector2(56, 72), 13); pages.money(Craft.about(k)[1], r.position + Vector2(56, 94), 28 if Craft.about(k)[1].size() > 3 else 36, true, 10)
 
 const HOW := {"bow": "Hold left to draw, let go to shoot. Right: another arrow", "fairybow": "Hold left to draw, let go. Most arrows cost nothing", "spear": "Hold left, let go to throw. Walk over it to get it back", "homespear": "Hold left, let go to throw. It comes back to you", "sharkspear": "Hold left, let go to throw. Three teeth", "glider": "Hold it and jump from somewhere high", "greedhammer": "Left: breaks stone, and gets three times as much", "vinerake": "Left: gather. Half of it grows straight back", "camera": "Right: look through it. Left: take a picture. P: album", "frame": "Left: hang your photograph on a wall. P: pick another", "steelsword": "Left: swing. Hits everything in front of you", "embersword": "Left: swing. What you hit goes on burning", "frostsword": "Left: swing. What you hit freezes for a moment", "stormsword": "Left: swing. Lightning follows, now and then", "steelhammer": "Left: break a boulder in one hit", "steelrake": "Left: gather everything in a wide circle", "woodspan": "Stand where it starts and point at where it ends. Left: build", "steelspan": "Stand where it starts and point at where it ends. Left: build", "rod": "Left: cast at open water", "brightrod": "Left: cast at open water. Fish cannot leave it alone", "rake": "Left: gather everything around the spot. Garden beds too", "rainrake": "Left: gather, and water garden beds", "fairyrake": "Left: gather twice as much", "hammer": "Left: break stone fast, or hit something", "stormhammer": "Left: hit it, and the sky hits it too", "quakehammer": "Left: break every stone around the spot", "wrench": "Left: turn furniture a little", "moonwrench": "Left: furniture comes back to you from afar", "sketchbook": "Left: draw the beast in front of you, or open the book"}
-const FEEL := {"runes": "s_runeflare", "eclipse": "s_eclipse", "swift": "s_gust", "float": "s_moonstep", "owl": "s_glow", "shade": "s_ink", "gills": "s_gills", "mend": "s_mend", "strong": "s_ember", "hard": "s_shell", "fin": "s_rush", "quick": "s_turnsun", "shine": "s_flare", "thorns": "s_thorns", "stride": "s_stride", "wing": "s_wing", "wind": "s_wind"}
+const FEEL := {"backfire": "s_backfire", "decoy": "s_decoy", "runes": "s_runeflare", "eclipse": "s_eclipse", "swift": "s_gust", "float": "s_moonstep", "owl": "s_glow", "shade": "s_ink", "gills": "s_gills", "mend": "s_mend", "strong": "s_ember", "hard": "s_shell", "fin": "s_rush", "quick": "s_turnsun", "shine": "s_flare", "thorns": "s_thorns", "stride": "s_stride", "wing": "s_wing", "wind": "s_wind"}
 func feelings(H: float) -> void: # what is on you, and for how long
 	var l := []
 	if main.boost != "": l.append([main.boost, main.boost_t])
@@ -543,6 +547,7 @@ func press(m: Vector2) -> bool:
 		elif main.pot.is_empty() and main.brew <= 0: main.toss(q[0]); main.toss(q[1])
 	elif id.begins_with("tool_"): main.notes.drop_caret(); main.notes.tool = id.trim_prefix("tool_")
 	elif id.begins_with("ink_"): main.notes.ink = int(id.right(1))
+	if main.net.page.press(id): return true
 	match id:
 		"order": order = (order + 1) % 3
 		"match":
@@ -552,7 +557,7 @@ func press(m: Vector2) -> bool:
 		"close", "resume":
 			if main.mode == "cauldron": main.leave_pot()
 			else:
-				main.notes.drop_caret(); main.keep_options(); main.play()
+				page = ""; main.notes.drop_caret(); main.keep_options(); main.play()
 		"again": main.again()
 		"named": main.done_naming()
 		"prev": main.notes.flip(-1)
@@ -565,7 +570,7 @@ func press(m: Vector2) -> bool:
 		"b_notes": main.open("notes")
 		"b_menu": main.open("menu")
 		"b_wizard": main.play(); main.open_wizard()
-		"leave": main.keep_options(); main.save(); get_tree().quit()
+		"leave": main.keep_options(); main.save(); main.net.leave(); get_tree().quit()
 		"continue":
 			main.play()
 			if not main.made: main.open_wizard(true)

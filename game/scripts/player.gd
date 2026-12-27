@@ -93,6 +93,7 @@ func _physics_process(dt: float) -> void:
 		elif pull and swing(dt, space): carry(dt); return
 		elif dash and shoot(dt): carry(dt); return
 	numb = maxf(numb - dt, 0)
+	if main.net.root > 0: go = Vector2.ZERO; space = false
 	if numb > 0: go = Vector2.ZERO; space = false; cam.rotation.z = randf_range(-0.04, 0.04)
 	else: cam.rotation.z = lerpf(cam.rotation.z, 0, 1.0 - exp(-dt * 10))
 	under = position.y < -1.62 and not held_on and main.mount == null

@@ -254,7 +254,7 @@ JC asked for this. Planned, not started.
 - **Wall mirror:** a normal mirror to put up in your house. It has to really reflect, so that you can look at your character, because the game is first person only.
 - OPEN: where she lives, how you get the hand mirror, what she drops.
 
-## Next: multiplayer and PvP (JC, December 27, 2026)
+## Multiplayer and PvP (JC, December 27, 2026). BUILT the same day, JC and Nate have not tried it
 JC wants to play with others, with PvP, and more spells to go with it. Agreed order: after the living world, the new GUI and the first-game guide, and before the towns, Medusa and the new beasts, so that those are made for more than one player from the start.
 1. Two wizards in one world who can see each other.
 2. Shared building, items, beasts and saves. One computer is in charge.
@@ -262,6 +262,14 @@ JC wants to play with others, with PvP, and more spells to go with it. Agreed or
 - SUGGESTED: PvP only when both players turn it on. Spell ideas: shields, disarms, traps, decoys, counterspells.
 - SUGGESTED: "the only intelligent life" becomes you and whoever crashed with you. Playing alone stays as lonely as now.
 - OPEN: how you connect from different homes before the game is on Steam, and how many can play.
+
+**Built (everything here is SUGGESTED until JC has played it):**
+- Play together, on the title and in the menu. One player opens their world and gets a ten letter code, up to three can come. In the same house the world shows up by itself. The host keeps the world and the save, and everybody's own things are kept there for next time.
+- Shared: building, trunks, plants, land, beasts, the Demon, weather, the sky, rainbows, boats, spells and sounds. The night passes only when everybody lies down. Nothing pauses.
+- Helping: E on a friend gives what you hold, waves, or helps them up when they have fallen. Mend reaches friends close by. T to talk.
+- Dueling: J, only when both have pressed it. Spells do half their strength to a wizard.
+- Dueling spells: Backfire, Fumble, Snare, Decoy, Switch Places. The first duel teaches them. Alone they come from being hit a lot, wriggling free, quicksand, your own statue and Shadowstep.
+- OPEN: from different homes it only works when the host's router opens a door by itself (UPnP) and their internet company gives them a real address. Never tried between two homes. Steam would solve this for everybody.
 
 ## Boss: Ossify (JC, December 27, 2026). To be built right after the new GUI
 JC's own drawing is `drawings/ossify.jpg`. **Base the 3D model on it.** JC's notes on the page:
@@ -276,4 +284,4 @@ JC's answers (December 27, 2026):
 - **Ossify is the first boss. Medusa comes after him.**
 - SUGGESTED, JC asked Claude for an idea and has not approved it yet: he is strong because he walks on his arms, so you go for the arms. Hit a planted hand until it gives out, he drops onto his tiny legs, and while he is down you hit the spiral eyes. Every time he gets up he is angrier and calls a bigger horde.
 - OPEN: what the weapon and the spell are, how you find or enter Hell.
-Order now: Ossify with the Hell biome and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.
+Order now: Ossify with the Hell biome and the Demon Castle, first-game guide, then the rest (multiplayer and PvP came first after all, and are built).

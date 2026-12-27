@@ -22,6 +22,8 @@ var lost := {} # plants past the first island that you cut or picked: id -> day
 var bare := {} # trees you took the fruit from: id -> day
 var loose := {} # things you carried somewhere else: id -> [place, turn, kind, size, look]
 var day := 0
+var told := Callable() # playing together: what was taken, picked or moved
+func tell(d: Dictionary) -> void: if told.is_valid(): told.call(d)
 
 static func tree(k: String) -> Array: return Flora.TREES.get(k, Sprouts.TREES.get(k, []))
 static func pick_(k: String) -> Array: return Flora.PICK.get(k, Sprouts.PICK.get(k, []))
@@ -150,11 +152,11 @@ func show_prop(d: Dictionary) -> void:
 	m.scale = Vector3.ONE * d.s
 	if d.k == "blueapple" and d.get("picked", -1.0) < 0.0: Kit.show_mesh(model("blueapples", d.v), m, Vector3.ZERO, far)
 func pluck(d: Dictionary, when: float) -> void: # the fruit goes, the tree stays
-	d.picked = when
+	d.picked = when; tell(d)
 	if d.node:
 		for c in d.node.get_child(d.node.get_child_count() - 1).get_children(): c.queue_free()
 func ripen(d: Dictionary) -> void:
-	d.picked = -1.0
+	d.picked = -1.0; tell(d)
 	if d.node: d.node.queue_free(); show_prop(d)
 func perch(d: Dictionary) -> Vector3: return d.p + Basis(Vector3.UP, d.rot) * PERCH * d.s
 
@@ -245,9 +247,9 @@ func reseat(p: Vector3, r: float) -> void:
 func take(d: Dictionary, when: float) -> void:
 	d.gone = when
 	if d.node: d.node.queue_free()
-	d.node = null
+	d.node = null; tell(d)
 func bring(d: Dictionary) -> void:
-	d.gone = -1.0; d.hp = maxi(hits(d.k), 1); d.picked = -1.0
+	d.gone = -1.0; d.hp = maxi(hits(d.k), 1); d.picked = -1.0; tell(d)
 	if not d.node: show_prop(d)
 
 func solid(at: Vector3, size: Vector3, turn := 0.0) -> void:
@@ -578,7 +580,7 @@ func unpack(s: Dictionary) -> void:
 func place(d: Dictionary, p: Vector3) -> void:
 	var c := Vector2i(floori(d.p.x / CELL), floori(d.p.z / CELL))
 	if grid.has(c): grid[c].erase(d)
-	d.p = p; d.moved = true
+	d.p = p; d.moved = true; tell(d)
 	c = Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	if not grid.has(c): grid[c] = []
 	grid[c].append(d)

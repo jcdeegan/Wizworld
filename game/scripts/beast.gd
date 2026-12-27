@@ -59,6 +59,41 @@ var echo_t := 0.0
 var body := Node3D.new()
 var head := Node3D.new()
 var limbs: Array[Node3D] = []
+# ---------- playing together: see net.gd ----------
+var nid := "" # what every computer calls it
+var owner_ := 0 # whose computer runs it
+var ver := 0
+var far := false # run by somebody else: only a puppet here
+var who := "" # whose it is, when it is tame. "": the host's
+func facts() -> Array:
+	var a := [kind, v, home, alive, tame, called, stay, trust, roundi(hp), mood, who, gone_day, still > 0, iced]
+	if self is Wild: var w: Wild = self; a.append_array([w.id, w.chore, w.sack.duplicate(), w.loot, w.much, w.owed > 0, w.able, w.kept, w.ring, w.off, w.depth, w.hide_ > 0])
+	return a
+func learn_facts(a: Array) -> void:
+	var was := alive
+	home = a[2]; tame = a[4]; called = a[5]; stay = a[6]; trust = a[7]
+	if a[8] < hp - 0.6: flash = 0.25
+	hp = a[8]; mood = a[9]; who = a[10]; gone_day = a[11]; iced = a[13]; still = maxf(still, 1.0) if a[12] else 0.0
+	if mood != "calm": mood_t = maxf(mood_t, 6.0)
+	if self is Wild and a.size() > 25:
+		var w: Wild = self
+		w.id = a[14]; w.chore = a[15]; w.sack = a[16]; w.much = a[18]; w.able = a[20]; w.kept = a[21]; w.ring = a[22]; w.off = a[23]; w.depth = a[24]
+		if w.loot != a[17]: w.loot = a[17]; w.carry_look()
+	if was and not a[3]: go_limp(); alive = false; visible = false
+	elif not was and a[3]: alive = true; visible = true
+func pose() -> PackedFloat32Array: # how it holds itself right now
+	var out := PackedFloat32Array()
+	for n in [body, head]: for q in [n.position, n.rotation, n.scale]: out.append(q.x); out.append(q.y); out.append(q.z)
+	for n in limbs: for q in [n.position, n.rotation]: out.append(q.x); out.append(q.y); out.append(q.z)
+	return out
+func put_pose(a: PackedFloat32Array, k: float) -> void:
+	if a.size() != 18 + limbs.size() * 6: return
+	var i := 0
+	for n in [body, head]:
+		n.position = n.position.lerp(Vector3(a[i], a[i + 1], a[i + 2]), k)
+		n.rotation = Vector3(lerp_angle(n.rotation.x, a[i + 3], k), lerp_angle(n.rotation.y, a[i + 4], k), lerp_angle(n.rotation.z, a[i + 5], k)); n.scale = n.scale.lerp(Vector3(a[i + 6], a[i + 7], a[i + 8]), k); i += 9
+	for n in limbs:
+		n.position = n.position.lerp(Vector3(a[i], a[i + 1], a[i + 2]), k); n.rotation = Vector3(lerp_angle(n.rotation.x, a[i + 3], k), lerp_angle(n.rotation.y, a[i + 4], k), lerp_angle(n.rotation.z, a[i + 5], k)); i += 6
 
 func lamp() -> Array: return []
 func kept_() -> bool: return self is Wild and self.kept
@@ -203,9 +238,10 @@ func hit_by(cam: Camera3D, far: float) -> bool:
 func go_limp() -> void: # it falls the way you hit it
 	var away: Vector3 = (mid() - main.player.position) * Vector3(1, 0, 1)
 	Limp.drop(main, self, away.normalized() * (3.2 if SIZE[kind] < 0.9 else 1.9) + push * 0.55 + Vector3(0, 2.6 if SIZE[kind] < 0.9 else 1.4, 0))
-func shove(w: Vector3) -> void: push = w * (0.35 if kind == "bigfoot" else 1.0)
+func shove(w: Vector3) -> void: main.net.take_over(self); push = w * (0.35 if kind == "bigfoot" else 1.0)
 func hurt(n: float) -> void:
 	if not alive or tame: return
+	main.net.take_over(self)
 	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0); hp -= n; flash = 0.25; mood = "angry"; mood_t = 12.0; think = 0.0
 	if still > 0 and not iced: still = 0.0 # that woke it
 	main.magic.burst(mid(), GOO[v] if kind == "goohawk" else (Color(FAY[v % 5][0]) if kind == "fairy" else Color(0.8, 0.6, 0.45)), 7, 2.5)
@@ -225,7 +261,8 @@ func hurt(n: float) -> void:
 
 # ---------- every frame ----------
 func _process(dt: float) -> void:
-	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"]: return
+	if far and main: main.net.puppet(self, dt); return
+	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
 	var p: Player = main.player
 	if not alive:
 		if main.days > gone_day and home.distance_to(p.position) > 45: alive = true; visible = true; hp = HP[kind]; mood = "calm"; position = home

@@ -90,10 +90,10 @@ func mind_nests(all_now := false) -> void: # new land fills up, old land empties
 		if Land.tile_mid(c).distance_to(Vector2(p.x, p.z)) < 190: continue
 		if nests[c].any(func(b): return is_instance_valid(b) and not b.kept_() and b.position.distance_to(p) < 95): continue
 		for b in nests[c]:
-			if is_instance_valid(b) and not b.kept_(): let_go(b); all.erase(b); b.queue_free()
+			if is_instance_valid(b) and not b.kept_() and not b.far and main.net.clear_of(b.position, 190): let_go(b); all.erase(b); b.queue_free()
 		nests.erase(c)
 	for b in all.duplicate(): # the dead are put away once you have moved on
-		if b is Wild and not b.alive and b.position.distance_to(p) > 95:
+		if b is Wild and not b.alive and not b.far and b.position.distance_to(p) > 95:
 			for c in nests: nests[c].erase(b)
 			let_go(b); all.erase(b); b.queue_free()
 	for ring in 4:
@@ -107,7 +107,7 @@ func populate(sd: int, s := {}) -> void:
 	gone = s.get("gone", {}).duplicate()
 	for k in s.get("kept", []):
 		var w: Wild = add(k.kind, k.v, k.home)
-		w.position = k.p; w.id = k.id; w.called = k.name; w.tame = k.tame; w.trust = k.trust; w.stay = k.stay; w.chore = k.chore; w.sack = k.sack.duplicate(); w.kept = true; w.able = k.able; w.goal = k.p; w.owed = k.get("owed", 0.0); w.carry_look()
+		w.position = k.p; w.id = k.id; w.called = k.name; w.tame = k.tame; w.trust = k.trust; w.stay = k.stay; w.chore = k.chore; w.sack = k.sack.duplicate(); w.kept = true; w.able = k.able; w.goal = k.p; w.owed = k.get("owed", 0.0); w.who = k.get("who", ""); w.carry_look()
 	var r := RandomNumberGenerator.new()
 	r.seed = sd + 2500
 	today = main.days
@@ -131,24 +131,24 @@ func populate(sd: int, s := {}) -> void:
 	if s.has("hawks"):
 		for h in s.hawks:
 			var b := add("goohawk", h.v, h.home)
-			b.tame = h.tame; b.trust = h.trust; b.called = h.name; b.stay = h.stay; b.position = h.p; b.perched = h.p
+			b.tame = h.tame; b.trust = h.trust; b.called = h.name; b.stay = h.stay; b.who = h.get("who", ""); b.position = h.p; b.perched = h.p
 	else:
 		for i in 8:
 			var h: Vector3 = pick.call("blueapple", 12.0, 60.0 if i < 3 else 150.0, 14.0)
 			var b := add("goohawk", (i + sd) % 4, h)
 			b.position = b.spot(); b.perched = b.position
 func pack() -> Dictionary:
-	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
-		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed})}
+	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
+		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed, "who": b.who})}
 
 func startle(p: Vector3, r: float) -> void: # whatever they sat on broke, moved or shook
 	for b in all:
-		if b.kind == "goohawk" and b.alive and not b.flying and b.position.distance_to(p + Vector3(0, clampf(b.position.y - p.y, 0, 3.5), 0)) < r: b.scatter()
+		if b.kind == "goohawk" and b.alive and not b.far and not b.flying and b.position.distance_to(p + Vector3(0, clampf(b.position.y - p.y, 0, 3.5), 0)) < r: b.scatter()
 func taken(q: Vector3, me: Beast, gap := 1.1) -> bool: # is another Goohawk there, or on its way there?
 	return all.any(func(b): return b != me and b.kind == "goohawk" and b.alive and (b.goal if b.flying else b.position).distance_to(q) < gap)
 func rally(who: Beast, far: float) -> void: # friends of whoever you hit
 	for b in all:
-		if b != who and b.alive and b.kind == who.kind and b.position.distance_to(who.position) < far: b.mood = "angry"; b.mood_t = 10.0; b.think = 0.0
+		if b != who and b.alive and not b.far and b.kind == who.kind and b.position.distance_to(who.position) < far: b.mood = "angry"; b.mood_t = 10.0; b.think = 0.0
 func shot(at: Vector3, to: Vector3, speed: float, tint: Color, tex: String, size: float, goo: bool) -> void:
 	var n := Kit.sprite(tex, size, 1.0)
 	n.material_override = Kit.mat(tex, {"bill": 1.0, "glow": 1.0, "tint": tint}); add_child(n); n.global_position = at
@@ -178,13 +178,13 @@ func footprint(b: Beast, far: float) -> void:
 	n.transform = Transform3D(Basis(f.cross(up), up, -f), on_land(q.x, q.z) + up * 0.035)
 
 func _process(dt: float) -> void:
-	if not main or main.mode in ["title", "menu", "wizard"]: return
+	if not main or main.stopped(): return
 	now += dt; tick -= dt
 	if tick <= 0: tick = 0.2; mind_nests()
 	if main.days != today: # nobody finds Bigfoot in the same place twice
 		today = main.days
 		for b in all:
-			if b.kind == "bigfoot" and b.position.distance_to(main.player.position) > 60:
+			if b.kind == "bigfoot" and not b.far and b.position.distance_to(main.player.position) > 60:
 				for i in 60:
 					var d: Dictionary = main.nature.all[randi() % main.nature.all.size()]
 					var far: float = d.p.distance_to(main.player.position)

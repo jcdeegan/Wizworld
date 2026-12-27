@@ -63,8 +63,14 @@ func begin(far := Vector2(75, 125)) -> bool: # across from the sun. The end has 
 	on = true; t = LASTS; saw = false; glad = 0.0; spot.visible = pot != Vector3.INF
 	if spot.visible:
 		spot.position = pot; man.position = Vector3(0.75, 0, 0.1); man.scale = Vector3.ONE; man.visible = true
+		main.net.bow([pot, side, mid, t])
 		main.tip("rainbow", "A rainbow. They say there is something at the end of it, if you are quick")
 	return true
+func shared(m: Array) -> void: # a rainbow somebody else can see too
+	if on: return
+	pot = m[1]; side = m[2]; mid = m[3]; t = m[4]; on = true; saw = false; glad = 0.0; spot.visible = true
+	spot.position = pot; man.position = Vector3(0.75, 0, 0.1); man.scale = Vector3.ONE; man.visible = true
+	main.tip("rainbow", "A rainbow. They say there is something at the end of it, if you are quick")
 func end(why := "") -> void:
 	if spot.visible: puff(pot); if spot.global_position.distance_to(main.player.position) < 40.0: Kit.sfx("cackle", -4, 1.3); if why != "": main.say(why)
 	spot.visible = false; t = 0.0; on = false; pot = Vector3.INF
@@ -75,14 +81,14 @@ func take() -> void:
 	var n := randi_range(6, 9)
 	main.give("gold", n, false)
 	if got == 0: main.give("goldpot", 1, false)
-	got += 1; glad = 2.6; Kit.sfx("star"); Kit.sfx("chime", -3); main.fanfare("i_goldpot", "gold", "The end of the rainbow", "%d gold coins%s" % [n, ", and you kept the pot" if got == 1 else ""])
+	main.net.bow([]); got += 1; glad = 2.6; Kit.sfx("star"); Kit.sfx("chime", -3); main.fanfare("i_goldpot", "gold", "The end of the rainbow", "%d gold coins%s" % [n, ", and you kept the pot" if got == 1 else ""])
 func _process(dt: float) -> void:
 	if not main or not main.sky or main.mode in ["title", "wizard"]: return
 	var m: ShaderMaterial = main.sky.mesh.material
 	show_ = move_toward(show_, 1.0 if on and t > 12.0 and not main.is_night() else 0.0, dt / (7.0 if on else 11.0))
 	m.set_shader_parameter("bow", show_)
 	if on or show_ > 0: m.set_shader_parameter("bow_at", Vector3(cos(mid), -0.18, sin(mid)).normalized())
-	if not on or main.mode == "menu": return
+	if not on or main.stopped(): return
 	t -= dt
 	if not spot.visible:
 		if t <= 0: on = false

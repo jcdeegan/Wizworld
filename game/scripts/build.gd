@@ -849,22 +849,27 @@ func refresh_windows() -> void:
 	for p in pieces:
 		if p.kind == "window": draw_piece(p)
 
+func pack_piece(p: Dictionary) -> Dictionary:
+	var q := {"kind": p.kind, "mat": p.mat, "a": p.a.duplicate(), "b": p.b.duplicate(), "tint": p.tint, "open": p.open, "room": p.room, "cost": p.cost, "node": null}
+	if main.net.on and p.has("nid"): q.nid = p.nid
+	return q
+func pack_thing(t: Dictionary) -> Array: return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else ({"art": t.art} if t.has("art") else {}))]
 func pack() -> Dictionary:
 	if main.mode == "paint": main.painting.keep()
-	var out := []
-	for p in pieces: out.append({"kind": p.kind, "mat": p.mat, "a": p.a.duplicate(), "b": p.b.duplicate(), "tint": p.tint, "open": p.open, "room": p.room, "cost": p.cost, "node": null})
-	return {"pieces": out, "rooms": rooms.duplicate(true), "things": things.filter(func(t): return not t.has("temp")).map(func(t): return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else ({"art": t.art} if t.has("art") else {}))])}
+	return {"pieces": pieces.map(pack_piece), "rooms": rooms.duplicate(true), "things": things.filter(func(t): return not t.has("temp")).map(pack_thing)}
 func unpack(s: Dictionary) -> void:
 	for p in s.pieces: add_piece(p)
 	rooms.assign(s.rooms)
-	for t in s.things:
-		var n := add_thing(t[0], t[1], t[2])
-		if t.size() > 3 and n.has("box"):
-			n.box = t[3].duplicate()
-			if t[0] == "jarshelf": fill_jars(n)
-		if t.size() > 4 and t[4]: n.on = t[4]
-		if t.size() > 6 and t[6] != "": n.dye = t[6]; main.hobby.colour(n)
-		if t.size() > 7 and t[7].has("span"): n.span = t[7].span; n.n = t[7].n; n.up = true; main.craft.span(n)
-		if t.size() > 7 and t[7].has("art"): n.art = t[7].art; main.painting.dress(n)
-		if t.size() > 7 and t[7].has("pic"): n.pic = t[7].pic; n.up = true; main.photo.dress(n)
-		if t.size() > 5 and t[5]: n.crop = t[5][0]; n.g = t[5][1]; n.wet = t[5][2]; fill_plot(n)
+	for t in s.things: unpack_thing(t)
+func unpack_thing(t: Array) -> Dictionary:
+	var n := add_thing(t[0], t[1], t[2])
+	if t.size() > 3 and n.has("box"):
+		n.box = t[3].duplicate()
+		if t[0] == "jarshelf": fill_jars(n)
+	if t.size() > 4 and t[4]: n.on = t[4]
+	if t.size() > 6 and t[6] != "": n.dye = t[6]; main.hobby.colour(n)
+	if t.size() > 7 and t[7].has("span"): n.span = t[7].span; n.n = t[7].n; n.up = true; main.craft.span(n)
+	if t.size() > 7 and t[7].has("art"): n.art = t[7].art; main.painting.dress(n)
+	if t.size() > 7 and t[7].has("pic"): n.pic = t[7].pic; n.up = true; main.photo.dress(n)
+	if t.size() > 5 and t[5]: n.crop = t[5][0]; n.g = t[5][1]; n.wet = t[5][2]; fill_plot(n)
+	return n
