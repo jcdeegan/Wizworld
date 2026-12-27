@@ -246,6 +246,7 @@ JC's words, shortened. Not started.
 - Leprechauns with a pot of gold at the end, if you find it in time.
 
 ## Next: Medusa and mirrors (JC, December 27, 2026)
+(JC, December 27, 2026: Ossify is now the first boss. Medusa is the second.)
 JC asked for this. Planned, not started.
 - **Medusa is the first boss.** She has to be a good boss fight, with pretty good loot.
 - You cannot fight her without the hand mirror. If you try to attack her without it, she just turns you to stone.
@@ -268,5 +269,11 @@ JC's own drawing is `drawings/ossify.jpg`. **Base the 3D model on it.** JC's not
 - Powerful demon. Can use demons as minions. Spawns in the Demon Castle
 What the drawing shows: a round body that is all head, two tall spiral eyes, a wide grin of jagged teeth, two curved horns. The arms are thick and very long, go straight out from the sides, bend down at a right angle and end in big splayed hands. The tiny thin legs hang under the body and do not reach the ground.
 - SUGGESTED: the eyes keep spiralling inward and never end. The legs dangle and kick while the arms walk.
-- OPEN (ask JC before inventing): how he fights and is beaten, what he drops, what the Demon Castle looks like and where it stands, and whether he or Medusa is the first boss now.
-Order now: living world, new GUI, Ossify and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.
+JC's answers (December 27, 2026):
+- He fights with a lot of fire attacks and demon hordes.
+- He drops a powerful weapon and a spell.
+- The Demon Castle is in the **Hell biome**, a fiery hellscape. It is like a castle, but of bright red bricks, with a throne, and it feels like a super evil dictatorship.
+- **Ossify is the first boss. Medusa comes after him.**
+- SUGGESTED, JC asked Claude for an idea and has not approved it yet: he is strong because he walks on his arms, so you go for the arms. Hit a planted hand until it gives out, he drops onto his tiny legs, and while he is down you hit the spiral eyes. Every time he gets up he is angrier and calls a bigger horde.
+- OPEN: what the weapon and the spell are, how you find or enter Hell.
+Order now: new GUI (being built), Ossify with the Hell biome and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.
