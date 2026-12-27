@@ -164,7 +164,7 @@ func read_shelf() -> void:
 		var w := FileAccess.get_modified_time(f)
 		var t := Time.get_datetime_dict_from_unix_time(w + Time.get_time_zone_from_system().bias * 60)
 		var n: int = s.get("seen", {}).size()
-		shelf.append({"file": f, "name": who, "when": w, "bad": false, "hat": Color(s.look.hatc) if s.has("look") else Color(0.5, 0.6, 0.8), "about": "Day %d, %s. %s %d, %d:%02d" % [s.days + 1, "%d land%s found" % [n, "" if n == 1 else "s"] if n else "no new lands yet", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.month - 1], t.day, t.hour, t.minute]})
+		shelf.append({"file": f, "name": who, "when": w, "bad": false, "look": s.get("look", {}), "hat": Color(s.look.hatc) if s.has("look") else Color(0.5, 0.6, 0.8), "about": "Day %d, %s. %s %d, %d:%02d" % [s.days + 1, "%d land%s found" % [n, "" if n == 1 else "s"] if n else "no new lands yet", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.month - 1], t.day, t.hour, t.minute]})
 	shelf.sort_custom(func(a, b): return a.when > b.when)
 func enter_world(f: String) -> void:
 	file = f; start(-1)
@@ -224,6 +224,7 @@ func start(new_seed: int, title := false) -> void:
 	sites.unpack(s.get("sites", {})); nature.free = func(p: Vector3, r: float) -> bool: return build.room_at(p) < 0 and not build.things.any(func(t): return t.p.distance_to(p) < r) and not build.pieces.any(func(q): return Array(q.a).any(func(c): return Vector2(c.x - p.x, c.z - p.z).length() < r))
 	nature.crash(); land.finish(); land.dirty.clear(); roam.arrive(player.position)
 	sites.arrive(player.position); world.add_child(player); world.add_child(hobby); world.add_child(craft); world.add_child(photo); hobby.paint_dome()
+	hud.show_.ahead()
 	herd.populate(sd, s.get("beasts", {}))
 	was_night = is_night()
 	if title: mode = "title"; cine.current = true
@@ -683,7 +684,7 @@ func choose(i: int) -> void:
 	if building:
 		if build.drawing or build.knob or build.roofing: return
 		if i == 8:
-			build.pick = (build.pick + 1) % 4; say("Building with " + build.mats[build.pick])
+			build.pick = (build.pick + 1) % 4; say("Building with " + build.mats[build.pick]); hud.show_.pics.clear(); hud.show_.meshes.clear()
 		else: tool = i
 	elif sel == i: sel = -1
 	else: take_slot(i)
@@ -699,7 +700,7 @@ func _input(e: InputEvent) -> void:
 		if mode == "play" and (quiet or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 			var d: Vector2 = e.relative * 0.0024 * sense
 			if build.roofing: build.roofing.pitch = clampf(build.roofing.pitch - e.relative.y * 0.012, 0.2, 7.0)
-			elif wheel_on: wheel_at = (wheel_at + e.relative * 1.3).limit_length(290)
+			elif wheel_on: wheel_at = (wheel_at + e.relative * 1.3).limit_length(310)
 			else: player.look(d)
 		elif mode == "notes": notes.motion(e.position)
 		elif mode == "wizard": salon.motion(e.position, e.relative)
@@ -733,7 +734,7 @@ func mouse(e: InputEventMouseButton) -> void:
 				if mode == "wizard": salon.let_go()
 				if mode == "notes": notes.press(e.position, false)
 		elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed: hud.right(e.position)
-		elif mode in ["panel", "store", "cauldron"] and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hud.wheel(e.position, -1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif mode in ["panel", "store", "cauldron", "spells"] and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hud.wheel(e.position, -1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		elif mode in Hobby.MODES and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hobby.wheel(e.button_index == MOUSE_BUTTON_WHEEL_UP)
 		elif mode == "wizard" and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: salon.wheel(e.button_index == MOUSE_BUTTON_WHEEL_UP)
 		return
@@ -815,9 +816,21 @@ func key(e: InputEventKey) -> void:
 		return
 	if e.echo: return
 	var k := e.keycode
-	if mode in Hobby.MODES: hobby.key(k); return
-	if mode == "panel" and k >= KEY_1 and k <= KEY_9: hud.assign(k - KEY_1); return
-	if mode in ["panel", "notes", "cauldron", "menu", "store"]:
+	if mode in Hobby.MODES and not (mode == "album" and k in [KEY_TAB, KEY_I, KEY_V, KEY_B, KEY_N, KEY_C]): hobby.key(k); return
+	if mode in ["panel", "spells"] and k >= KEY_1 and k <= KEY_9: hud.assign(k - KEY_1); return
+	if mode == "plans" and k >= KEY_1 and k <= KEY_9: # straight to that tool
+		if k == KEY_9: build.pick = (build.pick + 1) % 4; hud.show_.pics.clear(); hud.show_.meshes.clear()
+		else: hud.start_with(k - KEY_1)
+		return
+	if mode in ["panel", "spells", "plans", "menu", "album"] and k in [KEY_TAB, KEY_I, KEY_V, KEY_B, KEY_N, KEY_C, KEY_P]: # from any page to any other
+		var to: String = {KEY_TAB: "panel", KEY_I: "panel", KEY_V: "spells", KEY_B: "plans", KEY_N: "notes"}.get(k, "")
+		if mode == "plans" and k == KEY_B: hud.start_with(tool) # B again: get on with it
+		elif to == mode: play()
+		elif to != "": open(to)
+		elif k == KEY_C: play(); open_wizard()
+		else: photo.open_album()
+		return
+	if mode in ["panel", "notes", "cauldron", "menu", "store", "spells", "plans"]:
 		if k == KEY_ESCAPE or (mode == "store" and k in [KEY_E, KEY_TAB, KEY_I]) or (mode == "panel" and k in [KEY_TAB, KEY_I]) or (mode == "notes" and k == KEY_N) or (mode == "cauldron" and k == KEY_E):
 			if mode == "cauldron": leave_pot()
 			else: play()
@@ -845,12 +858,15 @@ func key(e: InputEventKey) -> void:
 			if hand != "": hand = ""
 			elif building: set_build(false)
 			else: open("menu")
-		KEY_TAB, KEY_I: open("panel")
+		KEY_TAB, KEY_I: open("plans" if building else "panel")
+		KEY_V: open("spells")
 		KEY_N: open("notes")
 		KEY_C: open_wizard()
 		KEY_G: open("carve")
 		KEY_P: photo.open_album()
-		KEY_B: set_build(not building)
+		KEY_B:
+			if building: set_build(false)
+			else: open("plans")
 		KEY_Q: hand = ""; sel = -1; Kit.sfx("click")
 		KEY_Z:
 			if building: build.go_back()

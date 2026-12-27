@@ -203,9 +203,9 @@ JC's words, shortened. JC says making the game super alive is the main concern r
 5. DONE: spells from the beasts, plants and structures. DONE: JC's hobby picks above. DONE: couch, stations, steel, photography, weapons, ragdolls. Next: the living wilderness list above, then number 4.
 6. Basements, upper floors, stairs, ladders, and later the lift.
 
-## Next: a major GUI overhaul (JC, December 27, 2026)
+## The GUI overhaul (JC, December 27, 2026). Built December 27, 2026, awaiting JC's opinion
 
-JC asked for this to be in the notes for next time. Not started. JC did not say whether it goes before or after the living-world update: ask.
+What was built is in updates/2026-12-27-jc-gui.md on GitHub.
 
 What JC asked for:
 - A complete redesign. Nothing in the GUI is off the table for change.
@@ -276,4 +276,4 @@ JC's answers (December 27, 2026):
 - **Ossify is the first boss. Medusa comes after him.**
 - SUGGESTED, JC asked Claude for an idea and has not approved it yet: he is strong because he walks on his arms, so you go for the arms. Hit a planted hand until it gives out, he drops onto his tiny legs, and while he is down you hit the spiral eyes. Every time he gets up he is angrier and calls a bigger horde.
 - OPEN: what the weapon and the spell are, how you find or enter Hell.
-Order now: new GUI (being built), Ossify with the Hell biome and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.
+Order now: Ossify with the Hell biome and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.

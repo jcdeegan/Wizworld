@@ -27,7 +27,7 @@ void vertex() {
 		vec4 o = MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float s = length(MODEL_MATRIX[1].xyz);
 		vp = VIEW_MATRIX * o; vp.xy += VERTEX.xy * s; wp = o; n = vec3(0.0, 1.0, 0.0);
 	}
-	v_wp = wp.xyz; v_n = n; v_light = corner_light(n); v_col = COLOR.rgb; v_far = length(vp.xyz);
+	v_wp = wp.xyz; v_n = n; v_light = wp.y > 4000.0 ? studio(n) : corner_light(n); v_col = COLOR.rgb; v_far = length(vp.xyz);
 	vec4 clip = snap(PROJECTION_MATRIX * vp, VIEWPORT_SIZE);
 	float k = mix(1.0, max(clip.w, 0.1), swim * smoothstep(1.0, 3.0, clip.w));
 	vec2 uv = UV; if (frames > 1.5) uv.x = (uv.x + floor(mod(TIME * 9.0, frames))) / frames;
@@ -43,6 +43,6 @@ void fragment() {
 	if (goo > 0.5) { ivec2 px = ivec2(FRAGCOORD.xy); if (((px.x + px.y * 2) % 4) == 0) discard; }
 	vec3 c = t.rgb * tint.rgb * v_col;
 	if (painted > 0.5) { vec4 p = texture(paint, uv); c = mix(c, p.rgb * (0.35 + 0.65 * t.g), step(0.5, p.a)); }
-	ALBEDO = fogged(mix(c * (v_light + lamps(v_wp, v_n)), c * 1.25, glow), v_far * (1.0 - glow * 0.45));
+	ALBEDO = v_wp.y > 4000.0 ? mix(c * v_light, c * 1.25, glow) : fogged(mix(c * (v_light + lamps(v_wp, v_n)), c * 1.25, glow), v_far * (1.0 - glow * 0.45));
 	if (black > 0.5) ALBEDO = vec3(0.0);
 }

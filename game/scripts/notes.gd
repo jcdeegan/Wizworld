@@ -16,7 +16,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false
 	hand.base_font = ThemeDB.fallback_font; hand.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.18, 1), Vector2.ZERO)
 func auto_spreads() -> int: return maxi(1, ceili(maxi(main.found.size(), 1) / float(PER)))
-func book() -> Rect2: return Rect2((size - Vector2(980, 640)) / 2 - Vector2(0, 10), Vector2(980, 640))
+func book() -> Rect2: return Rect2((size - Vector2(980, 640)) / 2 + Vector2(0, 30), Vector2(980, 640))
 func area(side: int) -> Rect2: return Rect2(book().position + Vector2(50 if side == 0 else 516, 48), Vector2(414, 544))
 func blank(side: int) -> bool: return side == 1 or spread >= auto_spreads()
 func num(side: int) -> int: return spread * 2 + side

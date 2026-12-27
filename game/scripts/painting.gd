@@ -116,7 +116,7 @@ func done() -> void:
 func draw(h: Hud, W: float, H: float) -> void:
 	if not im: return
 	if dirty: tex.update(big(im)); dirty = false
-	h.draw_rect(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.04, 0.55))
+	h.veil(Color(0.06, 0.03, 0.02, 0.55))
 	var b := board(h)
 	h.draw_rect(b.grow(26), Color(0.33, 0.2, 0.12)); h.draw_rect(b.grow(26), Color(0.55, 0.36, 0.22), false, 3); h.draw_rect(b.grow(6), Color(0.16, 0.1, 0.07))
 	h.draw_texture_rect(tex, b, false)
@@ -129,7 +129,7 @@ func draw(h: Hud, W: float, H: float) -> void:
 	var x := b.end.x + 60
 	var y := b.position.y - 6
 	var pal := Rect2(x - 18, y - 20, 300, 270) # the wooden palette
-	h.draw_rect(pal, Color(0.62, 0.42, 0.26)); h.draw_rect(pal, Color(0.42, 0.26, 0.15), false, 4)
+	h.pane(Rect2(pal.position.x - 14, b.position.y - 26, pal.size.x + 28, b.size.y + 52), 1, 28); h.box_(pal, Color(0.62, 0.42, 0.26), Color(0.42, 0.26, 0.15), 30, 4)
 	var l := COLOURS.duplicate(); if main.count("goldpaint") > 0: l.append(GOLD)
 	for i in l.size():
 		var c := Color(l[i]); var p := Vector2(x + 14 + (i % 6) * 47, y + 10 + i / 6 * 46)

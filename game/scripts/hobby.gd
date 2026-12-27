@@ -409,7 +409,7 @@ func stone(h: Hud, c: Vector2, r: Vector2, col: Color) -> void:
 	h.draw_colored_polygon(p, col); p.append(p[0]); h.draw_polyline(p, col.darkened(0.55), 3.0)
 func draw_carve(h: Hud, W: float, H: float) -> void:
 	var box := Rect2(W / 2 - 510, H / 2 - 290, 1020, 560)
-	h.draw_style_box(h.panel, box); h.text("Runes", box.position + Vector2(510, 34), 26, Color(1, 0.94, 0.7)); h.glass("h_close", box.end - Vector2(34, 526), 18, "red", "", "Close"); h.text("X", box.end - Vector2(34, 526), 16)
+	h.pane(box, 1); h.text("Runes", box.position + Vector2(510, 34), 26, Color(1, 0.94, 0.7)); h.glass("h_close", box.end - Vector2(34, 526), 18, "red", "s_remove", "Close")
 	var i := 0
 	for k in RUNES:
 		var r := Rect2(box.position + Vector2(28, 62 + i * 58), Vector2(250, 50))
@@ -535,7 +535,8 @@ func pic(k: String) -> Texture2D:
 	return pics[k]
 func draw_book(h: Hud, W: float, H: float) -> void:
 	var box := Rect2(W / 2 - 500, H / 2 - 300, 1000, 580)
-	h.draw_rect(box.grow(12), Color(0.28, 0.17, 0.12)); h.draw_rect(box, Color(0.91, 0.85, 0.70)); h.draw_line(box.position + Vector2(500, 0), box.position + Vector2(500, 580), Color(0.5, 0.4, 0.28, 0.5), 5)
+	h.veil(Color(0.08, 0.04, 0.02, 0.55)); h.pane(box.grow(14), 2, 30)
+	for s in 2: h.box_(Rect2(box.position.x + 2 + s * 501, box.position.y + 2, 495, 576), Color(0.91, 0.85, 0.70), Color(0.7, 0.58, 0.4), 16, 3)
 	var ks := kinds()
 	for i in 8:
 		var at := show_page * 8 + i
@@ -546,10 +547,10 @@ func draw_book(h: Hud, W: float, H: float) -> void:
 		if t: h.draw_texture_rect(t, Rect2(c - Vector2(100, 108), Vector2(200, 200)), false)
 		else: h.draw_dashed_line(c + Vector2(-50, 60), c + Vector2(50, 60), Color(0.45, 0.35, 0.28, 0.5), 2.0, 7.0)
 		page_text(h, name_of(k) if drawn.has(k) else "?", c + Vector2(0, 112), 19)
-	page_text(h, "%d of %d" % [drawn.size(), ks.size()], box.position + Vector2(500, 560), 16)
+	page_text(h, "%d of %d" % [drawn.size(), ks.size()], box.position + Vector2(250, 562), 16)
 	if show_page > 0: h.cap("h_prev", Rect2(box.position + Vector2(20, 540), Vector2(90, 32)), "Back", 15)
 	if (show_page + 1) * 8 < ks.size(): h.cap("h_next", Rect2(box.position + Vector2(890, 540), Vector2(90, 32)), "Next", 15)
-	h.glass("h_close", box.position + Vector2(985, 14), 18, "red", "", "Close"); h.text("X", box.position + Vector2(985, 14), 16)
+	h.glass("h_close", box.position + Vector2(985, 14), 18, "red", "s_remove", "Close")
 func page_text(h: Hud, t: String, c: Vector2, px: int) -> void: h.draw_string(h.font, c - Vector2(h.font.get_string_size(t, 0, -1, px).x / 2, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(0.25, 0.17, 0.14))
 
 # ---------- the stars ----------
@@ -708,7 +709,7 @@ func draw_stars(h: Hud, W: float, H: float) -> void:
 	h.text(["North", "Northwest", "West", "Southwest", "South", "Southeast", "East", "Northeast"][int(fposmod(a_ + 22.5, 360.0) / 45.0)] + ", " + ("low" if aim_.y < 36 else ("high" if aim_.y > 60 else "halfway up")), Vector2(c.x, H - 14), 15, Color(1, 0.94, 0.75))
 	# the chart
 	var x := 24.0
-	h.text("Star chart", Vector2(x, 30), 23, Color(1, 0.94, 0.7), false); h.text("%d of %d" % [stars.size(), SKY.size()], Vector2(x + 190, 32), 15, Color(0.8, 0.88, 1), false)
+	h.box_(Rect2(-30, -30, x + 236 + 48, H + 60), Color(0.06, 0.09, 0.24, 0.96), Color(0.62, 0.7, 0.92, 0.9), 34, 3); h.text("Star chart", Vector2(x, 30), 23, Color(1, 0.94, 0.7), false); h.text("%d of %d" % [stars.size(), SKY.size()], Vector2(x + 190, 32), 15, Color(0.8, 0.88, 1), false)
 	var y := 54.0
 	for k in SKY:
 		var r := Rect2(x, y, 236, 27)

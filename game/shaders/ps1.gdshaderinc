@@ -15,6 +15,8 @@ vec4 snap(vec4 clip, vec2 screen) {
 	if (clip.w > 0.05) { vec2 g = screen * 0.5; clip.xy = floor(clip.xy / clip.w * g + 0.5) / g * clip.w; }
 	return clip;
 }
+// Things on show in the interface stand very high up, in a room of their own where it is always bright and never foggy
+vec3 studio(vec3 n) { return mix(vec3(0.34, 0.32, 0.5), vec3(0.74, 0.82, 0.96), n.y * 0.5 + 0.5) + vec3(0.95, 0.84, 0.62) * max(dot(n, vec3(0.42, 0.62, 0.66)), 0.0); }
 vec3 corner_light(vec3 n) {
 	return mix(ground_light.rgb, sky_light.rgb, n.y * 0.5 + 0.5) + sun_color.rgb * max(dot(n, normalize(sun_dir)), 0.0) * 0.75;
 }

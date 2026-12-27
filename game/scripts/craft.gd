@@ -30,6 +30,8 @@ var roll := 0
 var last_bolt := -9.0
 var lists := {}
 
+static func about(k: String) -> Array: return STATIONS.get(k, ["Cauldron", {"stone": 5}, "Magic. Throw two things in and see"])
+func has_for(k: String) -> bool: return about(k)[1].keys().all(func(q): return main.count(q) >= about(k)[1][q])
 static func home_of(k: String) -> String: # where this is made. Nothing: in the cauldron
 	for s in MOVED:
 		if k in MOVED[s]: return s
@@ -139,65 +141,80 @@ var grid_step := 60.0
 func draw_grid(h: Hud, W: float, H: float) -> void:
 	if not is_instance_valid(at_.get("node")): main.play(); return
 	if cells.is_empty(): wipe()
-	var b := Rect2(W / 2 - 560, 70, 1120, 530)
-	var o := b.position
-	h.draw_style_box(h.panel, b); h.glass("", o + Vector2(46, 42), 26, "orange", "i_woodbench"); h.text("Woodbench", o + Vector2(84, 32), 25, Color(1, 0.94, 0.7), false); h.text("Lay things out in the grid", o + Vector2(84, 60), 15, Color(0.8, 0.88, 1), false)
-	h.glass("h_close", o + Vector2(b.size.x - 8, 10), 19, "red", "s_remove")
+	h.veil(Color(0.08, 0.04, 0.01, 0.5))
+	var tall := H - 60
+	var a := Rect2(W / 2 - 606, 30, 306, tall)
+	var m := Rect2(W / 2 - 312, 30, 500, tall)
+	var b := Rect2(W / 2 + 176, 30, 430, tall)
+	h.pane(a, 0); h.pane(m, 2); h.pane(b, 0)
+	var ok_ := func(d: Dictionary) -> bool: return d.keys().all(func(k): return main.count(k) >= d[k])
 	# what you have
+	h.text("Your things", a.position + Vector2(22, 32), 21, Pages.TITLE, false)
 	var mine: Array = main.bag.keys().filter(func(k): return Kit.ITEMS[k][1] in ["", "place"] or k in ["rope"])
 	mine.sort_custom(func(x, y): return (100 if x in LETTERS.values() else 0) + mini(main.count(x), 99) * 0.01 > (100 if y in LETTERS.values() else 0) + mini(main.count(y), 99) * 0.01)
-	stock = clampi(stock, 0, maxi(ceili(mine.size() / 5.0) - 7, 0))
-	for i in range(stock * 5, mini(mine.size(), stock * 5 + 35)):
-		var k: String = mine[i]
-		var p := o + Vector2(48 + (i % 5) * 56, 116 + (i / 5 - stock) * 56)
-		h.glass("h_take_" + k, p, 24, "gold" if held == k else "blue", "i_" + k, Kit.ITEMS[k][0], held == k, main.count(k) <= laid(k)); h.text(str(main.count(k) - laid(k)), p + Vector2(13, 17), 13)
+	var rows := int((tall - 72) / 66)
+	stock = clampi(stock, 0, maxi(ceili(mine.size() / 4.0) - rows, 0))
+	for i in rows * 4:
+		var r := Rect2(a.position + Vector2(14 + (i % 4) * 67, 58 + (i / 4) * 66), Vector2(63, 62))
+		var j: int = i + stock * 4
+		if j >= mine.size(): h.draw_texture_rect(Kit.ui("t_hole"), r, false, Color(1, 1, 1, 0.42)); continue
+		var k: String = mine[j]
+		h.tile("h_take_" + k, r, "hole", h.show_.pic(k), Kit.ITEMS[k][0], held == k, main.count(k) <= laid(k), str(main.count(k) - laid(k)))
+	if ceili(mine.size() / 4.0) > rows: h.scroll(a.position.x + 284, a.position.y + 62, rows * 66 - 8, stock, ceili(mine.size() / 4.0), rows)
 	# the grid
-	h.draw_line(o + Vector2(312, 88), o + Vector2(312, 508), Color(0.5, 0.6, 0.8, 0.5), 2); h.draw_line(o + Vector2(730, 88), o + Vector2(730, 508), Color(0.5, 0.6, 0.8, 0.5), 2)
-	var room := 300.0
-	grid_step = minf(room / side, 78.0); grid_from = o + Vector2(520, 246) - Vector2.ONE * grid_step * side / 2
-	var plank := Rect2(grid_from - Vector2(12, 12), Vector2.ONE * (grid_step * side + 24))
-	h.draw_texture_rect(Kit.tex("planks"), plank, true, Color(0.95, 0.85, 0.8)); h.draw_rect(plank, Color(0.2, 0.12, 0.08), false, 4)
-	var hot := cell_at(h.get_local_mouse_position())
+	var c := m.get_center().x
+	h.text("Woodbench", Vector2(c, m.position.y + 32), 26, Pages.TITLE)
+	h.text("Pick a thing, then click the squares. Or pick a pattern", Vector2(c, m.position.y + 62), 14, Pages.SOFT)
+	var room := minf(350.0, tall - 290)
+	grid_step = minf(room / side, 104.0); grid_from = Vector2(c, m.position.y + 92 + room / 2) - Vector2.ONE * grid_step * side / 2
+	var plank := Rect2(grid_from - Vector2(16, 16), Vector2.ONE * (grid_step * side + 32))
+	h.box_(plank.grow(5), Color(0.16, 0.09, 0.05), Color(0.75, 0.5, 0.28), 14, 4); h.draw_texture_rect(Kit.tex("planks"), plank, true, Color(1.0, 0.88, 0.8))
+	var ghost := [] # the pattern you point at, shown on the bench
+	var l := pages()
+	for q in h.hots_before: if q[0].begins_with("h_page_") and q[1] is Rect2 and q[1].has_point(h.mouse()): ghost = l[int(q[0].trim_prefix("h_page_"))]
+	var hot := cell_at(h.mouse())
 	for y in side:
 		for x in side:
 			var r := Rect2(grid_from + Vector2(x, y) * grid_step + Vector2(3, 3), Vector2.ONE * (grid_step - 6))
 			var i := y * 5 + x
-			h.draw_rect(r, Color(0.1, 0.06, 0.05, 0.72)); h.draw_rect(r, Color(1, 0.85, 0.5, 0.9) if i == hot else Color(0.55, 0.38, 0.25, 0.8), false, 2)
-			if cells[i] != "": h.draw_texture_rect(Kit.tex("i_" + cells[i]), r.grow(-3), false)
-			elif i == hot and held != "": h.draw_texture_rect(Kit.tex("i_" + held), r.grow(-3), false, Color(1, 1, 1, 0.4))
+			h.box_(r, Color(0.09, 0.05, 0.04, 0.78), Color(1, 0.86, 0.5) if i == hot else Color(0.62, 0.43, 0.28, 0.85), 10, 3 if i == hot else 2)
+			var g: String = ghost[2][y][x] if ghost and y < ghost[2].size() and x < ghost[2][y].size() else ""
+			if ghost: if g != "": h.draw_texture_rect(Kit.tex("i_" + g), r.grow(-5), false, Color(1, 1, 1, 0.75 if main.count(g) > 0 else 0.35))
+			if ghost: pass
+			elif cells[i] != "": h.draw_texture_rect(Kit.tex("i_" + cells[i]), r.grow(-5), false)
+			elif i == hot and held != "": h.draw_texture_rect(Kit.tex("i_" + held), r.grow(-5), false, Color(1, 1, 1, 0.45))
 			h.hots.append(["h_cell_%d" % i, r, 0])
-	var res := result()
-	var y0 := o.y + 446
+	var res := result() if not ghost else [ghost[0], ghost[1], -1]
+	var y0 := m.end.y - 176
 	if res:
-		var have := needs([cells]).keys().all(func(k): return main.count(k) >= laid(k))
-		h.draw_texture_rect(Kit.tex("i_" + res[0]), Rect2(o.x + 332, y0 - 30, 60, 60), false); h.text(Kit.ITEMS[res[0]][0] + (" x%d" % res[1] if res[1] > 1 else ""), Vector2(o.x + 402, y0), 20, Color(1, 0.94, 0.7), false)
-		h.cap("h_grid_1", Rect2(o.x + 332, y0 + 32, 130, 38), "Make", 18, have); h.cap("h_grid_5", Rect2(o.x + 470, y0 + 32, 118, 38), "Make five", 16)
-	else: h.text("Click something, then click squares. Right click takes it back", Vector2(o.x + 520, y0 - 4), 14, Color(0.75, 0.84, 1))
-	h.cap("h_wipe", Rect2(o.x + 598, y0 + 32, 116, 38), "Clear", 16)
+		var have: bool = ok_.call(needs([cells])) and not ghost
+		var v := Rect2(m.position.x + 26, y0, 150, 150); Pages.stage_(h, v, h.show_.big(res[0]), Pages.GLOW.orange); var name_: String = Kit.ITEMS[res[0]][0] + (" x%d" % res[1] if res[1] > 1 else "")
+		h.text(name_, Vector2(v.end.x + 18, y0 + 22), 23 if h.wide(name_, 23) < 280 else 17, Pages.TITLE, false)
+		if ghost: h.pages.money(needs(ghost[2]), Vector2(v.end.x + 34, y0 + 66), 58); h.text("Click to lay it out" if big(ghost[2]) <= side else "Needs a grid of %d by %d" % [big(ghost[2]), big(ghost[2])], Vector2(v.end.x + 18, y0 + 112), 15, Pages.SOFT if big(ghost[2]) <= side else Pages.BAD, false)
+		else: h.btn("h_grid_1", Rect2(v.end.x + 16, y0 + 48, 138, 50), "Make", 21, "p_green" if have else "p_dark"); h.btn("h_grid_5", Rect2(v.end.x + 162, y0 + 48, 128, 50), "Make five", 17); h.btn("h_wipe", Rect2(v.end.x + 16, y0 + 106, 138, 40), "Clear", 16, "p_dark")
+	else:
+		h.text("Nothing yet. Keep trying shapes" if cells.any(func(q): return q != "") else "What will it be?", Vector2(c, y0 + 48), 19, Pages.SOFT)
+		if cells.any(func(q): return q != ""): h.btn("h_wipe", Rect2(c - 70, y0 + 82, 140, 42), "Clear", 16, "p_dark")
+		else: h.hints_mid("Left: put it down. Right: take it back", Vector2(c, y0 + 88), 15)
 	# the book
-	h.text("Pattern book", o + Vector2(752, 100), 18, Color(1, 0.94, 0.7), false)
-	var l := pages()
-	var rows_ := ceili(l.size() / 6.0)
-	book = clampi(book, 0, maxi(rows_ - 5, 0))
-	var say_ := "Click a pattern to lay it out"
-	for i in range(book * 6, mini(l.size(), book * 6 + 30)):
+	h.text("Patterns", b.position + Vector2(24, 32), 21, Pages.TITLE, false)
+	var deep := ceili(l.size() / 5.0)
+	var br := int((tall - 72 - (112 if side < 5 else 0)) / 77)
+	book = clampi(book, 0, maxi(deep - br, 0))
+	for i in range(book * 5, mini(l.size(), (book + br) * 5)):
 		var q: Array = l[i]
-		var p := o + Vector2(776 + (i % 6) * 57, 144 + (i / 6 - book) * 57)
+		var r := Rect2(b.position + Vector2(24 + (i % 5) * 76, 58 + (i / 5 - book) * 77), Vector2(72, 73))
 		var fits: bool = big(q[2]) <= side
-		var d := needs(q[2])
-		var can_: bool = fits and d.keys().all(func(k): return main.count(k) >= d[k])
-		if h.glass("h_page_%d" % i, p, 25, "blue" if fits else "dark", "i_" + q[0], "", false, not can_):
-			var parts: Array = d.keys().map(func(k): return "%d %s" % [d[k], Kit.ITEMS[k][0].to_lower()])
-			say_ = Kit.ITEMS[q[0]][0] + ": " + ", ".join(parts) + ("" if fits else ". Needs a grid of %d" % big(q[2]))
-		if q[1] > 1: h.text("x%d" % q[1], p + Vector2(14, 18), 12)
-	var ty := o.y + 412
-	for w in h.wrap_text(say_, 340, 14): h.text(w, Vector2(o.x + 920, ty), 14, Color(0.85, 0.92, 1)); ty += 19
+		var can_: bool = fits and ok_.call(needs(q[2]))
+		h.tile("h_page_%d" % i, r, "hole", h.show_.pic(q[0]), Kit.ITEMS[q[0]][0], false, not can_, "x%d" % q[1] if q[1] > 1 else "")
+		if can_: h.star(r.position + Vector2(11, 11), 8)
+		elif not fits: h.text("%dx%d" % [big(q[2]), big(q[2])], r.position + Vector2(20, 12), 12, Pages.BAD)
+	if deep > br: h.scroll(b.position.x + 409, b.position.y + 62, br * 77 - 8, book, deep, br)
 	if side < 5:
 		var d: Dictionary = GROW[side + 1]
-		var ok: bool = d.keys().all(func(k): return main.count(k) >= d[k])
-		h.cap("h_grow", Rect2(o.x + 752, y0 + 32, 340, 38), "Grow the grid to %d by %d" % [side + 1, side + 1], 16, ok)
-		h.text("Needs " + ", ".join(d.keys().map(func(k): return "%d %s" % [d[k], Kit.ITEMS[k][0].to_lower()])), Vector2(o.x + 922, y0 + 18), 14, Color(0.7, 1, 0.7) if ok else Color(1, 0.7, 0.6))
-	if held != "" and hot < 0: h.draw_texture_rect(Kit.tex("i_" + held), Rect2(h.get_local_mouse_position() + Vector2(8, 8), Vector2(32, 32)), false)
+		h.btn("h_grow", Rect2(b.position + Vector2(24, tall - 62), Vector2(382, 46)), "Grow the bench to %d by %d" % [side + 1, side + 1], 18, "p_green" if ok_.call(d) else "p_dark"); h.pages.money(d, Vector2(b.get_center().x, b.end.y - 84), 70, true)
+	h.glass("h_close", b.position + Vector2(412, 16), 21, "red", "s_remove", "Done (E)")
+	if held != "" and hot < 0: h.draw_texture_rect(Kit.tex("i_" + held), Rect2(h.mouse() + Vector2(8, 8), Vector2(40, 40)), false)
 func grid_press(id: String, m: Vector2) -> void:
 	if id.begins_with("h_take_"): var k := id.trim_prefix("h_take_"); held = "" if held == k else k; Kit.sfx("click")
 	elif id.begins_with("h_cell_"): var i := cell_at(m); brush = 1 if held != "" and i >= 0 and cells[i] != held else 2; touch(i)
@@ -233,40 +250,50 @@ func make(i: int, times := 1) -> bool:
 	return true
 
 # ---------- the screen ----------
-func box(W: float, H: float) -> Rect2: return Rect2(W / 2 - 430, H / 2 - 262, 860, 470)
+var cols_ := 5
 func draw(h: Hud, W: float, H: float) -> void:
 	if kind == "woodbench": draw_grid(h, W, H); return
 	if not is_instance_valid(at_.get("node")): main.play(); return
-	var b := box(W, H)
-	var o := b.position
+	var ink: int = {"forge": 5, "stonecutter": 6, "camerabench": 4}.get(kind, 0)
+	var glow: Color = {"forge": Pages.GLOW.orange, "camerabench": Pages.GLOW.teal}.get(kind, Pages.GLOW.blue)
+	h.veil(Color(0.02, 0.02, 0.06, 0.5))
+	var a := Rect2(W / 2 - 590, 40, 700, H - 80)
+	var b := Rect2(W / 2 + 98, 40, 492, H - 80)
+	h.pane(a, ink); h.pane(b, ink)
 	var l := list(kind)
-	h.draw_style_box(h.panel, b)
-	h.glass("", o + Vector2(46, 42), 26, "orange", "i_" + kind); h.text(STATIONS[kind][0], o + Vector2(84, 32), 25, Color(1, 0.94, 0.7), false); h.text(STATIONS[kind][2], o + Vector2(84, 60), 15, Color(0.8, 0.88, 1), false)
-	h.glass("h_close", o + Vector2(b.size.x - 8, 10), 19, "red", "s_remove")
+	var pic: Texture2D = h.show_.pic(kind)
+	if pic: h.draw_texture_rect(pic, Rect2(a.position + Vector2(18, 10), Vector2(74, 74)), false)
+	h.text(STATIONS[kind][0], a.position + Vector2(104, 34), 27, Pages.TITLE, false); h.text(STATIONS[kind][2], a.position + Vector2(104, 64), 15, Pages.SOFT, false)
 	if kind == "camerabench":
-		h.cap("h_tune", Rect2(o + Vector2(452, 26), Vector2(170, 34)), "Your camera", 16, main.count("camera") > 0)
+		h.btn("h_tune", Rect2(a.position + Vector2(376, 22), Vector2(146, 44)), "Your camera", 16, "capsule_hot" if main.count("camera") > 0 else "p_dark")
 		var raw: int = main.photo.waiting()
-		h.cap("h_develop", Rect2(o + Vector2(632, 26), Vector2(190, 34)), "Develop %d" % raw if raw else "Album", 16, raw > 0)
-	roll = clampi(roll, 0, maxi(ceili(l.size() / 7.0) - 5, 0)); pick = clampi(pick, 0, l.size() - 1)
-	for i in range(roll * 7, mini(l.size(), (roll + 5) * 7)):
-		var p := o + Vector2(56 + (i % 7) * 64, 122 + (i / 7 - roll) * 64)
-		if h.glass("h_make_%d" % i, p, 27, "gold" if i == pick else "blue", "i_" + l[i][0], Kit.ITEMS[l[i][0]][0], i == pick, not can(l[i])): pass
-		if l[i][1] > 1: h.text("x%d" % l[i][1], p + Vector2(15, 19), 14)
-	if ceili(l.size() / 7.0) > 5: h.text("Wheel for more", o + Vector2(248, 446), 13, Color(0.7, 0.78, 0.95))
+		h.btn("h_develop", Rect2(a.position + Vector2(530, 22), Vector2(148, 44)), "Develop %d" % raw if raw else "Album", 16, "p_green" if raw else "capsule")
+	var rows := int((a.size.y - 104) / 128)
+	var deep := ceili(l.size() / 5.0)
+	roll = clampi(roll, 0, maxi(deep - rows, 0)); pick = clampi(pick, 0, l.size() - 1)
+	for i in range(roll * 5, mini(l.size(), (roll + rows) * 5)):
+		var r := Rect2(a.position + Vector2(18 + (i % 5) * 132, 92 + (i / 5 - roll) * 128), Vector2(127, 123))
+		var ok := can(l[i])
+		h.pages.pic_card("h_make_%d" % i, r, h.show_.pic(l[i][0]), "", i == pick, "", 0, ok)
+		var name_: String = Kit.ITEMS[l[i][0]][0] + (" x%d" % l[i][1] if l[i][1] > 1 else "")
+		h.text(name_, Vector2(r.get_center().x, r.end.y - 15), 14 if h.wide(name_, 14) < 120 else 11, Color.WHITE if ok else Pages.SOFT)
+		if ok: h.star(r.position + Vector2(16, 16), 9)
+	if deep > rows: h.scroll(a.position.x + 678, a.position.y + 96, rows * 128 - 10, roll, deep, rows)
 	var r: Array = l[pick]
-	var x := o.x + 512
-	h.draw_line(Vector2(x - 20, o.y + 86), Vector2(x - 20, b.end.y - 22), Color(0.5, 0.6, 0.8, 0.5), 2)
-	h.draw_texture_rect(Kit.tex("i_" + r[0]), Rect2(x + 4, o.y + 90, 72, 72), false)
-	h.text(Kit.ITEMS[r[0]][0], Vector2(x + 92, o.y + 114), 22, Color(1, 0.94, 0.7), false); h.text("Makes %d. You have %d" % [r[1], main.count(r[0])], Vector2(x + 92, o.y + 142), 15, Color(0.8, 0.88, 1), false)
-	var y := o.y + 190
-	for k in r[2]:
-		var ok: bool = main.count(k) >= r[2][k]
-		h.draw_texture_rect(Kit.tex("i_" + k), Rect2(x + 8, y - 18, 36, 36), false, Color.WHITE if ok else Color(0.6, 0.6, 0.7))
-		h.text(Kit.ITEMS[k][0], Vector2(x + 56, y), 17, Color.WHITE, false); h.text("%d of %d" % [mini(main.count(k), 999), r[2][k]], Vector2(x + 250, y), 16, Color(0.7, 1, 0.7) if ok else Color(1, 0.62, 0.5), false); y += 42
+	var x := b.position.x + 22
+	var tall := b.size.y - 366 + (0 if r[2].size() > 2 else 48)
+	var view := Rect2(x - 4, b.position.y + 18, 456, clampf(tall, 180, 330)); Pages.stage_(h, view, h.show_.big(r[0]), glow)
+	var y := view.end.y + 26
+	h.text(Kit.ITEMS[r[0]][0], Vector2(x, y), 24, Pages.TITLE, false); var hv := "You have %d" % main.count(r[0]); h.text(hv, Vector2(b.end.x - 24 - h.wide(hv, 15), y), 15, Pages.SOFT, false); y += 27
 	var words: String = ABOUT.get(r[0], "")
-	for w in h.wrap_text(words, 300, 15) if words else []: h.text(w, Vector2(x + 8, y + 4), 15, Color(0.85, 0.92, 1), false); y += 21
-	h.cap("h_do_1" if can(r) else "", Rect2(x + 4, b.end.y - 66, 150, 40), "Make", 18, can(r)); h.cap("h_do_5" if can(r, 2) else "", Rect2(x + 166, b.end.y - 66, 150, 40), "Make five", 18)
-	h.text("Click it twice to make it. E: done", Vector2(o.x + 248, b.end.y + 20), 15, Color(0.85, 0.92, 1))
+	for w in h.wrap_text(words, 440, 14) if words else []: h.text(w, Vector2(x, y), 14, Pages.SOFT, false); y += 19
+	y += 16
+	for k in r[2]: # what it takes, and how much of it you have
+		var ok: bool = main.count(k) >= r[2][k]
+		h.draw_texture_rect(Kit.tex("i_" + k), Rect2(x, y - 19, 38, 38), false, Color.WHITE if ok else Color(0.6, 0.6, 0.7)); h.text(Kit.ITEMS[k][0], Vector2(x + 48, y), 17, Color.WHITE, false)
+		h.meter(Rect2(x + 214, y - 7, 140, 14), float(main.count(k)) / r[2][k], Pages.GOOD if ok else Pages.BAD); h.text("%d of %d" % [mini(main.count(k), 999), r[2][k]], Vector2(x + 366, y), 16, Pages.GOOD if ok else Pages.BAD, false); y += 44
+	h.btn("h_do_1", Rect2(x - 2, b.end.y - 72, 254, 54), "Make" + (" %d" % r[1] if r[1] > 1 else ""), 23, "p_green" if can(r) else "p_dark"); h.btn("h_do_5", Rect2(x + 262, b.end.y - 72, 186, 54), "Make five" if r[1] == 1 else "Five times", 18, "capsule_hot" if can(r, 2) else "p_dark")
+	h.glass("h_close", b.position + Vector2(474, 14), 21, "red", "s_remove", "Done (E)")
 const ABOUT := {"woodspan": "A bridge, a piece at a time. Stand on one side and point at the other. Up to 8 steps across", "steelspan": "Steel bridge. It reaches up to 40 steps across", "steel": "Break boulders with a hammer to find ironstone. Cold places have the most",
 	"steelsword": "Hits everything in front of you. The cauldron can put more into it", "steelhammer": "Breaks a boulder in one hit, and finds more ironstone", "steelrake": "Twice as wide as a wooden one", "charcoal": "Burns hot enough for steel",
 	"camera": "Takes film. Every lens sees the world its own way", "film": "One picture each", "lensglass": "Ground by hand. Most lenses begin here", "tapelens": "Like an old video tape: lines, wobble and bleeding colour", "flashlens": "Hard white flash and a date in the corner. Beasts do not enjoy it", "reellens": "Like a small film reel: warm, scratched and never quite still",

@@ -77,10 +77,10 @@ func names_of(k: String) -> Array: return Staffs.SHAFTS if k == "shaft" else (St
 func panel(h: Hud) -> Rect2: return Rect2(h.size.x - 540, 18, 522, h.size.y - 36)
 func draw(h: Hud) -> void:
 	var r := panel(h)
-	h.draw_style_box(h.panel, r)
+	h.pane(r, 1)
 	for i in PAGES.size():
 		var p: Array = PAGES[i]
-		h.glass("z_page_" + p[0], r.position + Vector2(50 + (i % 6) * 84, 42 + (i / 6) * 60), 25, "violet" if i > 7 else ("teal" if i == 7 else "blue"), p[1], "", page == p[0])
+		h.text(["Face", "Eyes", "Mouth", "Hair", "Beard", "Hat", "Body", "Draw", "Staff", "Parts", "Energy"][i], r.position + Vector2(50 + (i % 6) * 84, 62 + (i / 6) * 66), 12, Pages.TITLE if page == p[0] else Pages.SOFT); h.glass("z_page_" + p[0], r.position + Vector2(50 + (i % 6) * 84, 33 + (i / 6) * 66), 22, "violet" if i > 7 else ("teal" if i == 7 else "blue"), p[1], "", page == p[0])
 	var title := ""
 	for p in PAGES:
 		if p[0] == page: title = p[2]
@@ -181,13 +181,13 @@ func energy_page(h: Hud, r: Rect2, y: float) -> void:
 	for k in Kit.ENERGY:
 		var e: Array = Kit.ENERGY[k]
 		var on: bool = main.look.staff.energy == k
-		var b := Rect2(x, y - 8, 474, 60)
-		h.draw_rect(b, Color(0.3, 0.42, 0.75, 0.55) if on else Color(0.05, 0.08, 0.18, 0.6)); h.draw_rect(b, Color(1, 0.92, 0.55) if on else Color(0.45, 0.55, 0.8, 0.6), false, 2.0 if on else 1.0); h.hots.append(["z_energy_" + k, b, 0])
-		h.glass("", b.position + Vector2(32, 30), 21, e[1], "s_c_energy"); h.text(e[0], b.position + Vector2(64, 19), 18, Color.WHITE, false); h.text(e[2], b.position + Vector2(64, 42), 13, Color(0.85, 0.92, 1), false)
-		for i in e[3].size(): h.glass("", b.position + Vector2(336 + i * 28, 30), 12, "green", "s_" + e[3][i])
-		for i in e[4].size(): h.glass("", b.position + Vector2(430 + i * 28, 30), 12, "red", "s_" + e[4][i])
-		y += 66
-	h.text("Green: better and quicker.  Red: weaker and slower", Vector2(x, y + 4), 13, Color(0.85, 0.92, 1), false)
+		var b := Rect2(x, y - 10, 474, 66)
+		h.box_(b, Color(0.4, 0.55, 1.0, 0.4) if on else Color(0.02, 0.02, 0.1, 0.45 if not b.has_point(h.mouse()) else 0.2), Color(1, 0.92, 0.55) if on else Color(0.55, 0.62, 0.95, 0.5), 18, 3 if on else 2); h.hots.append(["z_energy_" + k, b, 0])
+		h.glass("", b.position + Vector2(36, 33), 25, e[1], "s_c_energy"); h.text(e[0], b.position + Vector2(74, 22), 19, Pages.TITLE, false); h.text(e[2], b.position + Vector2(74, 46), 13, Pages.SOFT, false)
+		for i in e[3].size(): h.glass("", b.end - Vector2(18 + (e[3].size() - 1 - i) * 27, 48), 12, "green", "s_" + e[3][i], Kit.SPELLS[e[3][i]][0] if main.magic.known.has(e[3][i]) else "")
+		for i in e[4].size(): h.glass("", b.end - Vector2(18 + (e[4].size() - 1 - i) * 27, 19), 12, "red", "s_" + e[4][i], Kit.SPELLS[e[4][i]][0] if main.magic.known.has(e[4][i]) else "")
+		y += 70
+	h.text("Green: better and quicker.  Red: weaker and slower", Vector2(x, y + 2), 13, Pages.SOFT, false)
 
 # ---------- clicks, drags, keys ----------
 func click(id: String, m: Vector2) -> void:

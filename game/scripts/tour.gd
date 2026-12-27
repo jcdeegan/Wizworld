@@ -204,9 +204,10 @@ func part_pot() -> void:
 	main.notes.drop_caret(); main.notes.tool = "pen"; main.play()
 	main.open("panel"); await wait(0.1); await shot("20_satchel")
 	# drag Emberbolt to slot 9 with the mouse
+	main.open("spells"); main.hud.pages.school = 0; await wait(0.2)
 	for q in main.hud.hots.duplicate():
 		if q[0] == "spell_ember":
-			var to: Vector2 = main.hud.hots.filter(func(z): return z[0] == "slot8")[0][1]; mouse(q[1], to)
+			var to: Vector2 = main.hud.hots.filter(func(z): return z[0] == "slot8")[0][1].get_center(); mouse(q[1].get_center(), to)
 	await wait(0.2); ok("drag a spell onto a slot", main.slots[8] == "ember"); main.play()
 func furnish() -> void:
 	for k in [["rug", Vector2(0, 0.4)], ["chair", Vector2(-2.2, 1.2)], ["table", Vector2(2.4, 1.6)], ["torch", Vector2(2.7, -2.0)]]: b.add_thing(k[0], ground(c, k[1]) + Vector3(0, 0.08, 0), 0.6)
@@ -878,7 +879,7 @@ func part_store() -> void:
 	main.give("trunk", 1); main.give("jarshelf", 1); main.fresh = {"stew": true, "sand": true}; main.found = [0, 3, 18, 19]
 	await at(0, 24, 4, 24)
 	main.open("panel"); await wait(0.2)
-	var pt: Vector2 = main.hud.hots.filter(func(h): return h[0] == "item_mushroom")[0][1]
+	var pt: Vector2 = main.hud.hots.filter(func(h): return h[0] == "item_mushroom")[0][1].get_center()
 	main.hud.shown = "mushroom"; await shot("120_satchel")
 	main.hud.hover_item = "stew"; main.key(keyed(KEY_4)); ok("food goes on the bar", main.slots[3] == "i:stew"); main.hud.hover_item = "clay"; main.hud.hover_spell = ""; main.key(keyed(KEY_5)); ok("clay does not", main.slots[4] == "")
 	await tapon("hunt"); for ch in "mush": var e := InputEventKey.new(); e.pressed = true; e.unicode = ch.unicode_at(0); main._input(e)
@@ -1178,9 +1179,9 @@ func part_spells4() -> void: # picking them up, the wheel and the satchel
 	ok("it goes on your bar", "quills" in main.slots)
 	for id in Kit.SPELLS: m.known[id] = randi() % 40
 	main.hud.fans.clear(); main.tips = {}; tap(KEY_F, 0.0) if false else press(KEY_F, true); await wait(0.1); ok("F opens the wheel", main.wheel_on)
-	main.wheel_at = Vector2.from_angle(-PI / 2 + TAU / 6 - 0.27) * 96; await wait(0.15); await shot("232_wheel"); var want: String = main.hud.wheel_pick; press(KEY_F, false); await wait(0.1); ok("letting go holds the spell: " + want, want != "" and main.slot_spell() == want and not main.wheel_on)
-	main.open("panel"); await wait(0.15); await shot("233_panel"); main.hud.roll[1] = 99; await wait(0.15); await shot("234_panel_end"); main.play()
-	m.known = {"split": 3, "glow": 1, "quills": 0}; m.deeds = {"thorns": 2, "vine": 1}; main.open("panel"); await wait(0.15); await shot("235_panel_new"); main.play()
+	main.wheel_at = Vector2.from_angle(-PI / 2 + TAU / 6) * 90; await wait(0.1); main.wheel_at *= 2.1; await wait(0.15); await shot("232_wheel"); var want: String = main.hud.wheel_pick; press(KEY_F, false); await wait(0.1); ok("letting go holds the spell: " + want, want != "" and main.slot_spell() == want and not main.wheel_on)
+	main.open("spells"); await wait(0.15); await shot("233_panel"); main.play()
+	m.known = {"split": 3, "glow": 1, "quills": 0}; m.deeds = {"thorns": 2, "vine": 1}; main.open("spells"); await wait(0.15); await shot("235_panel_new"); main.play()
 	main.arts.auras = {"stride": 40.0, "gills": 80.0, "thorns": 9.0}; main.arts.guard = 30.0; main.boost = "owl"; main.boost_t = 100; await wait(0.1); await shot("236_feelings")
 func part_farm() -> void:
 	var o := await calm_field(); var p: Player = main.player
@@ -1367,12 +1368,12 @@ func part_runes() -> void:
 	var o := await calm_field(); var h: Hobby = main.hobby
 	await at(o.x, o.z + 4, o.x, o.z); main.bag["blankrune"] = 9; tap(KEY_G); await wait(0.2); ok("G opens the sash", main.mode == "carve"); await wait(0.1); await shot("33_empty")
 	for k in Hobby.RUNES:
-		tapon("h_rune_" + k); await wait(0.06); var way: Array = Hobby.RUNES[k][1]
+		await tapon("h_rune_" + k); await wait(0.06); var way: Array = Hobby.RUNES[k][1]
 		h.press("", h.dot(way[0], h.stone_at))
 		for i in range(1, way.size()): h.motion(h.dot(way[i], h.stone_at), Vector2.ZERO); if k == "luck" and i == 5: await shot("33_carving")
 		ok(Hobby.RUNES[k][0] + " carved", h.runes.get(k, 0) + h.sash.count(k) == 1); h.release(Vector2.ZERO); await wait(0.05); h.done_t = 0; await wait(0.05)
 	ok("five on the sash, three in the pocket", h.sash.count("") == 0 and h.runes.size() == 3 and main.count("blankrune") == 1); await shot("33_full")
-	tapon("h_sash_0"); await wait(0.1); ok("one comes off", h.sash[0] == ""); h.carving = "luck"; tapon("h_sash_0"); await wait(0.1); ok("another goes on", h.sash[0] == "luck"); main.play()
+	await tapon("h_sash_0"); await wait(0.1); ok("one comes off", h.sash[0] == ""); h.carving = "luck"; await tapon("h_sash_0"); await wait(0.1); ok("another goes on", h.sash[0] == "luck"); main.play()
 	h.sash.assign(["guard", "guard", "thorn", "breath", "lantern"]); main.hp = 100; main.damage(50); print("50 hurt you by ", 100 - main.hp); ok("shields help", main.hp > 57); main.hp = 100; main.fighting = 0
 	main.clock = 0.95; await wait(0.4); await at(o.x, o.z + 4, o.x, o.z); await shot("33_lamp")
 	await hold_("rake"); b.add_thing("cauldron", on(o), 0.0); main.open_pot(b.things[-1]); await wait(0.2); ok("no rake floating over the cauldron", not h.gear.visible and not main.player.staff.visible); main.leave_pot(); await wait(0.1); ok("rake back, staff still away", h.gear.visible and not main.player.staff.visible); main.hand = ""; await wait(0.1); ok("staff back", main.player.staff.visible and not h.gear.visible)
@@ -1768,3 +1769,37 @@ func part_air8() -> void: # fire in the trees
 	still_air("rain"); var e := {}
 	for q in main.nature.near(main.player.position, 40.0): if main.blaze.can(q): e = q; break
 	if e: main.kindle(e); ok("nothing catches in the rain", not e.has("lit"))
+
+# ---------- the screens ----------
+func look_around(name_: String) -> void: await wait(0.6); await shot(name_)
+func part_gui1() -> void:
+	main.mode = "title"; main.hud.page = ""; await look_around("g_title"); main.shelf = []
+	for i in 5: var l := Wizard.roll(Wizard.blank()); l.name = ["Bo", "Ada", "Pim", "Old Hob", "Wren"][i]; main.shelf.append({"file": "x%d" % i, "name": l.name, "when": i, "bad": false, "look": l, "hat": Color.RED, "about": "Day %d, 3 lands found. Dec 27, 7:11" % (i + 2)})
+	main.hud.page = "worlds"; await wait(0.5); await look_around("g_worlds"); main.hud.page = ""; main.play(); await look_around("g_new")
+	for k in Kit.ITEMS: main.give(k, 5 + k.length() * 3, false)
+	for i in 40: main.found.append(i * 2)
+	for g in Kit.GROUPS: for k in g[2]: if k != "comet" and k != "sigh": main.magic.known[k] = k.length() * 9
+	main.slots = ["ember", "gust", "split", "lift", "i:mushroom", "regrow", "i:hammer", "", ""]; main.sel = 0; main.hp = 72
+	await look_around("g_play"); main.hand = "chair"; main.sel = -1; await look_around("g_hand"); main.hand = ""
+	main.open("panel"); await wait(2.2); await look_around("g_satchel"); main.hud.shelf_ = 3; await wait(2.0); main.hud.shown = "wardrobe"; await look_around("g_satchel2"); main.hud.shelf_ = 5; main.hud.shown = "stormsword"; await wait(1.0); main.hud.shown = "stormsword"; await look_around("g_satchel3"); main.hud.shelf_ = 0
+	await tapon("b_spells"); ok("the tabs go from page to page", main.mode == "spells")
+	for i in 6: main.hud.pages.school = i; main.hud.pages.spell = ""; await wait(1.5); await shot("g_spells%d" % i)
+	main.open("plans"); await wait(0.8); await look_around("g_plans"); await tapon("plan_2"); ok("a picture starts the tool", main.building and main.tool == 2 and main.mode == "play"); await look_around("g_building")
+	main.tool = 6; main.station = 3; await look_around("g_station_pick"); main.set_build(false)
+	main.open("menu"); await look_around("g_menu"); var v: float = main.sense
+	for q in main.hud.hots.duplicate(): if q[0] == "slide_1": click(q[1].position + Vector2(q[1].size.x * 0.25, 18))
+	ok("sliders slide", absf(main.sense - v) > 0.1); main.sense = 1.0; main.play()
+	main.wheel_on = true; main.wheel_at = Vector2.from_angle(-PI / 2) * 188; main.hud.pages.school = 0; await look_around("g_wheel0"); main.hud.pages.school = 1; main.wheel_at = Vector2.from_angle(-PI / 6) * 290; await look_around("g_wheel1"); main.hud.pages.school = 3; main.wheel_at = Vector2.from_angle(PI / 2) * 188; await look_around("g_wheel3"); main.wheel_on = false
+func part_gui2() -> void:
+	for k in Kit.ITEMS: main.give(k, 5 + k.length() * 3, false)
+	for i in 60: main.found.append(i * 2)
+	var at: Vector3 = main.player.position + Vector3(0, 0, -3)
+	for k in ["woodbench", "forge", "camerabench", "hobbytable", "stonecutter"]:
+		var t: Dictionary = main.build.add_thing(k, Vector3(at.x, main.land.y(at.x, at.z), at.z), 0); main.craft.open_at(t); await wait(2.0); await look_around("g_" + k)
+		if k == "woodbench": main.craft.side = 3; main.craft.cells[0] = "wood"; main.craft.cells[1] = "wood"; main.craft.cells[5] = "wood"; main.craft.cells[6] = "wood"; await look_around("g_woodbench2")
+		if k == "camerabench": main.open("camera"); await look_around("g_camera")
+		main.play(); main.build.drop_thing(t)
+	var tr: Dictionary = main.build.add_thing("trunk", Vector3(at.x, main.land.y(at.x, at.z), at.z), 0); main.open_store({"box": tr.get("box", {}), "name": "Trunk", "lid": null, "shelf": false}); await wait(0.5); main.stow("wood", 5, true); main.stow("berry", 3, true); await look_around("g_trunk"); main.play()
+	var pt: Dictionary = main.build.add_thing("cauldron", Vector3(at.x, main.land.y(at.x, at.z), at.z), 0); await wait(0.2); main.open_pot(pt); await wait(1.2); await look_around("g_pot"); main.toss("berry"); await look_around("g_pot1"); main.toss("berry"); await wait(1.0); await shot("g_pot2"); await wait(1.8); await shot("g_pot3"); main.play()
+	main.open_wizard(true); await look_around("g_wizard"); main.salon.page = "staff"; await look_around("g_staff"); main.salon.page = "parts"; await look_around("g_parts"); main.salon.page = "energy"; await look_around("g_energy"); main.play()
+	main.open("notes"); await look_around("g_notes"); main.play(); main.open("carve"); await look_around("g_carve"); main.play(); main.photo.open_album(); await look_around("g_album"); main.key(keyed(KEY_V)); await wait(0.1); ok("V goes from the album to the spells", main.mode == "spells"); main.photo.open_album(); await wait(0.15); await tapon("b_notes"); ok("a tab goes from the album to the notes", main.mode == "notes"); await tapon("b_bag"); ok("and from the notes to the satchel", main.mode == "panel"); main.play()

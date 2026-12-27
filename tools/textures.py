@@ -203,6 +203,7 @@ icon('cauldron', lambda d: (d.pieslice([5 * S, 4 * S, 27 * S, 28 * S], 0, 180, f
 icon('remove', lambda d: (L(d, [(7, 7), (25, 25)], w, 4), L(d, [(25, 7), (7, 25)], w, 4)))
 icon('check', lambda d: L(d, [(6, 17), (13, 25), (27, 7)], w, 4.4))
 icon('bag', lambda d: (P(d, [(6, 12), (26, 12), (28, 28), (4, 28)], w), d.arc([10 * S, 4 * S, 22 * S, 20 * S], 180, 360, fill=w, width=int(2.6 * S))))
+icon('photo', lambda d: (P(d, [(3, 11), (9, 11), (12, 6), (20, 6), (23, 11), (29, 11), (29, 26), (3, 26)], w), d.ellipse([10.5 * S, 12.5 * S, 21.5 * S, 23.5 * S], fill=(0, 0, 0, 0)), d.ellipse([13 * S, 15 * S, 19 * S, 21 * S], fill=w)))
 icon('book', lambda d: (P(d, [(3, 7), (15, 10), (15, 28), (3, 24)], w), P(d, [(29, 7), (17, 10), (17, 28), (29, 24)], w)))
 icon('star', lambda d: P(d, [(16 + math.cos(-math.pi / 2 + i * math.pi / 5) * (13 if i % 2 == 0 else 5.6), 17 + math.sin(-math.pi / 2 + i * math.pi / 5) * (13 if i % 2 == 0 else 5.6)) for i in range(10)], w))
 icon('hammer', lambda d: (L(d, [(8, 28), (19, 13)], w, 3.4), P(d, [(10, 9), (18, 3), (28, 11), (23, 17)], w)))

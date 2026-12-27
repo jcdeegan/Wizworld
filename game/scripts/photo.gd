@@ -323,13 +323,19 @@ var last_who := []
 
 # ---------- the album ----------
 func draw_album(h: Hud, W: float, H: float) -> void:
-	h.draw_rect(Rect2(0, 0, W, H), Color(0.02, 0.02, 0.04, 0.62))
-	var b := Rect2(W / 2 - 500, H / 2 - 310, 1000, 600)
-	h.draw_rect(b.grow(12), Color(0.24, 0.13, 0.1)); h.draw_rect(b.grow(12), Color(0.5, 0.32, 0.2), false, 3); h.draw_rect(b, Color(0.115, 0.1, 0.105)); h.draw_line(Vector2(W / 2, b.position.y), Vector2(W / 2, b.end.y), Color(0.04, 0.03, 0.035), 8)
-	h.glass("h_close", b.position + Vector2(b.size.x + 6, -6), 19, "red", "s_remove")
+	h.veil(Color(0.01, 0.06, 0.09, 0.6)); h.pages.ribbon(W)
+	var b := Rect2(W / 2 - 500, H / 2 - 270, 1000, 606)
+	h.pane(b.grow(14), 4, 30) # black paper pages in a glass cover
+	for s in 2: h.box_(Rect2(b.position.x + 2 + s * 501, b.position.y + 2, 495, b.size.y - 4), Color(0.10, 0.09, 0.11, 0.94), Color(0.32, 0.5, 0.56, 0.5), 16)
+	h.glass("h_close", b.position + Vector2(b.size.x + 4, -4), 19, "red", "s_remove")
 	var l := shown()
 	if open_ and by_id(open_): close_up(h, b, by_id(open_)); return
-	if l.is_empty(): h.text("No photographs yet", b.get_center() - Vector2(250, 10), 22, Color(0.9, 0.85, 0.75)); h.text("Make a camera and film at a Camera Bench", b.get_center() - Vector2(250, -22), 16, Color(0.75, 0.7, 0.65)); return
+	if l.is_empty(): # empty places for pictures, and where to start
+		for i in 8: h.draw_set_transform(Vector2(b.position.x + 134 + (i % 4 / 2) * 500 + (i % 2) * 232, b.position.y + 152 + (i / 4) * 272), sin(i * 2.7) * 0.035); h.box_(Rect2(-100, -75, 200, 150), Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.13), 6)
+		h.draw_set_transform(Vector2.ZERO)
+		h.box_(Rect2(W / 2 - 250, b.get_center().y - 74, 500, 148), Color(0.05, 0.17, 0.24), Color(0.55, 0.85, 0.95, 0.9), 30, 3); var t: Texture2D = h.show_.pic("camerabench")
+		if t: h.draw_texture_rect(t, Rect2(W / 2 - 236, b.get_center().y - 62, 124, 124), false)
+		h.text("No photographs yet", Vector2(W / 2 - 96, b.get_center().y - 12), 23, Pages.TITLE, false); h.text("Make a camera and film at a Camera Bench", Vector2(W / 2 - 96, b.get_center().y + 20), 15, Pages.SOFT, false); return
 	page = clampi(page, 0, (l.size() - 1) / 8)
 	for i in range(page * 8, mini(l.size(), page * 8 + 8)):
 		var q: Dictionary = l[i]
@@ -343,7 +349,7 @@ func draw_album(h: Hud, W: float, H: float) -> void:
 	h.text("%d of %d" % [l.size(), MOST], b.position + Vector2(b.size.x - 46, b.size.y - 18), 14, Color(0.7, 0.66, 0.6))
 	if page > 0: h.glass("h_back", Vector2(b.position.x - 10, H / 2), 24, "gold", "s_prev")
 	if (page + 1) * 8 < l.size(): h.glass("h_on", Vector2(b.end.x + 10, H / 2), 24, "gold", "s_next")
-	if waiting() > 0: h.text("Develop film at the Camera Bench", Vector2(W / 2, b.end.y + 30), 15, Color(0.9, 0.86, 0.75))
+	if waiting() > 0: h.text("Develop film at the Camera Bench", Vector2(b.position.x + 250, b.end.y - 18), 15, Color(0.9, 0.86, 0.75))
 func print_(h: Hud, q: Dictionary, w: float) -> void: # paper with a picture on it, round the middle
 	var r := Rect2(-w / 2, -w * 0.375, w, w * 0.75)
 	h.draw_rect(r.grow(w * 0.045), Color(0, 0, 0, 0.35)); h.draw_rect(r.grow(w * 0.035), Color(0.93, 0.91, 0.85))
@@ -382,7 +388,7 @@ func show_stage(dt: float) -> void:
 func draw_bench(h: Hud, W: float, H: float) -> void:
 	var b := Rect2(W / 2 - 430, H / 2 - 262, 860, 470)
 	var o := b.position
-	h.draw_style_box(h.panel, b); h.text("Your camera", o + Vector2(38, 36), 25, Color(1, 0.94, 0.7), false); h.glass("h_close", o + Vector2(b.size.x - 8, 10), 19, "red", "s_remove")
+	h.pane(b, 4); h.text("Your camera", o + Vector2(38, 36), 25, Color(1, 0.94, 0.7), false); h.glass("h_close", o + Vector2(b.size.x - 8, 10), 19, "red", "s_remove")
 	h.draw_rect(Rect2(o + Vector2(30, 70), Vector2(330, 264)), Color(0.05, 0.07, 0.16, 0.8))
 	if stage: h.draw_texture_rect(stage.get_texture(), Rect2(o + Vector2(30, 70), Vector2(330, 264)), false)
 	var about := {"plainlens": "Plain glass. Warm, a little grain", "pinklens": "Every leaf turns pink", "nightlens": "Sees in the dark", "dreamlens": "Two pictures on one piece of film"}
