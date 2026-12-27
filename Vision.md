@@ -250,3 +250,12 @@ JC asked for this. Planned, not started.
 - **Hand mirror:** you show it to Medusa. It is what defeats her.
 - **Wall mirror:** a normal mirror to put up in your house. It has to really reflect, so that you can look at your character, because the game is first person only.
 - OPEN: where she lives, how you get the hand mirror, what she drops.
+
+## Next: multiplayer and PvP (JC, December 27, 2026)
+JC wants to play with others, with PvP, and more spells to go with it. Agreed order: after the living world, the new GUI and the first-game guide, and before the towns, Medusa and the new beasts, so that those are made for more than one player from the start.
+1. Two wizards in one world who can see each other.
+2. Shared building, items, beasts and saves. One computer is in charge.
+3. PvP: damage, dueling and new spells.
+- SUGGESTED: PvP only when both players turn it on. Spell ideas: shields, disarms, traps, decoys, counterspells.
+- SUGGESTED: "the only intelligent life" becomes you and whoever crashed with you. Playing alone stays as lonely as now.
+- OPEN: how you connect from different homes before the game is on Steam, and how many can play.
