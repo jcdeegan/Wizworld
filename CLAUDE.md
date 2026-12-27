@@ -1,0 +1,83 @@
+# Wizworld
+
+JC's first-person wizard survival game with a PS1 look. Godot 4.5 (GL Compatibility). Read Vision.md first: it holds JC's answers and marks what is OPEN or only SUGGESTED. JC invents every monster and beast: ask him. Separate from Super Civil War and Unfortunate Nomad.
+
+## Folders
+- game/ is the Godot project. Wizworld.app only starts it with /Applications/Godot.app. It is not an export: Godot's export templates are not installed.
+- tools/textures.py paints every texture and interface picture, tools/audio.py makes every sound. Run with ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3. No outside assets. The font is Godot's built-in one (Open Sans).
+- Models are built in code with geo.gd, not Blender.
+
+## Scripts
+main.gd (loop, input, day and night, cauldron, saving), land.gd (heights, reshaping, tiles), biomes.gd (which biome is where and its land), flora.gd (what grows in each biome and its shapes), roam.gd (makes land ahead of you, puts it away behind you), nature.gd (trees, pickups, ruin, crash), build.gd (walls, roofs, corner pulling, furniture), magic.gd (spells), demon.gd, player.gd, hud.gd (Spore-style interface, redrawn each frame, clicks go through press()), notes.gd (field notes), wizard.gd (your wizard, built from the look dictionary), staffs.gd (staffs and their parts), salon.gd (the creator screen), beast.gd (one fairy, Bigfoot, Thig or Goohawk: looks in shapes(), one thinking function each, LINES), herd.gd (all of them, sparks, footprints, saving Goohawks), kit.gd (tables of items, recipes and spells), works.gd (tools for putting up a structure), relics.gd (the 18 structures and which biome gets which), sites.gd (where they stand, loot, doors, ladders, boats).
+
+- A new spell: a row in Kit.SPELLS and ORDER, a case in Magic.cast, a magic.deed("id") where it is learned, and an s_<id> icon in textures.py.
+- A new recipe: a row at the END of Kit.RECIPES (saves store recipes by number). Two of the same item is allowed. A new item: Kit.ITEMS, an i_<id> picture, and for furniture a case in Build.model.
+- Everything built is a slab with two matching outlines. Corners within 0.62 m move together.
+- Wizard choices are lists in Wizard.LISTS, rows on the creator pages are Salon.ROWS. The robe drawing is a 160 x 96 picture wrapped round the robe (u from the back, v from neck to hem).
+- Energies are Kit.ENERGY: better spells, worse spells and moods. A staff has feelings but never speaks, because the player is the only intelligent life. Magic.power() is rank plus energy.
+- A new staff part: Kit.ITEMS with "part", Nature.FINDS and hide_parts(), a case in Staffs.part, an i_ picture. New props must be added last in populate(), since saves refer to props by number.
+- Build.corners() works out which walls meet. closes() finds a room made partly of walls you already had, loose() gives the unfinished ends.
+- The world is endless: 40 m tiles. Tiles 0 to 8 (where you fell) live in Land.h and are always loaded, the rest in Land.tiles while near you. Always ask Land.y(), look(), biome(). Heights are worked out on other threads: Biomes.sample() must only read.
+- Never change the numbers in biomes.gd or the order of rows in Flora.GROWS without a new save flag: saved worlds would shift. Biome numbers are saved too, so new ones go at the end.
+- Worlds from before December 27, 2026 have no "wide" in the save: they keep their island with sea round it, and new land starts across the water.
+- Plants past the first island have a Vector3i id (tile, tile, try). What you cut, picked or moved is in Nature.lost, bare and loose. Plants of the first island are still numbered.
+- Staff parts are pushed out until no corner is inside the wood (Staffs.at, girth) and out of each other (tidy). Wizard.features() places the face, hand_at the staff.
+- Test windows ignore clicks and focus on purpose: JC once got the mouse stuck in one.
+- Structures: at most one per biome cell, planned from the world seed on other threads. While Geo.hard is true, what is drawn is also solid. Plants keep off (Sites.over_tile), but still use up the same random numbers, so numbering never shifts. A place where the player already built is skipped for good. A new kind: a row in Relics.KINDS and WHERE and a function of the same name. Changing WHERE moves the structures in saved worlds.
+- Boats and the boathouse move. Things put on them carry t.on = [cell, place, turn], and home_on does the same for Homeward. Ask Sites.moor() whenever something is set down.
+- Up to eight worlds: wizworld.save, wizworld-2.save and so on (Main.slot_file, read_shelf).
+- Beasts: beast.gd is the first four and what all share. wild.gd (class Wild) is every biome beast, one function per kind. looks.gd has the bodies, herd.gd LIVES says who lives where. Nests come from the world seed and tile. Only tame ones and ridden elks are saved whole (kept), the dead come back after a while (gone).
+- Main.seize(), struggle() and wriggle_free() are being held. climb_on() and climb_down() are riding: Wild.ridden() moves you, not player.gd.
+- Anything that can stand on a boat must ride with it: things (t.on), drops, glow lights, Goohawks, sparks (Magic.burst's last argument) and the cauldron view (Main.watch_pot). Measure from the node, never from a remembered world position.
+- Build.room_at() counts two metres of doorstep as indoors. Wild.within() is between the walls.
+- GDScript: never write "if a: b; if c: d" on one line before an elif or else. The second if swallows it.
+- Think through what happens when something disappears, moves or overlaps (JC, December 27, 2026: otherwise it looks "obviously AI coded"). Call herd.startle(place, reach) when anything a Goohawk could sit on breaks or moves. Goohawks claim landing spots (Herd.taken), Beast.apart() keeps bodies out of each other, Main.room_for() keeps furniture out of walls. The crash site is laid out again when its land changes.
+- Entries on the 1 to 9 bar are a spell id, or "i:" and an item. Trunks and jar shelves keep their contents in t.box.
+- JC has real saved worlds: user://wizworld.save and others. Never test on it, use a copy (SAVE=copy tools/test.sh folder old).
+- Main.struck() finds the creature you point at, foes() lists what can be hurt. Beasts have no colliders. New plants go in Nature.plants(), after hide_parts().
+- Goohawk words: Beast.LINES and tools/voices.py must match. voices.py needs Kokoro (the venv in the Super Civil War film folder has it). Shader options goo (wobble, see-through) and black (no light or fog ever) are in solid.gdshader.
+- JC may be playing: the app runs straight from game/. Build in a copy, check nothing is running, then copy it in.
+- A house is safe if 19 of 20 rays outward hit something built and 4 of 5 hit a roof (check_safe). Doors count as wall, open or shut.
+- The world is drawn at a third of the window, then dithered to 15-bit colour. Only the nearest six lamps light it.
+
+## Tests
+tools/test.sh /some/folder plays every part, five at a time (about four minutes) and saves pictures, then measures speed alone. Add part names to run only those: learn build magic pot night save hand wizard finish new beasts tame zoo (portraits) map walk biomes1 to biomes3 fit worlds sites1 to sites4 (every structure, with pictures) sail (boats, diving, ladder) store birds crash, faces (portraits of every biome beast) hunt (land) drown (water) ride pets (gnome chores) shroom nests1 to nests3 (who lives where), and old and mine (both need SAVE= a copy; old expects the first save, wizworld-before-creator.save). Pictures work with a hidden window, but "hand" fails while a full-screen game covers it. "hand" uses real key and mouse events. Tests use their own save files. tools/sheet.py puts pictures side by side.
+
+## Spells, brewing, farming and goblins (December 27, 2026)
+- brew.gd is everything you see in the cauldron, with the shaders brew, rays and screen. It is a child of the cauldron, so it rides along on boats. The view leans in on purpose while the pot heats.
+- arts.gd holds the 48 spells learned from beasts, plants and places: cast(), feelings that wear off (auras, guard), things that do not last (temps: ice, stalk, bridge, dome, bounce, pot), thrown jars (smash) and learning by watching (TEACH, PLACES, notice). magic.gd keeps the first nine and passes the rest on. Kit.GROUPS sorts them for the satchel and the F wheel.
+- Ask main.feel("shade") and so on, never main.boost: a feeling can come from food or from a spell. main.might() is the damage multiplier.
+- Things with the meta "temp" vanish: nothing may be built, moored or planted on them.
+- Beasts are not solid. To aim at one use main.struck(), not the ray.
+- wares.gd models the newer furniture and the crops. A garden bed is the thing "plot" with crop, g (0 to 1) and wet. Time passes through main.time_on(), used by the clock, sleeping and Turn the Sun, so beds always grow.
+- Beast.still and iced hold a beast, dread makes it run (Wild has its own fright for elks and fish).
+- Goblins (JC's) are in wild.gd. What they get away with is in main.stolen and saved. Hitting any goblin gives it all back. They never take what you hold, what is on the bar, staff parts or your last two of anything.
+- Crouching is X (Ctrl too, but Ctrl and click is a right click on a Mac). Ice drift is grip in player.gd.
+- Newer test parts: brew spells1 to spells4 farm goblin slide wares jars.
+
+## Hobbies and the look (December 27, 2026)
+- hobby.gd holds fishing, dyes, old things, runes, the sketchbook, the telescope and hand tools, and draws their screens. Hobby.MODES (stars, carve, sketch) are modes of main.gd: hud.gd passes drawing, presses and releases to it. Everything it saves is in pack().
+- Items with the use "tool" show in your hand (tool_model) in place of the staff. "dye" and "carve" are the other new uses. main.hobby.rune("guard") says how many of a rune are worn, doubled by Runeflare.
+- The sky chart is in degrees: SKY has where, size, lens, stars and lines. way() turns degrees into a direction that matches player.yaw, so the telescope opens where you were looking. No two shapes may come closer than 2.5 degrees (tested).
+- A drawing is rendered from a copy of the beast's body in its own small viewport, then inked in ink().
+- Things you set down save a dye as the seventh value in build.pack().
+- main.mood() eases the screen shader: memory (each land's colour), haze (day), dread (night). MEMORY and HAZE have one value per biome.
+- The texture "iron" is nearly black. For brass and steel use "pale" and a colour.
+- A test window that is fully covered (a full-screen video) gets no frames on a Mac, so frame rates read 0. Part bench times the drawing itself instead.
+- Test parts: bench fishing stars tools runes sketch look look2 knacks.
+
+## Stations, steel, weapons and photography (December 27, 2026)
+- craft.gd: the five stations, what each makes (MOVED: old recipes that left the cauldron but keep their number, MORE: new ones), steel tools and swords, bridges (lay, span), bow and spears (throw, fly). The cauldron keeps only magic.
+- The Woodbench is a grid (JC's idea): PLANS are patterns as rows of letters, GROW is what each bigger grid costs, side is saved. Patterns work anywhere in the grid and mirrored. The two-item wood recipes work in it too.
+- A bridge is one thing with t.span (from its start to its end). Pointing at the side of a bank means its top. Craft.settle() drops what stood on something you take away.
+- Arrows and spears are Craft.shots. A save counts whatever still lies about as yours. Homing Spears always come back.
+- photo.gd: the camera, lenses (LENS, the index is the look in lens.gdshader), film, album (webp pictures in the save, 48 at most), frames on walls and five spells. No brand names anywhere: the looks are there, the names are ours.
+- limp.gd: ragdolls. Limp.drop() copies a beast into one body per part with a cone joint between. Limp.wizard() is one soft skin over seven bones. Physics layer 32. After 30 to 45 seconds crumble() samples the model into grains (dust.gdshader).
+- passing.gd: dying. Third person, slow at first, grey, what did it, and Wake up. Engine.time_scale changes there: stop() must put it back.
+- The spell wheel has six slices of at most 14.
+- Test parts: couch stations steel photo flying limp wet dying.
+
+## Not built
+Next, in Vision.md: the "make it alive" list (animals, weather, desert, dangers, small touches, painting), then field notes that fill themselves in and the ink map. Giant beasts, castles, tech, the spaceship, controller support, friends.
+
+Beasts-and-biomes.md holds JC's approved list of ten new beasts, five new biomes and solid clouds (December 27, 2026). Not started: wait for JC to say go, and add no others. Never show the player favorite foods or how a spell is learned.

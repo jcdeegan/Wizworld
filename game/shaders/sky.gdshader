@@ -1,0 +1,26 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+global uniform vec4 fog_color : source_color;
+global uniform vec3 sun_dir;
+uniform vec4 top : source_color = vec4(0.3, 0.45, 0.6, 1.0);
+uniform float night = 0.0;
+varying vec3 v_d;
+float hash(vec3 p) { return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5); }
+float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(vec3(i, 0.0)), hash(vec3(i + vec2(1.0, 0.0), 0.0)), f.x), mix(hash(vec3(i + vec2(0.0, 1.0), 0.0)), hash(vec3(i + 1.0, 0.0)), f.x), f.y); }
+void vertex() { v_d = VERTEX; }
+void fragment() {
+	vec3 d = normalize(v_d); float h = max(d.y, 0.0);
+	vec3 c = mix(fog_color.rgb, top.rgb, smoothstep(0.03, 0.55, h));
+	if (hash(floor(d * 80.0)) > 0.996) c += vec3(0.7, 0.75, 0.9) * night * smoothstep(0.12, 0.4, h) * (0.6 + 0.4 * sin(TIME * 2.0 + d.x * 90.0));
+	vec2 q = d.xz / (h + 0.22) * 1.6 + TIME * 0.008; float b = vn(q) * 0.55 + vn(q * 2.3) * 0.3 + vn(q * 5.1) * 0.15;
+	c = mix(c, mix(vec3(0.95, 0.90, 0.84), vec3(0.10, 0.10, 0.18), night), (step(0.56, b) * 0.28 + step(0.66, b) * 0.22) * smoothstep(0.05, 0.22, h));
+	float s = dot(d, normalize(sun_dir));
+	if (night < 0.5) c = mix(c, vec3(1.0, 0.93, 0.72), step(0.9975, s) + smoothstep(0.96, 1.0, s) * 0.35);
+	else { // the moon is a little too big, and so are the marks on it
+		vec3 f = normalize(sun_dir); vec3 r = normalize(cross(f, vec3(0.0, 1.0, 0.0))); vec2 p = vec2(dot(d, r), dot(d, cross(r, f))) / 0.16;
+		if (s > 0.0 && length(p) < 1.0) { c = vec3(0.86, 0.84, 0.74); if (length(p - vec2(-0.3, 0.25)) < 0.24 || length(p - vec2(0.35, 0.2)) < 0.2 || length(p - vec2(0.05, -0.4)) < 0.3) c *= 0.8; }
+		c += vec3(0.10, 0.11, 0.16) * smoothstep(0.86, 1.0, s);
+	}
+	ALBEDO = c;
+}

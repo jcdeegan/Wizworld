@@ -1,0 +1,109 @@
+config_version=5
+
+[application]
+config/name="Wizworld"
+config/version="0.1"
+run/main_scene="res://scripts/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://ui/icon.png"
+config/auto_accept_quit=false
+boot_splash/bg_color=Color(0.05, 0.06, 0.1, 1)
+boot_splash/show_image=false
+
+[autoload]
+Kit="*res://scripts/kit.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[importer_defaults]
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true,
+"detect_3d/compress_to": 0
+}
+
+[physics]
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.05, 0.06, 0.1, 1)
+
+[shader_globals]
+fog_color={
+"type": "color",
+"value": Color(0.6, 0.7, 0.68, 1)
+}
+fog_range={
+"type": "vec2",
+"value": Vector2(18, 100)
+}
+sun_dir={
+"type": "vec3",
+"value": Vector3(0.5, 0.7, 0.4)
+}
+sun_color={
+"type": "color",
+"value": Color(1, 0.9, 0.75, 1)
+}
+sky_light={
+"type": "color",
+"value": Color(0.6, 0.65, 0.7, 1)
+}
+ground_light={
+"type": "color",
+"value": Color(0.4, 0.4, 0.42, 1)
+}
+lamp0={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc0={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp1={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc1={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp2={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp3={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp4={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc4={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp5={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 1)
+}
+lampc5={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
