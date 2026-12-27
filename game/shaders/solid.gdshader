@@ -6,6 +6,7 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow = 0.0;
 uniform float swim = 0.0;
 uniform float sway = 0.0;
+global uniform float wind_now;
 uniform float bill = 0.0;
 uniform float front = 0.0;
 uniform float frames = 1.0;
@@ -19,7 +20,7 @@ varying vec3 v_col;
 void vertex() {
 	if (goo > 0.5) VERTEX.xz *= 1.0 + sin(TIME * 5.0 + VERTEX.y * 16.0) * 0.07;
 	vec4 wp = MODEL_MATRIX * vec4(VERTEX, 1.0);
-	wp.xz += sway * max(VERTEX.y, 0.0) * vec2(sin(TIME * 1.4 + wp.x * 0.35), cos(TIME * 1.1 + wp.z * 0.3)) * 0.03;
+	wp.xz += sway * max(VERTEX.y, 0.0) * vec2(sin(TIME * 1.4 + wp.x * 0.35), cos(TIME * 1.1 + wp.z * 0.3)) * 0.03 * min(wind_now, 1.6) + sway * max(VERTEX.y, 0.0) * max(wind_now - 1.2, 0.0) * vec2(0.022, 0.008) * (1.0 + 0.5 * sin(TIME * 5.0 + wp.x * 0.5));
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec4 vp = VIEW_MATRIX * wp;
 	if (bill > 0.5) {

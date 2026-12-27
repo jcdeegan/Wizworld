@@ -81,6 +81,8 @@ tools/test.sh /some/folder plays every part, five at a time (about four minutes)
 Next, in Vision.md: the "make it alive" list (animals, weather, desert, dangers, small touches, painting), then field notes that fill themselves in and the ink map. Giant beasts, castles, tech, the spaceship, controller support, friends.
 
 Beasts-and-biomes.md holds JC's approved list of ten new beasts, five new biomes and solid clouds (December 27, 2026). Not started: wait for JC to say go, and add no others. Never show the player favorite foods or how a spell is learned.
+- The living world: sprouts.gd (extra plants, lava, quicksand), living.gd (weather, air, sky), critters.gd (animals, Nessie, Mothman), blaze.gd (burning trees), lucky.gd (rainbow and leprechaun), painting.gd (the easel). Plants from sprouts.gd have ids from 100000 and their own random numbers: never mix them into Flora.
+- Never write `if a: b; if c: d` on one line right before an elif or else: the inner if takes it.
 
 ## Two people work on this
 JC and Nate each have their own Claude. **Read updates/README.md before changing anything**, then the newest files in updates/ and both files in updates/now/. Say what you are starting in your own file there, and add an update file with everything you push. Never add something the other one has finished or claimed.

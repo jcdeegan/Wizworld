@@ -35,6 +35,10 @@ renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.05, 0.06, 0.1, 1)
 
 [shader_globals]
+wind_now={
+"type": "float",
+"value": 1.0
+}
 fog_color={
 "type": "color",
 "value": Color(0.6, 0.7, 0.68, 1)

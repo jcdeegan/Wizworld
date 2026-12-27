@@ -239,6 +239,8 @@ JC's words, shortened. Not started.
 ## Next: more beasts and biomes (JC, December 27, 2026)
 - JC wants many more beasts, not only real animals. JC is getting ideas from ChatGPT and will bring back the ones they pick. JC's approved list arrived the same day: ten beasts and five biomes, plus clouds you can walk on. It is all in Beasts-and-biomes.md. Not started: wait for JC to say go. Do not invent any others.
 
+## DONE December 27, 2026, the living world: see updates/2026-12-27-jc-living-world.md
+
 ## Part of the living world: rainbows and leprechauns (JC, December 27, 2026)
 - Realistic but pretty rainbows.
 - Leprechauns with a pot of gold at the end, if you find it in time.
@@ -259,3 +261,12 @@ JC wants to play with others, with PvP, and more spells to go with it. Agreed or
 - SUGGESTED: PvP only when both players turn it on. Spell ideas: shields, disarms, traps, decoys, counterspells.
 - SUGGESTED: "the only intelligent life" becomes you and whoever crashed with you. Playing alone stays as lonely as now.
 - OPEN: how you connect from different homes before the game is on Steam, and how many can play.
+
+## Boss: Ossify (JC, December 27, 2026). To be built right after the new GUI
+JC's own drawing is `drawings/ossify.jpg`. **Base the 3D model on it.** JC's notes on the page:
+- Scaly, red, infinite spiral eyes, devil horns, walks on arms, yellow gross teeth, tiny legs
+- Powerful demon. Can use demons as minions. Spawns in the Demon Castle
+What the drawing shows: a round body that is all head, two tall spiral eyes, a wide grin of jagged teeth, two curved horns. The arms are thick and very long, go straight out from the sides, bend down at a right angle and end in big splayed hands. The tiny thin legs hang under the body and do not reach the ground.
+- SUGGESTED: the eyes keep spiralling inward and never end. The legs dangle and kick while the arms walk.
+- OPEN (ask JC before inventing): how he fights and is beaten, what he drops, what the Demon Castle looks like and where it stands, and whether he or Medusa is the first boss now.
+Order now: living world, new GUI, Ossify and the Demon Castle, first-game guide, multiplayer and PvP, then the rest.

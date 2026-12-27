@@ -17,7 +17,7 @@ func shot(n: String) -> void:
 func wait(s: float) -> void: await get_tree().create_timer(s).timeout
 func at(x: float, z: float, tx: float, tz: float, ty := INF) -> void:
 	var p: Player = main.player
-	p.position = Vector3(x, main.land.y(x, z) + 0.1, z); p.velocity = Vector3.ZERO
+	p.position = Vector3(x, (0.1 if main.land.y(x, z) < 0.1 and main.land.frozen(x, z) else main.land.y(x, z)) + 0.1, z); p.velocity = Vector3.ZERO
 	face(Vector3(tx, main.land.y(tx, tz) + 1.2 if ty == INF else ty, tz))
 	await wait(0.15)
 func face(t: Vector3) -> void:
@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying"]: await cabin()
+	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -551,11 +551,11 @@ func part_map() -> void: # a picture of 4 km of world, and how much of it is wha
 				var x := (i - 100) * 20.0; var z := (j - 100) * 20.0
 				var q := bio.sample(x, z, bio.around(x, z)); var k: int = q[3]
 				tally[k] = tally.get(k, 0) + 1; nearest[k] = minf(nearest.get(k, 1e9), Vector2(x, z).length())
-				img.set_pixel(i, j, Color(cols[k]) * (0.55 if q[0] < 0 and not k in [9, 10, 13, 14] else clampf(0.8 + q[0] * 0.012, 0.6, 1.1)))
+				img.set_pixel(i, j, (Color(cols[k]) if k < cols.size() else Color("e8c070")) * (0.55 if q[0] < 0 and not k in [9, 10, 13, 14] else clampf(0.8 + q[0] * 0.012, 0.6, 1.1)))
 		img.resize(800, 800, Image.INTERPOLATE_NEAREST); img.save_png("%s/map_%d.png" % [dir, s])
 		var line := ""
-		for k in range(0, 15): line += "%s %d%% (%d m)  " % [Biomes.NAMES[k], roundi(tally.get(k, 0) / 400.0), nearest.get(k, -1)]
-		print("seed ", s, ": ", line); ok("every biome is within 2 km, seed %d" % s, tally.size() == 15)
+		for k in range(0, 16): line += "%s %d%% (%d m)  " % [Biomes.NAMES[k], roundi(tally.get(k, 0) / 400.0), nearest.get(k, -1)]
+		print("seed ", s, ": ", line); ok("every biome is within 2 km, seed %d" % s, tally.size() == 16)
 		var runs := {} # walk straight lines and time each crossing
 		for line2 in 24:
 			var was := -1; var from := 0.0; var a := line2 * 0.7
@@ -975,7 +975,7 @@ func part_faces() -> void: # one portrait each, holding still
 		var g := o + Vector3((i % 5 - 2) * 1.7, 0, -0.5); b.add_thing(k, Vector3(g.x, main.land.y(g.x, g.z), g.z), 0.2); i += 1
 	main.clock = 0.78; await at(o.x, o.z + 3.6, o.x, o.z - 0.5, o.y + 0.4); await shot("face_zthings")
 func near_biome(k: int) -> Vector3: # the nearest good spot of it, with the land made
-	var p := find_biome(k); await main.travel(Vector3(p.x, maxf(main.land.y(p.x, p.y), 0.2), p.y)); await wait(1.2); return main.player.position
+	var p := find_biome(k) if k != Biomes.HOME else Vector2(14, 22); await main.travel(Vector3(p.x, maxf(main.land.y(p.x, p.y), 0.2), p.y)); await wait(1.2); return main.player.position
 func clear_beasts() -> void:
 	for q in main.herd.all.duplicate():
 		if q is Wild: main.herd.all.erase(q); q.queue_free()
@@ -1414,7 +1414,7 @@ func part_knacks() -> void:
 		await at(o.x, o.z + 2.4, o.x, o.z, o.y + 0.35); main.hud.visible = false; await shot("36_%d" % pg); main.hud.visible = true
 	for t in b.things.duplicate(): b.drop_thing(t)
 	for k in Hobby.TOUCH:
-		if k == "telescope": continue
+		if k in ["telescope", "easel"]: continue
 		var t := b.add_thing(k, on(o), 0.0); await at(o.x, o.z + 1.8, o.x, o.z, o.y + 0.15); main.seek(); ok("you can use the " + k, main.target.get("what", "") == "touch"); main.interact(); await wait(0.1); b.drop_thing(t); await wait(0.05)
 	ok("tea, once a day", main.count("fairytea") == 1)
 	var ch := b.add_thing("fursofa", on(o), 0.0); var tr := b.add_thing("trunk", on(o + Vector3(2.2, 0, 0)), 0.0); b.add_thing("fursofa", on(o + Vector3(-2.4, 0, 0)), 0.0)
@@ -1629,3 +1629,142 @@ func part_dying() -> void:
 	ok("you wake at home", main.mode == "play" and main.player.position.distance_to(main.home) < 3 and main.hp == 100 and main.count("wood") == 7 and main.player.cam.current); await seen_("63_wake1"); await wait(1.3); await seen_("63_wake2"); await wait(1.0)
 	for i in 3: main.look = Wizard.roll(main.look); main.player.position = on(o + Vector3(i * 4, 0, 8)); main.player.velocity = Vector3(3, 0, 0); main.damage(999); await wait(3.0); await seen_("64_look%d" % i); main.passing.wake(); await wait(2.4); ok("awake again", main.mode == "play")
 	var P: Player = main.player; P.position = on(o); main.damage(999); await wait(0.5); main.start(-1); await wait(0.5); ok("loading in the middle of it is fine", main.mode == "play" and Engine.time_scale == 1.0)
+
+# ---------- the living world ----------
+func still_air(k := "") -> void: main.living.set_weather(k, 9999.0); main.living.amt = 1.0; var l: Array = Living.LOOK[k]; main.living.look = [l[0], l[1], l[2], l[3], l[4]]
+func hush() -> void: for q in main.critters.all.duplicate(): main.critters.gone(q)
+func pic(n: String, secs := 0.6) -> void: main.hud.visible = false; main.hud.note_t = 0; await wait(secs); await shot(n); main.hud.visible = true
+func first_(k: String, from: Vector3, r := 90.0) -> Dictionary:
+	var best := {}
+	for d in main.nature.near(from, r): if d.k == k and d.gone < 0 and (best.is_empty() or d.p.distance_to(from) < best.p.distance_to(from)): best = d
+	return best
+func part_air1() -> void: # the desert and what can hurt you there
+	clear_beasts(); still_air(); main.clock = 0.42
+	var o := await near_biome(Biomes.DESERT); clear_beasts(); ok("there is a desert", main.land.biome(o.x, o.z) == Biomes.DESERT)
+	await at(o.x, o.z, o.x + 20, o.z - 14, o.y + 1.2); await pic("a1_desert", 2.0)
+	var seen_ := {}
+	for d in main.nature.all: seen_[d.k] = true
+	print("plants made here: ", seen_.keys().filter(func(k): return Nature.big(k) or Sprouts.PICK.has(k) or Sprouts.POOLS.has(k)))
+	var c := first_("cactus", o); ok("a cactus stands in it", not c.is_empty())
+	if c: await at(c.p.x + 3.4, c.p.z + 3.0, c.p.x, c.p.z, c.p.y + 1.6); await pic("a1_cactus"); main.hp = 100; main.sting = 0; main.player.position = c.p + Vector3(Sprouts.SPINY.cactus * c.s + 0.1, 0.1, 0); await wait(0.3); ok("a cactus pricks", main.hp < 100)
+	for k in ["lavapool", "quicksand"]:
+		var d := first_(k, o, 170.0)
+		if d.is_empty(): # further off
+			for i in 14: await main.travel(on(o + Vector3(cos(i * 0.9), 0, sin(i * 0.9)) * (60 + i * 14))); await wait(0.25); d = first_(k, main.player.position, 120.0); if d: break
+		ok("there is " + k, not d.is_empty())
+		if d.is_empty(): continue
+		await main.travel(on(d.p + Vector3(4.6, 0, 3.2))); await at(d.p.x + 4.6, d.p.z + 3.2, d.p.x, d.p.z, d.p.y); clear_beasts(); await pic("a1_" + k, 1.0)
+		main.hp = 100; main.sting = 0; main.player.position = d.p + Vector3(0, 0.15, 0); await wait(0.7)
+		if k == "lavapool": ok("lava burns and throws you up", main.hp <= 86)
+		else:
+			ok("quicksand holds you", main.player.sunk > 0.03); await wait(1.6); ok("and you sink", main.player.sunk > 0.25); main.up_key = true; var deep: float = main.player.sunk; await wait(1.6); main.up_key = false; ok("jumping gets you up again", main.player.sunk < deep)
+		main.hp = 100; await at(d.p.x + 9, d.p.z, d.p.x, d.p.z)
+	ok("no beast will walk into a pool", main.nature.all.filter(func(d): return Sprouts.POOLS.has(d.k)).all(func(d): return not main.nature.pool_at(d.p, 0.5).is_empty()))
+func part_air2() -> void: await lands_([Biomes.HOME, Biomes.BEACH, Biomes.MARSH, Biomes.JUNGLE, Biomes.FIELDS])
+func part_air3() -> void: await lands_([Biomes.REDWOOD, Biomes.FUNGI, Biomes.BEAN, Biomes.SNOWPINE, Biomes.ICELAKE])
+func part_air4() -> void: await lands_([Biomes.LAKE, Biomes.OVERGROWN, Biomes.POND, Biomes.TROPIC, Biomes.DESERT])
+func lands_(l: Array) -> void: # what grows, hangs in the air and moves in each land
+	main.clock = 0.42
+	for k in l:
+		still_air(); var o := await near_biome(k); clear_beasts(); hush()
+		for i in 60: main.critters.try_one(true)
+		var who := {}
+		for q in main.critters.all: who[q.k] = who.get(q.k, 0) + 1
+		print(Biomes.NAMES[k], " by day: ", who); ok("something lives in " + Biomes.NAMES[k], who.size() >= 1)
+		var y: float = maxf(main.land.y(o.x, o.z), 0.0)
+		await at(o.x, o.z, o.x + 14, o.z - 14, y + 0.8); await pic("a2_%02d" % k, 1.8)
+		main.clock = 0.9; hush(); for i in 60: main.critters.try_one(true)
+		who = {}
+		for q in main.critters.all: who[q.k] = who.get(q.k, 0) + 1
+		print("   by night: ", who); await pic("a2_%02dn" % k, 1.2); main.clock = 0.42
+func part_air5() -> void: # all weather
+	var o := await calm_field(); main.clock = 0.42; clear_beasts()
+	for k in ["rain", "storm", "hail", "wind"]:
+		still_air(k); if k == "storm": main.living.flash = 0.0
+		await at(o.x, o.z + 4, o.x + 9, o.z - 9, o.y + 1.5); await pic("a5_" + k, 6.0)
+		ok(k + " can be seen", main.living.falls["fall" if k != "wind" else "blow"].amt > 0.3)
+		if k == "hail": main.hp = 100; main.living.hail_t = 0; await wait(0.3); ok("hail stings", main.hp < 100)
+	still_air(); main.living.quake(3.0); await wait(0.5); ok("the ground shakes", main.player.shake > 0.1); await wait(3.0); ok("and stops", main.player.shake < 0.05)
+	main.clock = 0.42; still_air("rain"); await near_biome(Biomes.SNOWPINE); still_air("snow"); clear_beasts(); await pic("a5_snow", 6.0)
+	await near_biome(Biomes.DESERT); still_air("sand"); clear_beasts(); await pic("a5_sand", 6.0)
+func part_air6() -> void: # the rainbow, and who is at the end of it
+	var o := await calm_field(); clear_beasts(); hush(); still_air(); main.clock = 0.33; await wait(0.3)
+	ok("a rainbow comes", main.lucky.begin()); var L: Lucky = main.lucky; ok("with an end you can reach", L.pot != Vector3.INF)
+	await wait(8.0); var mid := Vector3(cos(L.mid), 0, sin(L.mid)); await at(o.x, o.z, o.x + mid.x * 10, o.z + mid.z * 10, o.y + 3.4); await pic("a6_bow", 0.5)
+	if L.pot == Vector3.INF: return
+	var a: Vector3 = main.player.position - L.pot; a.y = 0; a = a.normalized()
+	await main.travel(on(L.pot + a * 38.0)); await at(L.pot.x + a.x * 38, L.pot.z + a.z * 38, L.pot.x, L.pot.z, L.pot.y + 7); await pic("a6_near", 1.0)
+	await at(L.pot.x + a.x * 3.4, L.pot.z + a.z * 3.4, L.pot.x, L.pot.z, L.pot.y + 0.6); await pic("a6_man", 1.0)
+	await at(L.pot.x + a.x * 1.8, L.pot.z + a.z * 1.8, L.pot.x, L.pot.z, L.pot.y + 0.4); main.seek(); ok("you can take the gold", main.target.get("what", "") == "gold"); main.interact(); ok("and you have it", main.count("gold") >= 6 and main.count("goldpot") == 1)
+	await pic("a6_cross", 0.4); await wait(3.0); ok("he is gone", not L.on)
+	main.clock = 0.33; ok("another rainbow", L.begin()); L.t = 1.0; await wait(1.6); ok("too slow, and it is gone", not L.on)
+func part_air7() -> void: # everybody in a row
+	var o := await calm_field(); clear_beasts(); hush(); still_air(); main.clock = 0.5; main.critters.set_process(false)
+	var i := 0
+	for k in Critters.KINDS:
+		var small: float = {"butterfly": 3.0, "moth": 3.0, "bee": 7.0, "dragonfly": 3.0, "beetle": 6.0, "snail": 4.0, "jumpbean": 4.0, "lizard": 2.4, "scorpion": 3.0, "frog": 2.6, "songbird": 2.4, "bat": 2.0, "deer": 0.7, "vulture": 0.8, "squirrel": 2.0, "rabbit": 1.6, "hedgehog": 2.0}.get(k, 1.4)
+		var x := (i % 7) * 1.15 - 3.45; var y := (i / 7) * 1.0
+		var q: Dictionary = main.critters.put(k, Vector3(o.x + x, o.y + 0.5 + y, o.z - 0.6), i % 3); q.n.rotation.y = 2.4; q.n.scale = Vector3.ONE * small
+		if k in Critters.AIRY: main.critters.flap(q, 0.35)
+		i += 1
+	main.player.staff.visible = false
+	for w in 6: main.player.position = Vector3(o.x - 2.2 + (w % 2) * 4.0, o.y + 0.1 + (w / 2) * 1.35 - 0.6, o.z + 1.9); face(Vector3(main.player.position.x, o.y + 0.75 + (w / 2) * 1.35, o.z - 0.6)); main.player.set_physics_process(false); await pic("a7_row%d" % w, 0.3)
+	main.player.set_physics_process(true); main.player.staff.visible = true; await at(o.x, o.z + 5.2, o.x, o.z - 1, o.y + 2.0); main.critters.set_process(true)
+	hush(); main.critters.surface(Vector3(o.x, 0, o.z - 14), 0.0); main.critters.nessie.position.y = o.y + 0.4; main.critters.set_process(false); main.critters.stand(Vector3(o.x + 3.4, o.y, o.z - 3)); main.critters.moth.rotation.y = PI + 0.3
+	await pic("a7_famous", 0.5); main.critters.set_process(true); await wait(0.5); ok("it flies when you are close", main.critters.man.get("up", 0.0) > 0)
+	hush(); var r: Dictionary = main.critters.put("rabbit", on(o + Vector3(2, 0, 0))); await wait(1.5); ok("rabbits run from you", r.mode != "idle")
+func part_air9() -> void: # painting, and small things that only happen if you wait
+	var o := await calm_field(); clear_beasts(); hush(); still_air(); main.clock = 0.42
+	var b: Build = main.build; var pt: Painting = main.painting; var ph: Photo = main.photo
+	var t := b.add_thing("easel", o, 0.0)
+	await at(o.x, o.z + 1.9, o.x, o.z, o.y + 1.0); main.seek(); ok("the easel asks you to paint", main.target.get("say", "") == "Paint"); main.interact(); await wait(0.2); ok("a canvas", main.mode == "paint" and pt.im != null)
+	var r := pt.board(main.hud); var to := func(x: float, y: float) -> Vector2: return r.position + Vector2(x, y) / Vector2(Painting.SIZE) * r.size
+	var draw := func(c: String, s: int, l: Array) -> void:
+		pt.press("p_col_" + c, Vector2.ZERO); pt.press("p_size_%d" % s, Vector2.ZERO); pt.press("", to.call(l[0].x, l[0].y)); for q in l: pt.move(to.call(q.x, q.y))
+		pt.up()
+	pt.press("p_tool_fill", Vector2.ZERO); pt.press("p_col_6fb7e8", Vector2.ZERO); pt.press("", to.call(5, 5)); ok("fill covers it", pt.im.get_pixel(90, 70).is_equal_approx(Color("6fb7e8"))); pt.press("p_tool_brush", Vector2.ZERO)
+	draw.call("3f8a3f", 3, [Vector2(0, 66), Vector2(30, 58), Vector2(60, 62), Vector2(96, 56)]); draw.call("3f8a3f", 3, [Vector2(0, 70), Vector2(96, 68)]); draw.call("f6c945", 3, [Vector2(78, 14), Vector2(79, 14)])
+	draw.call("5b2a22", 1, [Vector2(26, 60), Vector2(27, 36)]); draw.call("1f4a33", 3, [Vector2(20, 34), Vector2(34, 32), Vector2(27, 24)]); pt.press("p_tool_dry", Vector2.ZERO); draw.call("9cc94e", 2, [Vector2(20, 28), Vector2(32, 26)]); draw.call("f5f1e6", 3, [Vector2(48, 16), Vector2(60, 18)]); pt.press("p_tool_brush", Vector2.ZERO)
+	var had := pt.im.get_data(); draw.call("1c1a26", 3, [Vector2(10, 10), Vector2(80, 60)]); ok("a stroke shows", pt.im.get_data() != had); pt.back(); ok("undo takes it back", pt.im.get_data() == had)
+	pt.suck(to.call(78, 14)); ok("right click takes a color", pt.col.is_equal_approx(Color("f6c945"))); await wait(0.1); await shot("p1_paint")
+	pt.press("p_wipe", Vector2.ZERO); ok("starting again asks first", pt.im.get_data() == had); main.play(); await wait(0.1); ok("the easel keeps it", t.has("art") and t.node.has_node("art")); await pic("p2_easel", 0.3)
+	var kept := b.pack(); ok("and so does the save", kept.things.any(func(q): return q[7].has("art")))
+	b.drop_thing(t); await wait(0.1); b.unpack({"pieces": [], "rooms": b.rooms.duplicate(), "things": kept.things.filter(func(q): return q[0] == "easel")}); t = b.things[-1]; ok("it comes back after loading", t.has("art") and t.node.has_node("art")); pt.spare = null
+	main.seek(); main.interact(); await wait(0.1); ok("you can go on with it", pt.im.get_data() == had)
+	var n := ph.album.size(); pt.press("p_done", Vector2.ZERO); await wait(0.2); ok("finished, it is in the album", ph.album.size() == n + 1 and main.mode == "album" and not t.has("art")); main.hud.note_t = 0; await shot("p3_album")
+	main.bag["frame"] = 1; ph.press("h_hang"); ok("ready to hang", main.hand == "frame" and ph.chosen == ph.album[-1].i and main.mode == "play"); ph.open_album(ph.album[-1].i); ph.press("h_shut"); ok("back to the album", ph.open_ == 0); ph.page = 0; ph.press("h_on"); ok("the pages turn", ph.page == 1); main.play(); main.hand = ""; b.drop_thing(t)
+	main.critters.still = 30.0; main.critters.guest(0.0); for i in 400: main.critters.still = 30.0; main.critters.guest(0.1); if is_instance_valid(main.critters.friend): break
+	ok("stand still and someone sits on your staff", is_instance_valid(main.critters.friend)); await pic("p4_friend", 0.4); main.player.velocity = Vector3(3, 0, 0); main.critters.guest(0.1); ok("it leaves when you move", not is_instance_valid(main.critters.friend))
+	hush(); var lk := await near_biome(Biomes.LAKE); var leaps := 0
+	for i in 60: main.living.fish_t = 0.0; main.living.fish(0.001, main.player.position + Vector3(0, 1.6, 0), false); if main.living.fishes: leaps += 1; break
+	ok("fish jump in the lake", leaps > 0); if main.living.fishes: var q: Vector3 = main.living.fishes[0].n.position; face(q + Vector3(0, 0.6, 0)); await pic("p5_fish", 0.32)
+	await wait(2.0); ok("and land again", main.living.fishes.is_empty())
+	var row := 0
+	o = await calm_field(); hush(); main.critters.set_process(false); main.player.staff.visible = false
+	for k in ["rabbit", "squirrel", "frog", "songbird", "fox", "deer", "tortoise", "hedgehog", "penguin", "duck"]:
+		var q: Dictionary = main.critters.put(k, Vector3(o.x + (row % 5) * 1.0 - 2.0, o.y + 0.3 + (row / 5) * 1.15, o.z), row % 3); q.n.rotation.y = 2.3; q.n.scale = Vector3.ONE * {"rabbit": 1.6, "deer": 0.6, "frog": 3.0, "songbird": 2.6, "squirrel": 2.0, "hedgehog": 2.2, "tortoise": 1.4, "fox": 0.9}.get(k, 1.2); row += 1
+	await at(o.x, o.z + 2.7, o.x, o.z, o.y + 1.2); await pic("p6_animals", 0.3)
+func part_cost() -> void: # how long each model takes the first time
+	var l := []; var a := []
+	for k in Critters.KINDS:
+		for v in 3: var t := Time.get_ticks_usec(); main.critters.body(k, v); a.append([(Time.get_ticks_usec() - t) / 1000.0, k + str(v)])
+	for k in Sprouts.TREES.keys() + Sprouts.PICK.keys() + ["tallgrass", "dandelion", "clover", "drygrass", "burrow", "lanternvine", "lavapool", "quicksand", "agave", "barrelcactus"] + Flora.TREES.keys() + Flora.PICK.keys():
+		for v in 3: var t := Time.get_ticks_usec(); main.nature.model(k, v); l.append([(Time.get_ticks_usec() - t) / 1000.0, k + str(v)])
+	for q in [a, l]: q.sort(); q.reverse(); print("all ", q.reduce(func(s, w): return s + w[0], 0.0), " ms, ", q.slice(0, 14))
+func part_ice() -> void:
+	still_air(); main.clock = 0.42; var o := await near_biome(Biomes.ICELAKE); clear_beasts(); hush(); var n := {}
+	for i in 400:
+		var a := randf() * TAU; var r := randf_range(5, 30); var q := Vector3(o.x + cos(a) * r, 0, o.z + sin(a) * r); var k := "%s %s frozen %s" % [Biomes.NAMES[main.land.biome(q.x, q.z)], "low" if main.land.y(q.x, q.z) < 0.1 else ("shore" if main.land.y(q.x, q.z) < 0.7 else "high"), main.land.frozen(q.x, q.z)]; n[k] = n.get(k, 0) + 1
+	print(o, n, Critters.WHO[Biomes.ICELAKE]); await at(o.x, o.z, o.x + 14, o.z - 14, o.y + 1.0); await pic("ice", 0.5)
+func part_air8() -> void: # fire in the trees
+	var o := await near_biome(Biomes.REDWOOD); clear_beasts(); hush(); still_air(); main.clock = 0.5
+	var d := {}
+	for q in main.nature.near(main.player.position, 40.0): if main.blaze.can(q) and main.nature.clear_of(q.p, 6.0): d = q; break
+	ok("a tree to burn", not d.is_empty())
+	if d.is_empty(): return
+	await at(d.p.x + 5.5, d.p.z + 5.5, d.p.x, d.p.z, d.p.y + 2.5); m.known["ember"] = 0; main.kindle(d); ok("it catches", main.blaze.all.size() == 1); await pic("a8_fire", 6.0)
+	for i in 24: await wait(0.5); if d.gone >= 0: break
+	ok("it burns down", d.gone >= 0); ok("and leaves a stump and charcoal", main.blaze.stumps.size() >= 1 and (main.drops.size() > 0 or main.count("charcoal") > 0)); await pic("a8_stump", 0.8)
+	still_air("rain"); var e := {}
+	for q in main.nature.near(main.player.position, 40.0): if main.blaze.can(q): e = q; break
+	if e: main.kindle(e); ok("nothing catches in the rain", not e.has("lit"))

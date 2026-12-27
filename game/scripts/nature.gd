@@ -23,13 +23,15 @@ var bare := {} # trees you took the fruit from: id -> day
 var loose := {} # things you carried somewhere else: id -> [place, turn, kind, size, look]
 var day := 0
 
-static func hits(k: String) -> int: return HP.get(k, Flora.TREES[k][0] if Flora.TREES.has(k) else 0)
-static func big(k: String) -> bool: return HP.has(k) or Flora.TREES.has(k)
+static func tree(k: String) -> Array: return Flora.TREES.get(k, Sprouts.TREES.get(k, []))
+static func pick_(k: String) -> Array: return Flora.PICK.get(k, Sprouts.PICK.get(k, []))
+static func hits(k: String) -> int: return HP.get(k, tree(k)[0] if tree(k) else 0)
+static func big(k: String) -> bool: return HP.has(k) or Flora.TREES.has(k) or Sprouts.TREES.has(k)
 static func gives(k: String) -> Array:
 	if GIVES.has(k): return GIVES[k]
-	if Flora.TREES.has(k): return [Flora.TREES[k][1], Flora.TREES[k][2]]
-	return Flora.PICK[k] if Flora.PICK.has(k) else [k, 1]
-static func label(k: String) -> String: return NAMES.get(k, FINDS.get(k, Flora.PICK[k][2] if Flora.PICK.has(k) else ""))
+	if tree(k): return [tree(k)[1], tree(k)[2]]
+	return pick_(k) if pick_(k) else [k, 1]
+static func label(k: String) -> String: return NAMES.get(k, FINDS.get(k, pick_(k)[2] if pick_(k) else ""))
 
 func model(k: String, v: int) -> ArrayMesh:
 	var key := k + str(v)
@@ -37,7 +39,7 @@ func model(k: String, v: int) -> ArrayMesh:
 	var g := Geo.new()
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(key)
-	if not Flora.shape(k, v, g, r): match k:
+	if not Flora.shape(k, v, g, r) and not Sprouts.shape(k, v, g, r): match k:
 		"pine":
 			var t := 7.5 + v * 1.6
 			g.tube("bark", [Vector3(0, -0.6, 0), Vector3(0.05, t * 0.5, 0.04), Vector3(0, t, 0)], [0.36, 0.22, 0.04], 5, t / 2)
@@ -118,24 +120,25 @@ func enter(d: Dictionary) -> void:
 	grid[c].append(d)
 
 func show_prop(d: Dictionary) -> void:
-	var far: float = Flora.FAR.get(d.k, 95.0 if big(d.k) else 48.0)
+	var far: float = Flora.FAR.get(d.k, Sprouts.FAR.get(d.k, 95.0 if big(d.k) else 48.0))
 	var n: Node3D
 	if big(d.k):
 		var b := StaticBody3D.new()
 		b.collision_layer = 2; b.collision_mask = 0
 		b.set_meta("prop", d)
 		var cs := CollisionShape3D.new()
-		if d.k == "rock" or Flora.TREES.has(d.k) and Flora.TREES[d.k][3] == 0.0:
+		if d.k == "rock" or tree(d.k) and tree(d.k)[3] == 0.0:
 			cs.shape = SphereShape3D.new()
 			cs.shape.radius = 0.92 * d.s; cs.position.y = 0.35 * d.s
 		else:
 			cs.shape = CylinderShape3D.new()
-			cs.shape.radius = (Flora.TREES[d.k][3] if Flora.TREES.has(d.k) else 0.38) * d.s; cs.shape.height = 6.0; cs.position.y = 2.5
+			cs.shape.radius = (tree(d.k)[3] if tree(d.k) else 0.38) * d.s; cs.shape.height = 6.0; cs.position.y = 2.5
 		b.add_child(cs); n = b
 	else: n = Node3D.new()
 	add_child(n)
 	n.position = d.p; n.rotation.y = d.rot
 	d.node = n
+	if Sprouts.POOLS.has(d.k): Sprouts.pool(d, land, n); return
 	if FINDS.has(d.k):
 		for x in Staffs.part(d.k): Kit.show_mesh(x, n, Vector3(0, 0.12, 0), far).scale = Vector3.ONE * 2.2
 		var s := Kit.sprite("spark", 0.34, 1.0) # a glint, so you can spot it
@@ -434,6 +437,8 @@ func sprout(c: Vector2i, slowly := false) -> bool: # true when the tile is finis
 	if not grown.has(c):
 		grown[c] = true; grow(c)
 		if slowly: return false
+	if growing.has(c):
+		if not more_grows(c, 1600 if slowly else 0) or slowly: return false
 	if not tufts.has(c): grass(c)
 	return true
 func grow(c: Vector2i) -> void:
@@ -478,6 +483,55 @@ func grow(c: Vector2i) -> void:
 				var d := {"k": q[0], "p": Vector3(x, y, z), "rot": rot, "s": size, "v": look, "hp": maxi(hits(q[0]), 1), "gone": lost.get(id, -1.0), "i": id, "node": null}
 				if bare.has(id): d.picked = bare[id]
 				enter(d)
+	var r2 := RandomNumberGenerator.new() # Sprouts, with dice and numbers of their own
+	r2.seed = hash([land.bio.sd, c, 11])
+	var rest := []
+	for b in kinds:
+		var list: Array = Sprouts.GROWS.get(b, []).duplicate()
+		list.sort_custom(func(x, y): return int(Sprouts.POOLS.has(x[0])) > int(Sprouts.POOLS.has(y[0]))) # pools first, so that nothing grows in them
+		for q in list: for t in int(q[1]) + int(r2.randf() < q[1] - int(q[1])): rest.append([b, q])
+	growing[c] = {"r": r2, "rest": rest, "at": 0, "old": old}
+var growing := {} # tiles that are still being planted
+func more_grows(c: Vector2i, budget := 0) -> bool: # a few at a time, so that running never stutters. True when it is done. No budget: all at once
+	var w: Dictionary = growing.get(c, {})
+	if w.is_empty(): return true
+	var r: RandomNumberGenerator = w.r; var old: Array = w.old; var m := Land.tile_mid(c); var t0 := Time.get_ticks_usec()
+	while w.at < w.rest.size():
+		if budget and Time.get_ticks_usec() - t0 > budget: return false
+		var b: int = w.rest[w.at][0]; var q: Array = w.rest[w.at][1]
+		w.at += 1
+		var x := 0.0; var z := 0.0; var y := 0.0; var fits := false
+		var wide := big(q[0]) or Sprouts.POOLS.has(q[0])
+		for go in 3:
+			x = m.x + r.randf_range(-20, 20); z = m.y + r.randf_range(-20, 20)
+			if land.biome(x, z) != b: continue
+			y = land.y(x, z)
+			if y < q[2] or y > q[3] or y > 0.5 and land.slope(x, z) < (0.95 if Sprouts.POOLS.has(q[0]) else 0.72): continue
+			if b == Biomes.HOME and (Vector2(x, z).length() < 15 or Vector2(x, z).distance_to(Land.RUIN) < 19): continue
+			fits = pool_at(Vector3(x, y, z), 0.5).is_empty() and (not Sprouts.POOLS.has(q[0]) or not near(Vector3(x, 0, z), 2.7).any(func(d): return d.gone < 0))
+			if q[4] > 0:
+				for d in near(Vector3(x, 0, z), q[4]): fits = fits and not big(d.k) and not Sprouts.POOLS.has(d.k)
+			if fits: break
+		var rot := r.randf() * TAU
+		var size: float = q[5] * r.randf_range(0.8, 1.2)
+		var look := r.randi() % 3
+		var id := Vector3i(c.x, c.y, 100000 + w.at)
+		if not fits or loose.has(id) or old and old.any(func(o): return Sites.covers(o, x, z, 3.4 if wide else 1.2)): continue
+		if not clear_of(Vector3(x, y, z), 5.0 if wide else 1.6): continue # never up through something you built
+		if lost.has(id) and day - lost[id] >= 3: lost.erase(id)
+		enter({"k": q[0], "p": Vector3(x, y, z), "rot": rot, "s": size, "v": look, "hp": maxi(hits(q[0]), 1), "gone": lost.get(id, -1.0), "i": id, "node": null})
+	growing.erase(c)
+	return true
+var cold := [] # models nobody has seen yet
+func warm() -> void: # one a frame, so that no new tree ever costs you a hitch
+	if cold.is_empty():
+		cold.append("")
+		for k in HP.keys() + GIVES.keys() + Flora.TREES.keys() + Flora.PICK.keys() + Sprouts.TREES.keys() + Sprouts.PICK.keys() + ["tallgrass", "drygrass", "dandelion", "clover", "burrow", "lanternvine", "agave", "barrelcactus"]: for v in 3: cold.append([k, v])
+	elif cold.size() > 1: var q: Array = cold.pop_back(); model(q[0], q[1])
+func pool_at(p: Vector3, room := 0.0) -> Dictionary: # lava or quicksand under this place
+	for d in near(p, 4.0):
+		if d.gone < 0 and d.has("edge") and Vector2(d.p.x - p.x, d.p.z - p.z).length() < d.edge * 0.93 + room: return d
+	return {}
 func note(d: Dictionary) -> void: # remember what you did to it
 	if not d.i is Vector3i: return
 	if d.gone >= 0: lost[d.i] = d.gone
@@ -486,7 +540,7 @@ func note(d: Dictionary) -> void: # remember what you did to it
 	else: bare.erase(d.i)
 	if d.has("moved"): loose[d.i] = [d.p, d.rot, d.k, d.s, d.v]
 func wither(c: Vector2i) -> void:
-	grown.erase(c)
+	grown.erase(c); growing.erase(c)
 	var m := Land.tile_mid(c)
 	var q := Vector2i(floori((m.x - 20) / CELL), floori((m.y - 20) / CELL))
 	var off := {}

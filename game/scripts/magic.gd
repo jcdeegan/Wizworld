@@ -235,6 +235,7 @@ func _process(dt: float) -> void:
 			if b.has("quill"): burst(to, Color(0.8, 0.4, 0.35), 3, 2.0, "spark", 0.14)
 			elif b.has("flask"): arts.smash(b.flask, to, hit)
 			else: burst(to, Color(1, 0.6, 0.25) if not b.sun else Color(1, 0.95, 0.6), 24 if b.sun else 10, 6 if b.sun else 3.5)
+			if hit and not b.has("quill") and not b.has("flask") and (not b.has("prop") or b.prop.fire) and hit.collider.has_meta("prop"): main.kindle(hit.collider.get_meta("prop"))
 			if b.has("prop"): b.n.rotation.x = 0; settle(b.prop)
 			else: b.n.queue_free()
 	for s in bits.duplicate():

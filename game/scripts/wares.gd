@@ -210,6 +210,11 @@ static func make(g: Geo, k: String) -> void:
 			g.tube("pale", [Vector3(0.17, 0.09, 0), Vector3(0.23, 0.09, 0), Vector3(0.23, 0.15, 0), Vector3(0.26, 0.15, 0)], [0.01, 0.01, 0.01, 0.014], 4, 1, Color(1.09, 0.88, 0.42))
 		"snowglobe":
 			g.tube("oldplanks", [Vector3.ZERO, Vector3(0, 0.05, 0), Vector3(0, 0.1, 0)], [0.13, 0.13, 0.1], 8, 0.4, Color(1.3, 0.8, 0.65)); g.cap("white", Vector3(0, 0.11, 0), 0.1, 8, Vector3.ZERO); g.box("wall_brick", Vector3(0, 0.15, 0), Vector3(0.07, 0.06, 0.06)); g.tube("cloth", [Vector3(0, 0.18, 0), Vector3(0, 0.23, 0)], [0.06, 0.003], 4, 0.3, Color(0.8, 0.3, 0.3)); g.ball("jarglass", Vector3(0, 0.215, 0), Vector3(0.13, 0.13, 0.13), 6, 9)
+		"goldpot": Lucky.pot_model(g)
+		"easel":
+			for s in [-1.0, 1.0]: g.tube("oldplanks", [Vector3(s * 0.42, 0, 0.2), Vector3(s * 0.1, 1.72, -0.06)], [0.03, 0.024], 5, 2, Color(1.3, 0.95, 0.75))
+			g.tube("oldplanks", [Vector3(0, 0, -0.5), Vector3(0, 1.62, -0.08)], [0.03, 0.022], 5, 2, Color(1.1, 0.8, 0.62)); g.box("oldplanks", Vector3(0, 0.72, 0.13), Vector3(0.98, 0.05, 0.12), Vector3.ZERO, Color(1.4, 1.0, 0.8), 2); g.box("oldplanks", Vector3(0, 1.5, 0.0), Vector3(0.36, 0.05, 0.05), Vector3.ZERO, Color(1.4, 1.0, 0.8), 2)
+			g.box("cloth", Vector3(0, 1.08, 0.075), Vector3(0.92, 0.7, 0.035), Vector3(-0.15, 0, 0), Color(1.25, 1.22, 1.12)); for i in 5: g.ball("white", Vector3(-0.36 + i * 0.075, 0.76, 0.16), Vector3(0.025, 0.018, 0.025), 3, 6, 0, 1, 1, [Color(0.85, 0.2, 0.18), Color(0.95, 0.75, 0.2), Color(0.25, 0.6, 0.3), Color(0.2, 0.4, 0.85), Color(0.95, 0.95, 0.92)][i])
 		"chinacat":
 			var c := Color(1.0, 0.98, 0.94)
 			g.ball("white", Vector3(0, 0.12, 0), Vector3(0.11, 0.13, 0.1), 5, 8, 0, 1, 1, c); g.ball("white", Vector3(0, 0.29, 0.02), Vector3(0.085, 0.078, 0.078), 5, 8, 0, 1, 1, c); g.tube("white", [Vector3(0.1, 0.03, -0.04), Vector3(0.14, 0.06, 0.05), Vector3(0.08, 0.04, 0.11)], [0.026, 0.024, 0.016], 5, 1, Color(0.4, 0.5, 0.9))

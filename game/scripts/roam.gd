@@ -39,7 +39,7 @@ func move(p: Vector3) -> void:
 		if far(q) > R + 2: land.forget(q)
 	for q in nature.grown.keys():
 		if far(q) > R + 1: nature.wither(q)
-	todo = ring(R).filter(func(q): return not land.chunks.has(q) or not nature.grown.has(q))
+	todo = ring(R).filter(func(q): return not land.chunks.has(q) or not nature.grown.has(q) or nature.growing.has(q) or not nature.tufts.has(q))
 	todo.sort_custom(func(a, b): return Vector2(a - here).length_squared() < Vector2(b - here).length_squared())
 func step(p: Vector3) -> void:
 	move(p)
@@ -65,4 +65,5 @@ func step(p: Vector3) -> void:
 					jobs[q] = [WorkerThreadPool.add_task(func() -> void: box[0] = land.sheet(q, near)), box]
 		if wait: break
 		land.make(c)
+	nature.warm()
 	worst = maxi(worst, Time.get_ticks_usec() - t0)

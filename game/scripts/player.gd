@@ -25,6 +25,7 @@ var pull := {} # the vine you are on
 var dash := {}
 var slam := -1.0 # how high you were when you started to come down hard
 var shake := 0.0
+var sunk := 0.0 # in quicksand, 0 to 1
 func pull_off() -> void:
 	if pull: pull.n.queue_free()
 	pull = {}
@@ -107,7 +108,7 @@ func _physics_process(dt: float) -> void:
 	var was := wet
 	wet = position.y < -0.9
 	if wet and not was and velocity.y < -2.5: Kit.sfx("splash"); main.magic.burst(Vector3(position.x, 0.1, position.z), Color(0.8, 0.95, 1), 9, 3.0, "drop", 0.2)
-	var speed: float = 4.4 * (1.6 if run else 1.0) * (1.3 if main.feel("swift") else 1.0) * (1.7 if main.feel("stride") else 1.0) * (0.55 if wet else 1.0) * (0.5 if duck else 1.0) * (1.0 + 0.06 * main.hobby.rune("stride"))
+	var speed: float = 4.4 * (1.6 if run else 1.0) * (1.3 if main.feel("swift") else 1.0) * (1.7 if main.feel("stride") else 1.0) * (0.55 if wet else 1.0) * (0.5 if duck else 1.0) * (1.0 + 0.06 * main.hobby.rune("stride")) * (0.22 if sunk > 0.02 else 1.0)
 	var want := basis * Vector3(go.x, 0, go.y) * speed
 	var grip := 11.0 if is_on_floor() or wet else 2.5
 	icy = is_on_floor() and (on_temp("ice") or position.y < 0.45 and main.land.frozen(position.x, position.z))
@@ -128,6 +129,7 @@ func _physics_process(dt: float) -> void:
 		fall = 0.0
 		if slam >= 0: main.arts.stomp(slam - position.y); slam = -1.0
 		if space and duck: sit_low(false)
+		elif space and sunk > 0.02: velocity.y = 2.2; sunk = maxf(sunk - 0.13, 0.0); velocity += basis * Vector3(go.x, 0, go.y) * 3.4; Kit.sfx("squelch", -8)
 		elif space: velocity.y = 6.6 * (1.35 if main.feel("float") else 1.0) * (1.25 if main.feel("stride") else 1.0)
 	elif velocity.y < 0 and not wet: fall += dt
 	if wet and slam >= 0: slam = -1.0
@@ -185,10 +187,10 @@ func carry(dt: float) -> void: # the hand and the staff
 	var v := Vector2(velocity.x, velocity.z).length()
 	if is_on_floor() and v > 1.0 and not icy:
 		bob += dt * v * 1.75; stride += v * dt
-		if stride > 2.1: stride = 0; Kit.sfx("step", -14, 1.0)
+		if stride > 2.1: stride = 0; Kit.sfx("step", -14, 1.0); main.living.stepped()
 	jab = move_toward(jab, 0, dt * 3.6); sway = sway.lerp(Vector2.ZERO, 1.0 - exp(-dt * 9))
 	low = lerpf(low, 1.0 if duck else 0.0, 1.0 - exp(-dt * 11))
-	cam.position = Vector3(0, 1.6 - low * 0.65 + sin(bob * 2) * 0.03, 0) + (Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.16 if shake > 0 else Vector3.ZERO)
+	cam.position = Vector3(0, 1.6 - low * 0.65 - sunk * 1.35 * (1.0 - low * 0.5) + sin(bob * 2) * 0.03, 0) + (Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.16 if shake > 0 else Vector3.ZERO)
 	var j := sin(jab * PI)
 	staff.position = Vector3(0.50 + sin(bob) * 0.012 - sway.x * 0.25 - j * 0.12, -0.46 + absf(cos(bob)) * 0.014 + sway.y * 0.2 + j * 0.08, -0.72 - j * 0.22)
 	staff.rotation = Vector3(-0.22 - j * 0.75, 0.1, -0.02 + j * 0.42)

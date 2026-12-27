@@ -211,7 +211,9 @@ func bar(W: float, H: float) -> void:
 	var name_ := ""
 	var sub := ""
 	if main.hand != "": name_ = Kit.ITEMS[main.hand][0] + ("" if Kit.ITEMS[main.hand][1] == "tool" else " x%d" % main.count(main.hand)); sub = {"eat": "Left: eat", "place": "Left: set down. " + ("Wheel: turn" if main.sel < 0 else "Shift and wheel: turn"), "paint": "Left: paint something you built", "throw": "Left: throw it", "tool": HOW.get(main.hand, ""), "dye": "Left: dye the furniture you aim at, or your robe", "carve": "Left: carve a rune into it (or press G)"}.get(Kit.ITEMS[main.hand][1], "") + ". Q: put away"
-	elif main.building: name_ = Build.TOOLS[main.tool][1]; sub = Build.TOOLS[main.tool][2]; if main.tool == 6 and main.station > 0: var st: String = Craft.ORDER[main.station]; name_ = Craft.STATIONS[st][0]; sub = "%s. Needs %s. Right click: another kind" % [Craft.STATIONS[st][2], main.craft.price(st)]
+	elif main.building:
+		name_ = Build.TOOLS[main.tool][1]; sub = Build.TOOLS[main.tool][2]
+		if main.tool == 6 and main.station > 0: var st: String = Craft.ORDER[main.station]; name_ = Craft.STATIONS[st][0]; sub = "%s. Needs %s. Right click: another kind" % [Craft.STATIONS[st][2], main.craft.price(st)]
 	elif main.slot_spell() != "": name_ = Kit.SPELLS[main.slot_spell()][0]; sub = Kit.SPELLS[main.slot_spell()][3]
 	else: name_ = "Staff"; sub = "Left: whack"
 	if main.building and main.tool == 0 and main.hand == "" and main.build.loose(): sub = "Start on a glowing end to carry on from there"
@@ -580,6 +582,7 @@ func assign(i: int) -> void:
 	if old >= 0: main.slots[old] = main.slots[i]
 	main.slots[i] = what; Kit.sfx("click")
 func right(m: Vector2) -> void:
+	if main.mode == "paint": main.painting.suck(m); return
 	var id := find(m)
 	if id.begins_with("slot") and main.mode == "panel": main.slots[int(id.right(1))] = ""; Kit.sfx("click")
 	elif id.begins_with("put_"): main.stow(id.trim_prefix("put_"), 1, true)

@@ -271,7 +271,7 @@ func apart() -> void: # nobody walks or flies through anybody
 		if not grounded(): vel += step * 6.0
 func turn_to(way: Vector3, dt: float, quick := 6.0) -> void:
 	if Vector2(way.x, way.z).length() > 0.02: rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-dt * quick))
-func bad(q: Vector3) -> bool: return main.land.y(q.x, q.z) < 0.75 or main.arts.in_dome(q) or main.build.room_at(q) >= 0 or main.sites.inside(q)
+func bad(q: Vector3) -> bool: return main.land.y(q.x, q.z) < 0.75 or main.arts.in_dome(q) or main.build.room_at(q) >= 0 or main.sites.inside(q) or not main.nature.pool_at(q, 0.5).is_empty()
 func walk(to: Vector3, speed: float, dt: float) -> bool: # true when it got there
 	var way := (to - position) * Vector3(1, 0, 1)
 	if way.length() < 0.5: pace = lerpf(pace, 0.0, 1.0 - exp(-dt * 8)); settle(dt); return true

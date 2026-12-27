@@ -3,6 +3,7 @@ class_name Geo
 var parts := {}
 var hard := false # while true, everything drawn is also something you bump into
 var skin := PackedVector3Array()
+var neat := false # balls cut into even triangles. Older models keep the cut they were approved with
 
 func st(m: String) -> SurfaceTool:
 	if not parts.has(m):
@@ -78,6 +79,10 @@ func ball(m: String, at: Vector3, r: Vector3, rings := 4, sides := 6, rough := 0
 		for k in sides:
 			var u := Vector2(k, i) / Vector2(sides, rings) * uvs
 			var e := Vector2(uvs / sides, uvs / rings)
+			if neat and i % 2 == 0:
+				tri(m, g[i][k], g[i][k + 1], g[i + 1][k], u, u + Vector2(e.x, 0), u + Vector2(0, e.y), at, col)
+				tri(m, g[i][k + 1], g[i + 1][k + 1], g[i + 1][k], u + Vector2(e.x, 0), u + e, u + Vector2(0, e.y), at, col)
+				continue
 			tri(m, g[i][k], g[i][k + 1], g[i + 1][k + 1], u, u + Vector2(e.x, 0), u + e, at, col)
 			tri(m, g[i][k], g[i + 1][k + 1], g[i + 1][k], u, u + e, u + Vector2(0, e.y), at, col)
 

@@ -1,7 +1,7 @@
 class_name Hobby extends Node3D
 # What a wizard does with the time: fishing, flowers and dyes, stars, old hand tools, runes on a sash, and drawing beasts.
 # Every name and sentence in here is SUGGESTED. JC has not looked at them yet.
-const MODES := ["stars", "carve", "sketch", "craft", "album", "camera"] # the last three belong to craft.gd and photo.gd
+const MODES := ["stars", "carve", "sketch", "craft", "album", "camera", "paint"] # the last four belong to craft.gd, photo.gd and painting.gd
 var main: Node
 var gear := Node3D.new() # the tool in your hand
 var gear_kind := ""
@@ -157,7 +157,7 @@ func rake(k: String, at: Vector3, r := 2.5) -> int:
 	if n == 0:
 		var b: int = main.land.biome(at.x, at.z)
 		if main.land.y(at.x, at.z) > 0.0 and main.build.room_at(at) < 0 and main.sites.deck_under(main.player.position) == Sites.NONE:
-			if b in [Biomes.BEACH, Biomes.TROPIC]:
+			if b in [Biomes.BEACH, Biomes.TROPIC, Biomes.DESERT]:
 				main.give("sand", 2)
 				if randf() < 0.08 + 0.05 * rune("luck"): main.give("shell", 1)
 			elif randf() < 0.4 and not main.land.frozen(at.x, at.z): main.give("fiber", 1)
@@ -247,12 +247,13 @@ func colour(t: Dictionary) -> void:
 
 # ---------- old things, at home ----------
 const KNACKS := ["musicbox", "snowglobe", "chinacat", "shipbell", "oldclock", "woodduck", "teapot", "oldboot", "marblehead", "shipbottle"]
-const TOUCH := {"telescope": "Look at the stars", "musicbox": "Wind it up", "snowglobe": "Shake it", "shipbell": "Ring it", "oldclock": "Look at the time", "teapot": "Look inside"}
+const TOUCH := {"easel": "Paint", "telescope": "Look at the stars", "musicbox": "Wind it up", "snowglobe": "Shake it", "shipbell": "Ring it", "oldclock": "Look at the time", "teapot": "Look inside"}
 var tea := -1
 func touch(t: Dictionary) -> void:
 	var p: Vector3 = t.node.global_position
 	match t.kind:
 		"telescope": look_up(t)
+		"easel": main.painting.sit(t)
 		"musicbox":
 			Kit.sfx("musicbox", 0, 1.0, p, main.player.position)
 			for b in main.herd.all:
@@ -758,10 +759,12 @@ func draw_mode(h: Hud, W: float, H: float) -> void:
 		"craft": main.craft.draw(h, W, H)
 		"album": main.photo.draw_album(h, W, H)
 		"camera": main.photo.draw_bench(h, W, H)
+		"paint": main.painting.draw(h, W, H)
 func press(id: String, m: Vector2) -> bool:
 	if id == "h_close": Kit.sfx("click"); main.play(); return true
 	if main.mode == "craft": main.craft.press(id, m); return true
 	if main.mode in ["album", "camera"]: main.photo.press(id); return true
+	if main.mode == "paint": main.painting.press(id, m); return true
 	if id.begins_with("h_rune_"): carving = id.trim_prefix("h_rune_"); cut.clear(); done_t = 0; Kit.sfx("click"); return true
 	if id.begins_with("h_sash_"): var i := int(id.right(1)); wear_rune(i, "" if sash[i] != "" else carving); return true
 	if id == "h_next": show_page += 1; Kit.sfx("page"); return true
@@ -781,6 +784,7 @@ func press(id: String, m: Vector2) -> bool:
 		from_ = []; drag_ = true
 	return true
 func release(m: Vector2) -> void:
+	main.painting.up()
 	main.craft.brush = 0
 	drag_ = false
 	if main.mode == "carve" and cutting: cutting = false; if cut.size() < RUNES[carving][1].size(): cut.clear()
@@ -788,12 +792,14 @@ func release(m: Vector2) -> void:
 		var s := star_near(m, main.hud)
 		if s and s != from_: join(from_, s); from_ = []
 func motion(m: Vector2, d: Vector2) -> void:
+	if main.mode == "paint": main.painting.move(m)
 	if main.mode == "craft" and main.craft.brush: main.craft.touch(main.craft.cell_at(m))
 	if main.mode == "carve" and cutting: carve_at(m)
 	if main.mode == "stars" and drag_: pan(d * Vector2(1, 1) * wide / (glass_r(main.hud) * 2))
 func pan(d: Vector2) -> void: aim_ = Vector2(aim_.x + d.x / maxf(cos(deg_to_rad(aim_.y)), 0.25), clampf(aim_.y + d.y, 12, 84))
 func wheel(up: bool) -> void:
-	if main.mode == "stars": wide = clampf(wide * (0.88 if up else 1.14), 34.0 - lens * 7.0 - 8.0, 48.0)
+	if main.mode == "paint": main.painting.wheel(up)
+	elif main.mode == "stars": wide = clampf(wide * (0.88 if up else 1.14), 34.0 - lens * 7.0 - 8.0, 48.0)
 	elif main.mode == "craft" and main.craft.kind == "woodbench":
 		if main.hud.get_local_mouse_position().x < main.hud.size.x / 2: main.craft.stock += -1 if up else 1
 		else: main.craft.book += -1 if up else 1
@@ -802,6 +808,7 @@ func wheel(up: bool) -> void:
 	elif main.mode == "sketch": show_page = clampi(show_page + (-1 if up else 1), 0, (kinds().size() - 1) / 8)
 func key(k: int) -> void:
 	if main.mode == "album" and main.photo.open_ and k == KEY_ESCAPE: main.photo.open_ = 0; return
+	if main.mode == "paint" and k == KEY_Z: main.painting.back(); return
 	if k in [KEY_ESCAPE, KEY_E, KEY_G, KEY_TAB, KEY_P]: main.play()
 	elif main.mode == "craft" and k in [KEY_ENTER, KEY_SPACE]:
 		if main.craft.kind == "woodbench": main.craft.build_it()

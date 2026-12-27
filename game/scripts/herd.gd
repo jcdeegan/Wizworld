@@ -17,7 +17,7 @@ const LIVES := {
 	Biomes.HOME: [["goblin", 0.05, 1, 1]], Biomes.BEACH: [["crab", 0.45, 1, 3]], Biomes.MARSH: [["elk", 0.1, 1, 2], ["goblin", 0.07, 1, 2]], Biomes.JUNGLE: [["lion", 0.09, 1, 1]], Biomes.FIELDS: [["gnome", 0.2, 1, 2]],
 	Biomes.REDWOOD: [["fairy", 0.55, 1, 3], ["troll", 0.11, 1, 1], ["goblin", 0.06, 1, 2]], Biomes.FUNGI: [["shroomie", 0.24, 1, 2], ["goblin", 0.06, 1, 2]], Biomes.BEAN: [["porcubean", 0.32, 1, 2]], Biomes.SNOWPINE: [["yeti", 0.15, 1, 1]], Biomes.ICELAKE: [["angler", 0.2, 1, 1]],
 	Biomes.LAKE: [["sunfish", 0.45, 4, 6]], Biomes.OVERGROWN: [["wiztrap", 0.28, 1, 1], ["fairy", 0.06, 1, 1], ["goblin", 0.13, 1, 3]], Biomes.POND: [["snake", 0.4, 1, 2]],
-	Biomes.OCEAN: [["fish", 0.5, 4, 7], ["shark", 0.09, 1, 1], ["squid", -1, 1, 1]], Biomes.TROPIC: [["tropic", 0.75, 4, 8], ["seahorse", 0.35, 1, 3], ["blobfish", -1, 1, 1]]} # -1: at most one in every 240 m
+	Biomes.DESERT: [["goblin", 0.05, 1, 2]], Biomes.OCEAN: [["fish", 0.5, 4, 7], ["shark", 0.09, 1, 1], ["squid", -1, 1, 1]], Biomes.TROPIC: [["tropic", 0.75, 4, 8], ["seahorse", 0.35, 1, 3], ["blobfish", -1, 1, 1]]} # -1: at most one in every 240 m
 const FIERCE := ["lion", "yeti", "wiztrap", "shark", "squid", "angler", "troll", "snake"]
 
 func add(k: String, v: int, at: Vector3) -> Beast:

@@ -1,26 +1,27 @@
 class_name Biomes
 # Where each biome is and what its land is like. The numbers never change once a world exists, or saved worlds would shift.
-enum { HOME, BEACH, MARSH, JUNGLE, FIELDS, REDWOOD, FUNGI, BEAN, SNOWPINE, ICELAKE, LAKE, OVERGROWN, POND, OCEAN, TROPIC }
-const NAMES := ["Where You Fell", "Tropical Beach", "Marsh", "Jungle", "Grassy Fields", "Redwood Forest", "Fungi Haven", "Beanland", "Snowy Pine Woods", "Icy Lake", "Lake", "Overgrown Forest", "Pond", "Ocean", "Tropical Ocean"]
+enum { HOME, BEACH, MARSH, JUNGLE, FIELDS, REDWOOD, FUNGI, BEAN, SNOWPINE, ICELAKE, LAKE, OVERGROWN, POND, OCEAN, TROPIC, DESERT }
+const NAMES := ["Where You Fell", "Tropical Beach", "Marsh", "Jungle", "Grassy Fields", "Redwood Forest", "Fungi Haven", "Beanland", "Snowy Pine Woods", "Icy Lake", "Lake", "Overgrown Forest", "Pond", "Ocean", "Tropical Ocean", "Desert"]
 #              home  beach marsh jungl field redwd fungi bean  snowp icelk lake  overg pond  ocean tropic
-const BASE := [5.5, 1.9, 0.35, 8.0, 5.0, 9.0, 5.5, 5.5, 13.0, -7.0, -8.0, 6.5, 3.4, -17.0, -8.0]
-const BROAD := [9.0, 1.2, 0.7, 12.0, 4.0, 9.0, 7.0, 3.0, 17.0, 2.0, 2.5, 7.0, 2.0, 5.0, 4.0]
-const FINE := [1.3, 0.5, 1.7, 1.6, 0.5, 1.0, 1.6, 0.6, 1.4, 0.8, 0.8, 1.3, 0.4, 1.0, 2.6]
-const TONE := [Color(1, 1, 1), Color(1.25, 1.15, 0.8), Color(0.72, 0.78, 0.62), Color(0.6, 0.92, 0.52), Color(1.02, 0.94, 0.72), Color(1.25, 0.72, 0.6), Color(0.95, 0.72, 1.55), Color(1.45, 0.92, 0.62), Color(0.8, 0.95, 1.1), Color(0.8, 0.95, 1.1), Color(0.95, 1.1, 0.85), Color(0.66, 0.95, 0.6), Color(0.84, 0.94, 0.74), Color(1, 1, 1), Color(1, 1, 1)]
-const MUD := [0.0, 0.0, 0.40, 0.13, 0.0, 0.3, 0.12, 0.34, 0.0, 0.0, 0.0, 0.10, 0.02, 0.0, 0.0]
+const BASE := [5.5, 1.9, 0.35, 8.0, 5.0, 9.0, 5.5, 5.5, 13.0, -7.0, -8.0, 6.5, 3.4, -17.0, -8.0, 6.5]
+const BROAD := [9.0, 1.2, 0.7, 12.0, 4.0, 9.0, 7.0, 3.0, 17.0, 2.0, 2.5, 7.0, 2.0, 5.0, 4.0, 5.0]
+const FINE := [1.3, 0.5, 1.7, 1.6, 0.5, 1.0, 1.6, 0.6, 1.4, 0.8, 0.8, 1.3, 0.4, 1.0, 2.6, 0.35]
+const TONE := [Color(1, 1, 1), Color(1.25, 1.15, 0.8), Color(0.72, 0.78, 0.62), Color(0.6, 0.92, 0.52), Color(1.02, 0.94, 0.72), Color(1.25, 0.72, 0.6), Color(0.95, 0.72, 1.55), Color(1.45, 0.92, 0.62), Color(0.8, 0.95, 1.1), Color(0.8, 0.95, 1.1), Color(0.95, 1.1, 0.85), Color(0.66, 0.95, 0.6), Color(0.84, 0.94, 0.74), Color(1, 1, 1), Color(1, 1, 1), Color(1.5, 1.15, 0.75)]
+const MUD := [0.0, 0.0, 0.40, 0.13, 0.0, 0.3, 0.12, 0.34, 0.0, 0.0, 0.0, 0.10, 0.02, 0.0, 0.0, 0.0]
 # air colour, how far you can see, water colour, how clear the water is
-const AIR := [Color(1, 1, 1), Color(1.12, 1.08, 1.0), Color(0.86, 0.92, 0.78), Color(0.8, 1.0, 0.78), Color(1.06, 1.06, 1.0), Color(1.0, 0.9, 0.8), Color(0.98, 0.8, 1.15), Color(1.12, 0.96, 0.8), Color(1.14, 1.2, 1.3), Color(1.1, 1.2, 1.34), Color(1.0, 1.05, 1.08), Color(0.8, 0.96, 0.78), Color(1, 1.02, 0.98), Color(0.94, 1.02, 1.12), Color(1.0, 1.12, 1.16)]
-const SIGHT := [1.0, 1.12, 0.72, 0.8, 1.12, 0.95, 0.9, 1.05, 0.9, 1.1, 1.1, 0.78, 1.0, 1.12, 1.12] # never past 1.13: land is only made 120 m ahead
-const WATER := [Color(1, 1, 1), Color(0.95, 1.6, 1.45), Color(0.75, 0.72, 0.45), Color(0.7, 1.0, 0.7), Color(1, 1.05, 1.05), Color(0.8, 0.95, 0.9), Color(1.15, 0.8, 1.4), Color(1.2, 0.85, 0.6), Color(0.85, 1.05, 1.2), Color(0.85, 1.1, 1.3), Color(0.95, 1.1, 1.15), Color(0.7, 1.0, 0.7), Color(0.85, 1.05, 0.8), Color(0.7, 0.85, 1.05), Color(0.8, 1.7, 1.6)]
-const CLEAR := [0.8, 0.5, 0.88, 0.8, 0.75, 0.8, 0.75, 0.8, 0.8, 0.8, 0.72, 0.85, 0.72, 0.84, 0.45]
+const AIR := [Color(1, 1, 1), Color(1.12, 1.08, 1.0), Color(0.86, 0.92, 0.78), Color(0.8, 1.0, 0.78), Color(1.06, 1.06, 1.0), Color(1.0, 0.9, 0.8), Color(0.98, 0.8, 1.15), Color(1.12, 0.96, 0.8), Color(1.14, 1.2, 1.3), Color(1.1, 1.2, 1.34), Color(1.0, 1.05, 1.08), Color(0.8, 0.96, 0.78), Color(1, 1.02, 0.98), Color(0.94, 1.02, 1.12), Color(1.0, 1.12, 1.16), Color(1.24, 1.06, 0.84)]
+const SIGHT := [1.0, 1.12, 0.72, 0.8, 1.12, 0.95, 0.9, 1.05, 0.9, 1.1, 1.1, 0.78, 1.0, 1.12, 1.12, 1.12] # never past 1.13: land is only made 120 m ahead
+const WATER := [Color(1, 1, 1), Color(0.95, 1.6, 1.45), Color(0.75, 0.72, 0.45), Color(0.7, 1.0, 0.7), Color(1, 1.05, 1.05), Color(0.8, 0.95, 0.9), Color(1.15, 0.8, 1.4), Color(1.2, 0.85, 0.6), Color(0.85, 1.05, 1.2), Color(0.85, 1.1, 1.3), Color(0.95, 1.1, 1.15), Color(0.7, 1.0, 0.7), Color(0.85, 1.05, 0.8), Color(0.7, 0.85, 1.05), Color(0.8, 1.7, 1.6), Color(0.9, 1.3, 1.15)]
+const CLEAR := [0.8, 0.5, 0.88, 0.8, 0.75, 0.8, 0.75, 0.8, 0.8, 0.8, 0.72, 0.85, 0.72, 0.84, 0.45, 0.6]
 const COLD := [SNOWPINE, SNOWPINE, SNOWPINE, ICELAKE, ICELAKE]
 const MILD := [FIELDS, FIELDS, REDWOOD, REDWOOD, OVERGROWN, OVERGROWN, FUNGI, MARSH, LAKE, POND]
 const HOT := [JUNGLE, JUNGLE, JUNGLE, BEAN, BEAN, MARSH, FUNGI, POND]
-const PUSH := [0, -8, 0, 8, 12, 14, 0, 0, 8, 0, 0, 10, -16, 10, 6] # some kinds run larger
+const PUSH := [0, -8, 0, 8, 12, 14, 0, 0, 8, 0, 0, 10, -16, 10, 6, 8] # some kinds run larger
 const SIDES := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const CELL := 240.0
 const BLEND := 58.0
 var sd := 0
+var dry := 0.0 # deserts begin past this distance. Worlds from before there were any keep the land you already know. Below 0: none
 var open := true # false: the first worlds, an island with sea all round. New lands start across the water
 var broad := FastNoiseLite.new()
 var fine := FastNoiseLite.new()
@@ -66,6 +67,7 @@ func cell(c: Vector2i) -> Array: # [middle, biome, how far it pushes its borders
 		if k != TROPIC and k != OCEAN and hash([sd, c, 4]) % 100 < 70: # most warm coasts are beaches
 			for o in SIDES:
 				if climate(c + o) == 3: k = BEACH; break
+		if k != BEACH and dry >= 0.0 and posmod(c.x + c.y, 2) == 0 and climate(c) == 1 and hash([sd, c, 12]) % 100 < 62 and middle(c).length() > dry + 420.0 * float(dry > 0.0): k = DESERT # chosen last, so nothing else moves
 		cells[c] = [middle(c), k, clampf(((hash([sd, c, 6]) % 1000) / 1000.0 - 0.5) * 60.0 + PUSH[k], -34.0, 34.0)]
 		var r := hash([sd, c, 8])
 		var long: float = [1.0, 1.0, 1.15, 1.35, 1.55][r % 5] # round, or drawn out one way
@@ -125,13 +127,14 @@ func sample(x: float, z: float, near: Array) -> Array:
 		var h: float = BASE[k] + a * BROAD[k] + b * FINE[k]
 		if k == POND: h = lerpf(h, -2.8, smoothstep(0.22, 0.42, pools.get_noise_2dv(p)))
 		elif k == BEAN: h += absf(sin(x * 0.055 + a * 4.0) * cos(z * 0.06)) * 6.0
+		elif k == DESERT: h += pow(1.0 - absf(sin(x * 0.034 + z * 0.012 + a * 3.0)), 1.6) * 7.5 # dunes, with a crest
 		elif k == TROPIC: h += smoothstep(0.35, 0.6, pools.get_noise_2dv(p)) * 9.5 # small sandy islands
 		elif k == ICELAKE: h += smoothstep(0.32, 0.58, pools.get_noise_2dv(p)) * 9.0 # small snowy islands in the ice
 		y += h * w
 		var t: Color = TONE[k] * w
 		t.a = w if k == SNOWPINE or k == ICELAKE else 0.0
 		tone += t
-		more += Color(w if k == BEACH or k == TROPIC else 0.0, w if k == ICELAKE else 0.0, MUD[k] * w, 0)
+		more += Color(w if k == BEACH or k == TROPIC or k == DESERT else 0.0, w if k == ICELAKE else 0.0, MUD[k] * w, 0)
 	y /= sum; tone = tone / sum; more = more / sum
 	if far < 1.0:
 		y = lerpf(isle(p, not open), y, far); tone = Color(1, 1, 1, 0).lerp(tone, far); more = more * far

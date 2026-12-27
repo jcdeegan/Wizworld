@@ -582,7 +582,7 @@ func let_go(back := false) -> void:
 
 # ---------- things you set down ----------
 const BACK := {"grandbed": [Vector3(0, 1.0, -1.12), Vector3(1.7, 0.8, 0.1)], "throne": [Vector3(0, 1.35, -0.44), Vector3(1.1, 1.4, 0.16)], "steelchair": [Vector3(0, 0.78, -0.27), Vector3(0.54, 0.54, 0.08)], "forge": [Vector3(-0.35, 1.8, -0.4), Vector3(1.4, 1.6, 0.6)], "stonecutter": [Vector3(0.36, 1.2, -0.1), Vector3(0.5, 0.5, 0.3)], "fursofa": [Vector3(0, 0.85, -0.33), Vector3(1.72, 0.52, 0.2)]} # a back you cannot walk through, above the seat
-const SOLID := {"bookshelf": Vector3(1.4, 1.9, 0.38), "birdhouse": Vector3(0.34, 2.0, 0.34), "wardrobe": Vector3(1.4, 2.1, 0.7), "grandbed": Vector3(1.75, 0.66, 2.35), "longtable": Vector3(3.2, 0.8, 0.95), "throne": Vector3(1.3, 0.68, 1.15), "woodbench": Vector3(1.9, 0.92, 0.8), "stonecutter": Vector3(1.36, 1.0, 0.94), "forge": Vector3(2.4, 1.0, 1.3), "hobbytable": Vector3(1.6, 0.82, 0.8), "camerabench": Vector3(1.5, 0.86, 0.76), "swordrack": Vector3(1.1, 1.12, 0.45), "steellamp": Vector3(0.36, 2.4, 0.36), "steelgate": Vector3(1.8, 1.4, 0.12), "steelchair": Vector3(0.56, 0.52, 0.56), "frame": Vector3(0.92, 0.72, 0.05), "telescope": Vector3(0.8, 1.5, 0.8), "goblincandle": Vector3(0.26, 0.36, 0.26), "growcandle": Vector3(0.26, 0.36, 0.26), "starcandle": Vector3(0.26, 0.36, 0.26), "musicbox": Vector3(0.36, 0.26, 0.28), "snowglobe": Vector3(0.28, 0.36, 0.28), "chinacat": Vector3(0.26, 0.42, 0.24), "shipbell": Vector3(0.44, 0.5, 0.3), "oldclock": Vector3(0.36, 0.52, 0.22), "woodduck": Vector3(0.24, 0.3, 0.42), "teapot": Vector3(0.4, 0.32, 0.26), "oldboot": Vector3(0.2, 0.36, 0.36), "marblehead": Vector3(0.32, 0.56, 0.32), "shipbottle": Vector3(0.56, 0.32, 0.26),
+const SOLID := {"goldpot": Vector3(0.6, 0.6, 0.6), "easel": Vector3(1.0, 1.72, 0.7), "bookshelf": Vector3(1.4, 1.9, 0.38), "birdhouse": Vector3(0.34, 2.0, 0.34), "wardrobe": Vector3(1.4, 2.1, 0.7), "grandbed": Vector3(1.75, 0.66, 2.35), "longtable": Vector3(3.2, 0.8, 0.95), "throne": Vector3(1.3, 0.68, 1.15), "woodbench": Vector3(1.9, 0.92, 0.8), "stonecutter": Vector3(1.36, 1.0, 0.94), "forge": Vector3(2.4, 1.0, 1.3), "hobbytable": Vector3(1.6, 0.82, 0.8), "camerabench": Vector3(1.5, 0.86, 0.76), "swordrack": Vector3(1.1, 1.12, 0.45), "steellamp": Vector3(0.36, 2.4, 0.36), "steelgate": Vector3(1.8, 1.4, 0.12), "steelchair": Vector3(0.56, 0.52, 0.56), "frame": Vector3(0.92, 0.72, 0.05), "telescope": Vector3(0.8, 1.5, 0.8), "goblincandle": Vector3(0.26, 0.36, 0.26), "growcandle": Vector3(0.26, 0.36, 0.26), "starcandle": Vector3(0.26, 0.36, 0.26), "musicbox": Vector3(0.36, 0.26, 0.28), "snowglobe": Vector3(0.28, 0.36, 0.28), "chinacat": Vector3(0.26, 0.42, 0.24), "shipbell": Vector3(0.44, 0.5, 0.3), "oldclock": Vector3(0.36, 0.52, 0.22), "woodduck": Vector3(0.24, 0.3, 0.42), "teapot": Vector3(0.4, 0.32, 0.26), "oldboot": Vector3(0.2, 0.36, 0.36), "marblehead": Vector3(0.32, 0.56, 0.32), "shipbottle": Vector3(0.56, 0.32, 0.26),
 	"lantern": Vector3(0.36, 0.7, 0.36), "candle": Vector3(0.26, 0.36, 0.26), "fursofa": Vector3(1.9, 0.6, 0.85), "moonbasin": Vector3(0.9, 0.86, 0.9), "toadstool": Vector3(0.8, 0.6, 0.8), "quillpost": Vector3(0.4, 1.3, 0.4), "sharkjaw": Vector3(1.0, 1.05, 0.26), "fishrack": Vector3(1.6, 1.5, 0.5), "fishbowl": Vector3(0.5, 0.44, 0.5),
 	"brightjar": Vector3(0.32, 0.42, 0.32), "fairyjar": Vector3(0.32, 0.46, 0.32), "desk": Vector3(1.5, 0.78, 0.75), "campfire": Vector3(1.2, 0.3, 1.2), "hourglass": Vector3(0.46, 0.8, 0.46), "littletree": Vector3(0.5, 1.2, 0.5), "beanpot": Vector3(0.5, 1.2, 0.5), "crate": Vector3(0.84, 0.82, 0.84), "potiontable": Vector3(1.4, 0.78, 0.7), "banner": Vector3(0.3, 2.1, 0.2), "bluebanner": Vector3(0.3, 2.1, 0.2),
 	"furbed": Vector3(1.38, 0.5, 2.15), "boneseat": Vector3(0.66, 0.5, 0.66), "sunthrone": Vector3(0.95, 0.56, 0.8), "scarebeast": Vector3(0.5, 1.95, 0.4), "toothpost": Vector3(0.6, 1.4, 0.6), "glowpost": Vector3(0.24, 1.4, 0.24), "stonelamp": Vector3(0.7, 1.35, 0.7), "bonelamp": Vector3(0.38, 0.9, 0.38), "plot": Vector3(1.84, 0.24, 1.24),
@@ -799,6 +799,7 @@ func add_thing(k: String, p: Vector3, rot: float) -> Dictionary:
 	add_child(b); t.node = b; things.append(t)
 	return t
 func drop_thing(t: Dictionary) -> void:
+	main.painting.dropped(t)
 	things.erase(t)
 	if t.node: t.node.queue_free()
 
@@ -849,9 +850,10 @@ func refresh_windows() -> void:
 		if p.kind == "window": draw_piece(p)
 
 func pack() -> Dictionary:
+	if main.mode == "paint": main.painting.keep()
 	var out := []
 	for p in pieces: out.append({"kind": p.kind, "mat": p.mat, "a": p.a.duplicate(), "b": p.b.duplicate(), "tint": p.tint, "open": p.open, "room": p.room, "cost": p.cost, "node": null})
-	return {"pieces": out, "rooms": rooms.duplicate(true), "things": things.filter(func(t): return not t.has("temp")).map(func(t): return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else {})])}
+	return {"pieces": out, "rooms": rooms.duplicate(true), "things": things.filter(func(t): return not t.has("temp")).map(func(t): return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else ({"art": t.art} if t.has("art") else {}))])}
 func unpack(s: Dictionary) -> void:
 	for p in s.pieces: add_piece(p)
 	rooms.assign(s.rooms)
@@ -863,5 +865,6 @@ func unpack(s: Dictionary) -> void:
 		if t.size() > 4 and t[4]: n.on = t[4]
 		if t.size() > 6 and t[6] != "": n.dye = t[6]; main.hobby.colour(n)
 		if t.size() > 7 and t[7].has("span"): n.span = t[7].span; n.n = t[7].n; n.up = true; main.craft.span(n)
+		if t.size() > 7 and t[7].has("art"): n.art = t[7].art; main.painting.dress(n)
 		if t.size() > 7 and t[7].has("pic"): n.pic = t[7].pic; n.up = true; main.photo.dress(n)
 		if t.size() > 5 and t[5]: n.crop = t[5][0]; n.g = t[5][1]; n.wet = t[5][2]; fill_plot(n)

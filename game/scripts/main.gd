@@ -84,8 +84,15 @@ var mood_t := 0.0
 var idle_t := 120.0
 var arts: Arts
 var hobby: Hobby
+var painting: Painting
 var craft: Craft
 var photo: Photo
+var living: Living
+var blaze: Blaze
+var critters: Critters
+var lucky: Lucky
+var sun_at := Vector3.UP
+var sting := 0.0
 var station := 0 # which kind the building tool sets down
 var stolen := {} # what goblins got away with. Hit any goblin to get it back
 var skip := -1.0 # the time of day the sky is hurrying to
@@ -184,9 +191,9 @@ func start(new_seed: int, title := false) -> void:
 	world = Node3D.new(); view.add_child(world)
 	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
 	notes.pages = {}; notes.spread = 0; notes.caret = {}
-	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
+	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
 	nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
-	for n in [land, nature, build, magic, arts, demon, herd, sites, roam, cine]: world.add_child(n)
+	for n in [land, nature, build, magic, arts, demon, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
 	salon = Salon.new(); salon.main = self; salon.visible = false; world.add_child(salon)
 	cine.far = 700; cine.fov = 60
 	var ball := SphereMesh.new()
@@ -195,6 +202,8 @@ func start(new_seed: int, title := false) -> void:
 	sk.shader = load("res://shaders/sky.gdshader"); sk.render_priority = -100; # behind the sea, always
 	ball.material = sk
 	sky = Kit.show_mesh(ball, world)
+	world.add_child(living); world.add_child(lucky)
+	land.bio.dry = 0.0 if not s else s.get("dry", known_land(s))
 	land.build(sd, not s or s.has("wide")) # worlds from before December 27, 2026 keep their island, with sea round it
 	seen = s.get("seen", {}); biome = -1
 	nature.populate(sd)
@@ -220,6 +229,14 @@ func start(new_seed: int, title := false) -> void:
 	if title: mode = "title"; cine.current = true
 	else: play()
 
+func known_land(s: Dictionary) -> float: # how far out an older world has been used. Deserts start well past that
+	var far: float = Vector2(s.pos.x, s.pos.z).length()
+	if s.home != Vector3.INF: far = maxf(far, Vector2(s.home.x, s.home.z).length())
+	for p in s.build.get("pieces", []):
+		if p.a.size() > 0: far = maxf(far, Vector2(p.a[0].x, p.a[0].z).length())
+	for k in ["lost", "loose", "bare"]:
+		for id in s.nature.get(k, {}): if id is Vector3i: far = maxf(far, Land.tile_mid(Vector2i(id.x, id.y)).length())
+	return maxf(far, 1.0)
 func save() -> void:
 	if mode == "title" or not world: return
 	if magic.held: magic.set_down(false)
@@ -227,7 +244,7 @@ func save() -> void:
 	bag = bag.duplicate(); craft.call_home() # arrows still lying about are saved as if you had picked them up
 	var f := FileAccess.open(file + ".new", FileAccess.WRITE)
 	f.store_var({"seed": sd, "seen": seen, "clock": clock, "days": days, "hp": maxf(hp, 20), "bag": bag, "slots": slots, "sel": sel, "found": found, "home": home, "tips": tips, "pos": player.position, "yaw": player.yaw, "notes": notes.pages,
-		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}))
+		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}))
 	f.close(); bag = kept
 	DirAccess.rename_absolute(file + ".new", file)
 func keep_options() -> void:
@@ -258,6 +275,7 @@ func stow(k: String, n: int, into: bool) -> void:
 	Kit.sfx("pick", -8, 0.8 if into else 1.1)
 	if store.has("thing"): build.fill_jars(store.thing)
 func play() -> void:
+	if mode == "paint": painting.keep()
 	if mode == "cauldron": tidy_pot() # however you leave it, nothing stays in there
 	if store: shut_store()
 	mode = "play"; player.cam.current = true; notes.visible = false; hud.drag = ""
@@ -424,7 +442,10 @@ func harvest(d: Dictionary) -> void:
 	if d.k == "flowers":
 		give(Hobby.bloom(d), 2); nature.take(d, days); tip("bloom", "Flowers in a glass jar make dye"); return
 	var g: Array = Nature.gives(d.k)
-	give(g[0], g[1]); nature.take(d, days)
+	if d.k in ["tallgrass", "drygrass"]: g = ["fiber", 1]
+	if g[0] == "beans": g = ["redbean", g[1]]
+	if Kit.ITEMS.has(g[0]): give(g[0], g[1]) # some things only grow there to be pretty
+	nature.take(d, days)
 	match d.k:
 		"pebble": magic.deed("lift")
 		"glowcap": magic.deed("glow")
@@ -848,6 +869,7 @@ func interact() -> void:
 			else: say("It looks you over for something blue")
 		"beast": target.d.use()
 		"down": climb_down()
+		"gold": lucky.take()
 		"touch": hobby.touch(target.d)
 		"station": craft.open_at(target.d)
 		"photo": photo.open_album(target.d.pic)
@@ -869,6 +891,7 @@ func seek() -> void: # what would E do right now?
 	target = {}
 	if player.climb or grab: return
 	if mount: target = {"what": "down", "say": "Climb down"}; return
+	if lucky.close(): target = {"what": "gold", "say": "Take the gold"}; return
 	var c := player.cam.global_position
 	var f := -player.cam.global_basis.z
 	var h := aim(3.4, 2 | 4 | 32)
@@ -935,8 +958,28 @@ func _process(dt: float) -> void:
 	hud.queue_redraw()
 	if notes.visible: notes.queue_redraw()
 
+func kindle(d: Dictionary) -> void: blaze.light(d)
+func perils(dt: float) -> void: # lava, quicksand and thorns
+	sting = maxf(sting - dt, 0)
+	var p := player.position
+	var up := p.y - land.y(p.x, p.z)
+	var in_: Dictionary = nature.pool_at(p) if up < 0.6 and mode != "dead" and not mount and not grab and sites.riding == Sites.NONE else {}
+	if in_ and in_.k == "quicksand" and not feel("float") and not feel("wing"):
+		if player.sunk == 0: say("Quicksand. Jump, and keep jumping"); Kit.sfx("squelch", -4, 0.7)
+		player.sunk = minf(player.sunk + dt * 0.17, 1.0)
+		if player.sunk >= 1.0 and sting <= 0: sting = 1.0; damage(12); Kit.sfx("bubble", -4, 0.7)
+	else:
+		player.sunk = move_toward(player.sunk, 0.0, dt * 1.2)
+		if in_ and in_.k == "lavapool" and sting <= 0:
+			sting = 0.6; damage(14); Kit.sfx("ember", 0, 0.8); Kit.sfx("hiss", -4); magic.burst(p + Vector3(0, 0.3, 0), Color(1, 0.5, 0.15), 14, 4.0, "spark", 0.2); player.velocity.y = 6.5; player.position.y += 0.08; say("Lava. Get off")
+	if sting <= 0 and up < 2.6 and mode != "dead":
+		for d in nature.near(p, 1.6):
+			if d.gone < 0 and Sprouts.SPINY.has(d.k) and Vector2(d.p.x - p.x, d.p.z - p.z).length() < Sprouts.SPINY[d.k] * d.s + 0.2:
+				var off: Vector3 = ((p - d.p) * Vector3(1, 0, 1)).normalized()
+				sting = 0.9; damage(4); player.velocity += off * 6.0; Kit.sfx("hurt", -6, 1.3); say("Ow. Spines"); break
 func live(dt: float) -> void:
 	mood_t -= dt; idle_t -= dt
+	perils(dt)
 	if grab: held_tight(dt)
 	if idle_t <= 0 and fighting <= 0: staff_talk("home" if safe else "idle", true)
 	look_t -= dt; whack = maxf(whack - dt, 0); fighting = maxf(fighting - dt, 0); save_t -= dt
@@ -1029,8 +1072,8 @@ func nature_returns() -> void:
 		if d.gone >= 0 and days - d.gone >= 3 and not Nature.FINDS.has(d.k) and d.p.distance_to(player.position) > 50 and build.room_at(d.p) < 0: nature.bring(d)
 
 # How it feels to look at. By day like an old photograph, each land its own. At night like somewhere you should not be. SUGGESTED numbers
-const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0, 0.84), Color(0.95, 1.05, 0.84), Color(1.1, 1.02, 0.82), Color(1.06, 0.97, 0.86), Color(1.03, 0.92, 1.05), Color(1.1, 0.98, 0.84), Color(0.98, 1.0, 1.06), Color(0.95, 1.0, 1.08), Color(1.0, 1.0, 0.96), Color(1.04, 1.02, 0.84), Color(1.02, 1.04, 0.88), Color(0.96, 1.02, 1.04), Color(1.06, 1.04, 0.92)]
-const HAZE := [0.8, 1.0, 0.9, 0.8, 1.0, 0.75, 0.9, 0.85, 1.0, 1.0, 0.85, 0.9, 0.85, 0.8, 1.0]
+const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0, 0.84), Color(0.95, 1.05, 0.84), Color(1.1, 1.02, 0.82), Color(1.06, 0.97, 0.86), Color(1.03, 0.92, 1.05), Color(1.1, 0.98, 0.84), Color(0.98, 1.0, 1.06), Color(0.95, 1.0, 1.08), Color(1.0, 1.0, 0.96), Color(1.04, 1.02, 0.84), Color(1.02, 1.04, 0.88), Color(0.96, 1.02, 1.04), Color(1.06, 1.04, 0.92), Color(1.12, 1.0, 0.8)]
+const HAZE := [0.8, 1.0, 0.9, 0.8, 1.0, 0.75, 0.9, 0.85, 1.0, 1.0, 0.85, 0.9, 0.85, 0.8, 1.0, 1.0]
 var past := [Color.WHITE, 0.0, 0.0] # colour, how much day, how much dread
 func mood(dt: float, at: int, night: bool) -> void:
 	var fear := 0.0
@@ -1066,15 +1109,18 @@ func light(dt: float) -> void:
 	if mode == "wizard": at = 0
 	air = [air[0].lerp(Biomes.AIR[at], ease_), lerpf(air[1], Biomes.SIGHT[at], ease_), air[2].lerp(Biomes.WATER[at], ease_), lerpf(air[3], Biomes.CLEAR[at], ease_)]
 	land.water.mesh.material.set_shader_parameter("tone", air[2]); land.water.mesh.material.set_shader_parameter("thick", air[3])
+	var sky_: Array = living.look if mode not in ["title", "wizard"] else Living.LOOK[""] # the weather
+	var lit_: Color = Color(1, 1, 1).lerp(Color(1.5, 1.6, 1.9), living.flash) if mode != "wizard" else Color.WHITE
 	var rs := RenderingServer
-	rs.global_shader_parameter_set("fog_color", a[1].lerp(b[1], f) * air[0]); rs.global_shader_parameter_set("sun_color", a[3].lerp(b[3], f) * owl)
+	rs.global_shader_parameter_set("fog_color", a[1].lerp(b[1], f) * air[0] * sky_[0] * lit_); rs.global_shader_parameter_set("sun_color", a[3].lerp(b[3], f) * owl * sky_[2])
 	rs.global_shader_parameter_set("sky_light", a[4].lerp(b[4], f) * owl); rs.global_shader_parameter_set("ground_light", a[5].lerp(b[5], f) * owl)
-	rs.global_shader_parameter_set("fog_range", Vector2(lerpf(a[6], b[6], f), lerpf(a[7], b[7], f) * air[1]) * (1.0 if owl == 1.0 else 1.3) * (0.45 if feel("eclipse") else 1.0))
+	rs.global_shader_parameter_set("fog_range", Vector2(lerpf(a[6], b[6], f), lerpf(a[7], b[7], f) * air[1] * sky_[1]) * (1.0 if owl == 1.0 else 1.3) * (0.45 if feel("eclipse") else 1.0))
 	var n := is_night() and mode != "wizard"
 	mood(dt, at, n)
 	var ang := (fposmod(clock - 0.80, 1.0) / 0.41 if n else (clock - 0.21) / 0.59) * PI
-	rs.global_shader_parameter_set("sun_dir", Vector3(cos(ang), maxf(sin(ang), 0.12) * 0.9, 0.42).normalized() if mode != "wizard" else Vector3(0.45, 0.6, -0.75).normalized())
-	sky.mesh.material.set_shader_parameter("top", a[2].lerp(b[2], f) * air[0]); sky.mesh.material.set_shader_parameter("night", 1.0 if n else 0.0)
+	sun_at = Vector3(cos(ang), maxf(sin(ang), 0.12) * 0.9, 0.42).normalized()
+	rs.global_shader_parameter_set("sun_dir", sun_at if mode != "wizard" else Vector3(0.45, 0.6, -0.75).normalized())
+	sky.mesh.material.set_shader_parameter("top", a[2].lerp(b[2], f) * air[0] * sky_[0] * lit_); sky.mesh.material.set_shader_parameter("night", 1.0 if n else 0.0)
 	if player.under and mode not in ["title", "wizard"]: # the sea closes over everything
 		var lit: float = a[1].lerp(b[1], f).get_luminance() * 1.4
 		var sea: Color = Color(0.08, 0.34, 0.40).lerp(Color(0.10, 0.52, 0.55), clampf((0.85 - air[3]) * 2.5, 0, 1)) * lit * air[2].lerp(Color.WHITE, 0.6)
@@ -1094,7 +1140,7 @@ func light(dt: float) -> void:
 	for s in sites.up.values():
 		for l in s.w.lamps: ls.append([s.xf * l[0], l[1] * flick, l[2]])
 	for o in magic.orbs: ls.append([o.n.global_position, Color(0.95, 0.85, 0.55) * clampf(o.t, 0, 1), 11.0 + magic.rank("glow")])
-	ls.append_array(arts.lamps()); ls.append_array(hobby.lamps()); ls.append_array(photo.lamps())
+	ls.append_array(arts.lamps()); ls.append_array(hobby.lamps()); ls.append_array(photo.lamps()); ls.append_array(living.lamps()); ls.append_array(blaze.lamps()); ls.append_array(critters.lamps()); ls.append_array(lucky.lamps())
 	for q in magic.bolts:
 		if q.has("quill") or q.has("flask"): continue
 		if not q.has("prop") or q.prop.fire: ls.append([q.n.global_position, Color(1.4, 0.7, 0.3) * (2.0 if q.sun else 1.0), 24.0 if q.sun else 9.0])

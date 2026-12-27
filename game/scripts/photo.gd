@@ -59,7 +59,8 @@ func tex_of(i: int) -> Texture2D:
 		var q := by_id(i)
 		if not q: return Kit.tex("white")
 		var im := Image.new()
-		im.load_webp_from_buffer(q.img); texs[i] = ImageTexture.create_from_image(im)
+		im.load_webp_from_buffer(q.img); if q.get("art", false): im = Painting.big(im)
+		texs[i] = ImageTexture.create_from_image(im)
 	return texs[i]
 static func model(g: Geo, body: String, col: Color, glass_: Color) -> void: # looking along -z
 	var brass := Color(1.0, 0.78, 0.4)
@@ -159,7 +160,7 @@ func develop() -> int:
 	if n: Kit.sfx("plop"); chosen = album[-1].i; page = 99
 	return n
 func title(q: Dictionary) -> String:
-	var a := ""
+	var a := "Your painting" if q.get("art", false) else ""
 	if q.who: a = Hobby.name_of(q.who[0]) + (" and %s" % Hobby.name_of(q.who[1]) if q.who.size() > 1 else "")
 	if q.get("self", false): a = "You" + (", and " + a if a else "")
 	var land_: String = Relics.KINDS[q.spot][0] if Relics.KINDS.has(q.spot) else Biomes.NAMES[q.land]
@@ -358,7 +359,7 @@ func close_up(h: Hud, b: Rect2, q: Dictionary) -> void:
 	var x := b.position.x + 744
 	var y := b.position.y + 60
 	for w in h.wrap_text(title(q) if not q.raw else "Not developed yet", 230, 21): h.text(w, Vector2(x, y), 21, Color(1, 0.94, 0.78), false); y += 28
-	h.text("Day %d" % (q.day + 1), Vector2(x, y + 6), 16, Color(0.85, 0.8, 0.72), false); h.text(Kit.ITEMS[q.lens][0], Vector2(x, y + 32), 16, Color(0.85, 0.8, 0.72), false); y += 84
+	h.text("Day %d" % (q.day + 1), Vector2(x, y + 6), 16, Color(0.85, 0.8, 0.72), false); h.text(Kit.ITEMS[q.lens][0] if not q.get("art", false) else "Painted by you", Vector2(x, y + 32), 16, Color(0.85, 0.8, 0.72), false); y += 84
 	if not q.raw:
 		h.cap("h_hang", Rect2(x, y, 226, 42), "Hang it on a wall", 17, main.count("frame") > 0); h.text("You have %d frames" % main.count("frame") if main.count("frame") else "Frames come from a Woodbench", Vector2(x + 113, y + 58), 14, Color(0.8, 0.76, 0.7)); y += 86
 		if main.magic.known.has("stepin"): h.cap("h_step", Rect2(x, y, 226, 42), "Step inside", 17, main.magic.can("stepin")); y += 62
@@ -415,14 +416,18 @@ func press(id: String) -> void:
 	if id.begins_with("h_set_"):
 		var q := id.trim_prefix("h_set_").split("_", true, 1)
 		set_[q[0]] = q[1]; Kit.sfx("click"); main.hobby.gear_kind = "-"
-	elif id.begins_with("h_pic_"): open_ = int(id.trim_prefix("h_pic_")); sure = false; Kit.sfx("page"); if not by_id(open_).raw: chosen = open_
+	elif id.begins_with("h_pic_"):
+		open_ = int(id.trim_prefix("h_pic_")); sure = false; Kit.sfx("page")
+		if not by_id(open_).raw: chosen = open_
 	elif id == "h_back": page -= 1; Kit.sfx("page")
 	elif id == "h_on": page += 1; Kit.sfx("page")
 	elif id == "h_shut": open_ = 0; Kit.sfx("page")
 	elif id == "h_hang":
 		if main.count("frame") < 1: Kit.sfx("nope", -6); return
 		chosen = open_; main.play(); main.building = false; main.sel = -1; main.hand = "frame"; main.say("Aim at a wall and click")
-	elif id == "h_step": chosen = open_; if main.magic.can("stepin"): main.play(); main.magic.cast("stepin", false, true)
+	elif id == "h_step":
+		chosen = open_
+		if main.magic.can("stepin"): main.play(); main.magic.cast("stepin", false, true)
 	elif id == "h_bin":
 		if not sure: sure = true; return
 		var q := by_id(open_)

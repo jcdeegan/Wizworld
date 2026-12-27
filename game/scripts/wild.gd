@@ -10,7 +10,7 @@ const LOVES := {"gnome": "jam", "shroomie": "cocoabean"} # a SUGGESTED favourite
 const CLOSE := {"gnome": ["berry", "blueapple", "pie", "cider"], "shroomie": ["coffeebean", "blackbean", "redbean", "greenbean"]} # getting warmer
 const CRY := {"crab": "clack", "elk": "bellow", "lion": "growl", "gnome": "giggle", "troll": "grunt", "shroomie": "squeak", "porcubean": "squeak", "yeti": "roar", "wiztrap": "hiss", "snake": "hiss", "goblin": "cackle"}
 const LOW := {"elk": -0.9, "crab": -0.25} # the lowest ground each will stand on. The others stay dry
-const WORK := {"wood": ["pine", "oak", "palm", "deadtree", "kapok", "redwood", "snowpine", "oldoak", "willow", "log", "blueapple"], "stone": ["rock", "pebble", "vinerock", "snowrock"], "berry": ["bush"]}
+const WORK := {"wood": ["pine", "oak", "palm", "deadtree", "kapok", "redwood", "snowpine", "oldoak", "willow", "log", "blueapple", "birch", "maple", "cypress", "spruce", "snowspruce", "snag", "bigstump", "beantree", "joshua", "acacia"], "stone": ["rock", "pebble", "vinerock", "snowrock", "sandrock"], "berry": ["bush", "winterberry", "seagrape"]}
 const CHORES := ["follow", "wood", "stone", "berry", "stay"]
 const ASK := {"follow": "Come with me", "wood": "Gather wood", "stone": "Gather stone", "berry": "Gather berries", "stay": "Stay here"}
 const HOLDS := 8 # what a gnome can carry
@@ -60,6 +60,7 @@ func bad(q: Vector3) -> bool:
 	var g: float = main.land.y(q.x, q.z)
 	if swims(): return g > -1.15 or main.sites.inside(q, 1.0)
 	if main.arts.in_dome(q) and not tame: return true
+	if not main.nature.pool_at(q, 0.5).is_empty(): return true
 	if g < LOW.get(kind, 0.75): return true
 	if kind == "gnome" and tame and not route.is_empty(): return false # it is on its way through your door
 	return main.build.room_at(q) >= 0 and main.build.room_at(position) < 0 or main.sites.inside(q)
@@ -613,7 +614,7 @@ func chores(dt: float, p: Player, d: float) -> void:
 			rest = 1.5; spot_ = find_work(); able = not spot_.is_empty()
 			if not able and talk < 6 and d < 25: talk = 25; main.say("%s finds nothing like that here" % title())
 	else:
-		var wide: float = maxf(Flora.TREES[spot_.k][3] if Flora.TREES.has(spot_.k) else 0.3, 1.0 if spot_.k in Flora.STONY else 0.0) * spot_.s
+		var wide: float = maxf(Nature.tree(spot_.k)[3] if Nature.tree(spot_.k) else 0.3, 1.0 if spot_.k in Flora.STONY else 0.0) * spot_.s
 		if near_to(spot_.p, wide + 0.55, 1.9, dt):
 			done += dt
 			if fmod(done, 0.9) < dt: Kit.sfx("whack" if chore != "berry" else "pick", -14, 1.6, position, p.position)

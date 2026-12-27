@@ -704,3 +704,37 @@ item('wardrobe', lambda d: (R(d, 5, 4, 27, 28, WD), R(d, 3, 2, 29, 5, WL), R(d, 
 item('grandbed', lambda d: (R(d, 3, 2, 5, 30, WD), R(d, 27, 2, 29, 30, WD), R(d, 3, 3, 29, 6, '#6c50b0'), P(d, [(5, 6), (10, 6), (7, 15), (5, 18)], '#8468c8'), P(d, [(27, 6), (22, 6), (25, 15), (27, 18)], '#8468c8'), R(d, 5, 19, 27, 26, '#e8e8f4'), R(d, 5, 22, 27, 27, '#a8a8d0'), R(d, 8, 16, 15, 20, '#ffffff'), R(d, 17, 16, 24, 20, '#ffffff')))
 item('longtable', lambda d: (P(d, [(1, 12), (27, 12), (31, 17), (4, 17)], WL), P(d, [(7, 13), (22, 13), (24, 16), (9, 16)], '#b84448'), R(d, 4, 17, 31, 19, WD), [R(d, x, 19, x + 2.6, 28, WD) for x in (5, 16, 27)], R(d, 15, 7, 17, 13, '#f0ecd8'), P(d, [(16, 3), (17.6, 6), (16, 8), (14.4, 6)], '#f8b040')))
 item('throne', lambda d: (P(d, [(8, 26), (8, 6), (16, 1), (24, 6), (24, 26)], WD), R(d, 11, 9, 21, 20, '#b03848'), P(d, [(16, 2.6), (18, 5.4), (16, 8), (14, 5.4)], '#90f0ff'), R(d, 6, 18, 26, 22, WL), R(d, 6, 22, 26, 28, WD), R(d, 4, 28, 28, 31, WL), E(d, 6.6, 17, 2, 2, BR), E(d, 25.4, 17, 2, 2, BR)))
+
+# ---------- the living world ----------
+rng = np.random.default_rng(41); random.seed(41)
+_y, _x = np.mgrid[0:64, 0:64]; rib = .5 + .5 * np.cos(_x / 64 * math.tau * 8); v = rib * .8 + noise(64, [8, 32]) * .2
+a = ramp(v, [(44, 84, 50), (78, 130, 70), (122, 170, 96)])
+for i in range(8):
+    for j in range(8): a[(j * 8 + (i % 2) * 4) % 64, i * 8] = (236, 226, 190); a[(j * 8 + 1 + (i % 2) * 4) % 64, (i * 8 + 1) % 64] = (210, 196, 150)
+save(a, 'cactus')
+a = ramp(noise(64, [4, 16, 32]), [(196, 192, 184), (226, 224, 216), (244, 242, 236)])
+for i in range(26):
+    y0, x0, w0 = random.randint(0, 63), random.randint(0, 63), random.randint(4, 17)
+    for k in range(w0): a[y0, (x0 + k) % 64] = (52, 46, 48)
+    if w0 > 11:
+        for k in range(3, w0 - 3): a[(y0 + 1) % 64, (x0 + k) % 64] = (74, 66, 66)
+save(a, 'birchbark')
+def small(name, n, fn):
+    im = Image.new('RGBA', (n * 8, n * 8)); d = ImageDraw.Draw(im); fn(d, n * 8 / 16); a = np.array(im.resize((n, n), Image.BOX)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); Image.fromarray(a).save(f'{G}/textures/{name}.png')
+def e(d, k, x, y, r, r2, c): d.ellipse([(x - r) * k, (y - r2) * k, (x + r) * k, (y + r2) * k], fill=c)
+WH = (255, 255, 255, 255)
+small('speck', 4, lambda d, k: e(d, k, 8, 8, 7.6, 7.6, WH))
+small('fluff', 16, lambda d, k: [d.line([8 * k, 9 * k, (8 + math.cos(t) * 7) * k, (7 + math.sin(t) * 6) * k], fill=WH, width=int(k * .9)) for t in [i * math.tau / 9 for i in range(9)]] + [e(d, k, 8, 9, 2, 2, (200, 180, 140, 255))])
+small('flake', 8, lambda d, k: [d.line([(8 - math.cos(t) * 7.5) * k, (8 - math.sin(t) * 7.5) * k, (8 + math.cos(t) * 7.5) * k, (8 + math.sin(t) * 7.5) * k], fill=WH, width=int(k * 2.8)) for t in (0, math.pi / 3, math.tau / 3)])
+small('aleaf', 16, lambda d, k: (d.polygon([(8 * k, 1 * k), (13 * k, 6 * k), (11 * k, 12 * k), (8 * k, 15 * k), (5 * k, 12 * k), (3 * k, 6 * k)], fill=WH), d.line([8 * k, 2 * k, 8 * k, 15 * k], fill=(190, 170, 150, 255), width=int(k))))
+small('abean', 16, lambda d, k: (e(d, k, 8, 5.4, 4.4, 4.2, WH), e(d, k, 8, 10.6, 4.4, 4.2, WH), e(d, k, 6.4, 5, 1.2, 1.8, (255, 255, 235, 255)), e(d, k, 11.8, 8, 1.5, 1.7, (170, 150, 140, 255))))
+small('print', 16, lambda d, k: (e(d, k, 8, 5, 3.6, 4.6, WH), e(d, k, 8, 12.6, 2.8, 2.8, WH)))
+small('ring', 16, lambda d, k: d.ellipse([k, k, 15 * k, 15 * k], outline=(214, 236, 248, 255), width=int(1.5 * k)))
+item('cactusfruit', lambda d: (E(d, 15, 18, 8.5, 10.5, '#c8286a'), E(d, 13, 14, 3.4, 5, '#ec6a9c'), E(d, 16, 8, 5, 2.4, '#8ab050'), [E(d, a_, b_, .9, .9, '#ffe8b0') for a_, b_ in ((10, 20), (15, 23), (20, 19), (17, 14), (20, 25))]))
+item('cactuswater', jar_('#e85a90', '#ffb0cc')); item('cactusjam', jar_('#c01c60', '#f06098', '#e8d078'))
+def coin_(d, x, y, r): E(d, x, y, r, r * .92, '#a8701c'); E(d, x - .6, y - .8, r * .9, r * .8, '#f4c83c'); E(d, x - .6, y - .8, r * .6, r * .52, '#d89c28'); L(d, [(x - .6, y - r * .4 - .8), (x - .6, y + r * .3 - .8)], '#fff0a0', 1.3)
+item('gold', lambda d: (coin_(d, 20, 20, 9), coin_(d, 12, 13, 9.5)))
+item('goldpot', lambda d: ([E(d, x, y, 4.4, 3, c) for x, y, c in ((8, 11, '#d89c28'), (24, 11, '#d89c28'), (12, 8, '#f4c83c'), (20, 8, '#f0bc34'), (16, 5, '#ffe070'), (16, 11, '#f4c83c'))], E(d, 16, 20, 12.5, 9.5, '#2c2c38'), R(d, 3.4, 12, 28.6, 15, '#444456'), E(d, 10, 19, 2, 4, '#6a6a80'), R(d, 7, 27, 10, 31, '#22222c'), R(d, 22, 27, 25, 31, '#22222c')))
+item('easel', lambda d: (L(d, [(16, 2), (6, 31)], '#8a5c38', 2.4), L(d, [(16, 2), (26, 31)], '#8a5c38', 2.4), R(d, 4, 7, 28, 22, '#f2ead6'), P(d, [(4, 22), (12, 13), (18, 19), (22, 15), (28, 22)], '#4c9a5a'), E(d, 22, 11, 2.4, 2.4, '#f4b83c'), R(d, 3, 22, 29, 24.4, '#b8804c')))
+item('goldpaint', paint_('#e0a828', '#fff0a0'))
+print('living ok')

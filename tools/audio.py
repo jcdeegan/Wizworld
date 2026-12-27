@@ -117,3 +117,21 @@ out('shutter', mix(.32, [(0, (ns(.06) - lp(ns(.06), 3)) * np.exp(-T(.06) * 90), 
 out('clang', mix(1.2, [(0, bell(620, 1.1, 6), .8), (0, bell(1467, .9, 8), .56), (0, bell(2310, .6, 11), .4), (0, ns(.05) * np.exp(-T(.05) * 80), 1.2), (.24, bell(660, .8, 9), .4), (.24, bell(1560, .6, 11), .2)]), .5)
 t = T(.7); out('saw', (ns(.7) - lp(ns(.7), 5)) * np.abs(np.sin(2 * np.pi * 3 * t)) ** .7 * (.6 + .4 * np.sin(2 * np.pi * 85 * t)) * np.clip((.7 - t) * 6, 0, 1), .3)
 print('stations ok')
+
+# the living world
+def chirps(L_, notes): return mix(L_, [(a_, sweep(f0, f1, s_) * np.hanning(len(T(s_))), g_) for a_, f0, f1, s_, g_ in notes])
+def wavout(n, a, g): out(n, a, g)
+b_ = ns(9.0); wavout('rainbed', loop(lp(b_, 3) * .9 + (rng.random(len(b_)) > .9975) * lp(ns(9.0), 2) * 2.5 + lp(ns(9.0), 30) * .8, 1.5), .5)
+b_ = lp(ns(11.0), 26); t = T(11.0); wavout('windbed', loop((b_ * 3 + lp(ns(11.0), 9) * .35) * (.55 + .3 * np.sin(2 * np.pi * t / 5.5) + .15 * np.sin(2 * np.pi * t / 2.2)), 1.5), .55)
+t = T(5.5); wavout('rumble', (lp(ns(5.5), 90) * 5 + np.sin(2 * np.pi * 34 * t) * .4 * (.6 + .4 * np.sin(2 * np.pi * 5 * t)) + (rng.random(len(t)) > .9993) * lp(ns(5.5), 12) * 9) * np.clip(t * 1.6, 0, 1) * np.clip((5.5 - t) * .7, 0, 1), .85)
+t = T(.16); wavout('crunch', lp((rng.random(len(t)) > .8) * ns(.16), 3) * np.exp(-t * 16), .45)
+wavout('tweet', chirps(.9, [(.0, 3200, 4100, .09, .8), (.13, 4200, 3300, .08, .7), (.25, 3500, 4600, .11, .9), (.42, 4400, 3600, .07, .6), (.52, 4400, 3600, .07, .6), (.62, 4400, 3500, .1, .6)]), .3)
+def rasp(f0, f1, s_, k=40): t_ = T(s_); return np.tanh(3 * sweep(f0, f1, s_)) * (.6 + .4 * np.sign(np.sin(2 * np.pi * k * t_))) * np.hanning(len(t_)) ** .5
+wavout('caw', lp(mix(.95, [(0, rasp(760, 560, .3, 70), 1), (.45, rasp(740, 520, .36, 70), .9)]), 4), .35)
+wavout('gullcry', lp(mix(1.5, [(0, rasp(1100, 1650, .22, 30), .6), (.2, rasp(1650, 1050, .42, 30), .9), (.72, rasp(1500, 1050, .3, 30), .6), (1.08, rasp(1450, 1000, .3, 30), .45)]), 4), .3)
+wavout('croak', lp(mix(.7, [(0, np.sin(2 * np.pi * 210 * T(.26)) * (np.sin(2 * np.pi * 33 * T(.26)) > 0) * np.hanning(len(T(.26))), 1), (.34, np.sin(2 * np.pi * 250 * T(.24)) * (np.sin(2 * np.pi * 38 * T(.24)) > 0) * np.hanning(len(T(.24))), .9)]), 3), .4)
+wavout('hoot', mix(2.1, [(0, np.sin(2 * np.pi * 330 * T(.3)) * np.hanning(len(T(.3))), .7), (.5, np.sin(2 * np.pi * 345 * T(.18)) * np.hanning(len(T(.18))), .6), (.78, sweep(350, 300, .9) * np.hanning(len(T(.9))) * (1 + .15 * np.sin(2 * np.pi * 9 * T(.9))), 1)]), .4)
+wavout('quack', lp(mix(.8, [(0, rasp(420, 300, .16, 110), 1), (.24, rasp(410, 290, .15, 110), .8), (.46, rasp(400, 280, .14, 110), .6)]), 3), .35)
+t = T(.9); wavout('buzz', lp(np.sign(np.sin(2 * np.pi * (195 + 12 * np.sin(2 * np.pi * 3 * t)) * t)), 6) * np.hanning(len(t)), .22)
+t = T(.7); wavout('crackle', mix(.7, [(rng.random() * .6, ns(.03) * np.exp(-T(.03) * 120), .5 + rng.random()) for i in range(14)]) + lp(ns(.7), 18) * .5 * np.hanning(len(t)), .5)
+print('living ok')

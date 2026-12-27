@@ -166,7 +166,7 @@ static func shape(k: String, v: int, g: Geo, r: RandomNumberGenerator) -> bool:
 		"cactus":
 			var t := 2.7 + v * 0.8
 			var c := Color(0.92, 1.0, 0.85)
-			arm(g, [Vector3(0, -0.4, 0), Vector3(0, t * 0.5, 0), Vector3(0, t - 0.12, 0), Vector3(0, t, 0)], 0.33, c)
+			arm(g, [Vector3(0, -0.9, 0), Vector3(0, t * 0.5, 0), Vector3(0, t - 0.12, 0), Vector3(0, t, 0)], 0.33, c)
 			var up: float = [1.0, 1.35, 0.85][v]
 			arm(g, [Vector3(0.22, up, 0), Vector3(0.72, up + 0.05, 0), Vector3(0.84, up + 0.35, 0), Vector3(0.84, up + 1.05, 0), Vector3(0.84, up + 1.12, 0)], 0.2, c * 0.95)
 			if v != 2: arm(g, [Vector3(-0.22, up + 0.5, 0.05), Vector3(-0.64, up + 0.55, 0.1), Vector3(-0.74, up + 0.8, 0.1), Vector3(-0.74, up + 1.3, 0.1), Vector3(-0.74, up + 1.36, 0.1)], 0.18, c * 0.9)
@@ -195,9 +195,9 @@ static func shape(k: String, v: int, g: Geo, r: RandomNumberGenerator) -> bool:
 		"sandrock":
 			for i in 3: g.ball("rock", Vector3((i - 1) * 0.5, 0.2 + 0.28 * i, 0.1 * i), Vector3(1.05 - 0.2 * i, 0.34, 0.85 - 0.12 * i), 4, 8, 0.12, v * 3 + i, 1.5, [Color(1.5, 1.0, 0.66), Color(1.35, 0.82, 0.52), Color(1.6, 1.12, 0.76)][i])
 		"ribs":
-			g.tube("bone", [Vector3(0, 0.1, -1.7), Vector3(0, 0.25, 0), Vector3(0, 0.08, 1.8)], [0.12, 0.15, 0.07], 6, 3)
-			for i in 6: for s in [-1.0, 1.0]: var z := -1.2 + i * 0.44; var h := 1.5 - 0.12 * absf(i - 2) * 1.5; g.tube("bone", [Vector3(0, 0.2, z), Vector3(s * 0.75, h * 0.55, z), Vector3(s * 0.7, h, z + 0.05), Vector3(s * 0.25, h * 1.12, z + 0.1)], [0.075, 0.065, 0.05, 0.01], 5, 2)
-			g.ball("bone", Vector3(0.1, 0.3, -2.25), Vector3(0.36, 0.3, 0.5), 5, 8, 0.05, v); g.ball("white*black", Vector3(-0.14, 0.42, -2.48), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK); g.ball("white*black", Vector3(0.33, 0.42, -2.45), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK)
+			g.tube("pale", [Vector3(0, 0.1, -1.7), Vector3(0, 0.25, 0), Vector3(0, 0.08, 1.8)], [0.12, 0.15, 0.07], 6, 3, Color(0.96, 0.9, 0.76))
+			for i in 6: for s in [-1.0, 1.0]: var z := -1.2 + i * 0.44; var h := 1.5 - 0.12 * absf(i - 2) * 1.5; g.tube("pale", [Vector3(0, 0.2, z), Vector3(s * 0.75, h * 0.55, z), Vector3(s * 0.7, h, z + 0.05), Vector3(s * 0.25, h * 1.12, z + 0.1)], [0.075, 0.065, 0.05, 0.01], 5, 2, Color(0.96, 0.9, 0.76))
+			g.ball("pale", Vector3(0.1, 0.3, -2.25), Vector3(0.36, 0.3, 0.5), 5, 8, 0.05, v, 2.0, Color(0.96, 0.9, 0.76)); g.ball("white*black", Vector3(-0.14, 0.42, -2.48), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK); g.ball("white*black", Vector3(0.33, 0.42, -2.45), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK)
 		_: return false
 	return true
 
@@ -208,7 +208,7 @@ static func pool(d: Dictionary, land: Land, n: Node3D) -> void: # a ragged round
 	var R: float = POOLS[d.k] * d.s
 	var edge := func(a: float) -> float: return R * (0.86 + 0.10 * sin(a * 3.0 + d.rot * 5.0) + 0.07 * sin(a * 5.0 + d.rot * 11.0))
 	var at := func(a: float, f: float) -> Vector3:
-		var o := Vector3(cos(a), 0, sin(a)) * edge.call(a) * f
+		var o: Vector3 = Vector3(cos(a), 0, sin(a)) * edge.call(a) * f
 		return Vector3(o.x, land.y(d.p.x + o.x, d.p.z + o.z) - d.p.y + 0.035 + 0.05 * (1.0 - f), o.z)
 	for i in 18:
 		var a := TAU * i / 18

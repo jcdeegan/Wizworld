@@ -20,8 +20,8 @@ void fragment() {
 		ALBEDO = fogged(c * (1.05 + 0.10 * sin(TIME * 2.0 + p.x)), v_far * 0.55);
 	} else {
 		float a = atan(v_wp.z - MODEL_MATRIX[3].z, v_wp.x - MODEL_MATRIX[3].x); float r = v_f;
-		float rings = sin(r * 17.0 - TIME * 0.7 + a * 1.0 + vn(p * 2.0) * 2.5); c = vec3(0.70, 0.55, 0.34) * (0.82 + 0.07 * step(0.25, rings) + 0.10 * vn(p * 5.0));
-		c = mix(c, vec3(0.52, 0.39, 0.23), 0.45 * (1.0 - r)); if (hash(p) < smoothstep(0.80, 1.0, r)) discard;
+		float rings = sin(r * 17.0 - TIME * 0.7 + a * 1.0 + vn(p * 2.0) * 2.5); c = vec3(0.80, 0.68, 0.47) * (0.80 + 0.07 * step(0.25, rings) + 0.10 * vn(p * 5.0));
+		c = mix(c, vec3(0.60, 0.48, 0.31), 0.5 * (1.0 - r)); if (hash(p) < smoothstep(0.80, 1.0, r)) discard;
 		ALBEDO = fogged(c * (v_light + lamps(v_wp, v_n)), v_far);
 	}
 }
