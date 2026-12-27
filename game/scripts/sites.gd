@@ -28,6 +28,7 @@ func _exit_tree() -> void:
 
 # ---------- plans ----------
 static func plan(c: Vector2i, sd: int, me: Array, near: Array, bio: Biomes) -> Dictionary: # safe on another thread
+	if me[1] == Biomes.HELL: return {} if c != bio.hell else {"cell": c, "kind": "tyranny", "p": Vector3(bio.pit.x, 0, bio.pit.y), "yaw": bio.pit_yaw, "seed": hash([sd, c, 41]), "half": Vector2(35, 52), "on": "land"}
 	if not Relics.WHERE.has(me[1]): return {}
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([sd, c, 40])
@@ -161,6 +162,7 @@ static func make(q: Dictionary, known: Dictionary, home: PackedFloat32Array, bio
 	elif q.on != "water":
 		base = -1e9
 		var n := Vector2i(ceili(q.half.x), ceili(q.half.y))
+		if q.kind == "tyranny": base = Biomes.FLOOR + 0.12; n = Vector2i(-1, -1) # level, whatever you dug
 		for i in range(-n.x, n.x + 1):
 			for j in range(-n.y, n.y + 1):
 				var p: Vector2 = out.call(i, j)
@@ -180,9 +182,15 @@ func finish_works(c: Vector2i) -> void:
 	var afloat: bool = q.on == "water"
 	var n: PhysicsBody3D = AnimatableBody3D.new() if afloat else StaticBody3D.new()
 	n.collision_layer = 4; n.collision_mask = 0; n.set_meta("site", c)
-	var cs := CollisionShape3D.new()
-	cs.shape = ConcavePolygonShape3D.new(); cs.shape.backface_collision = true; cs.shape.set_faces(w.g.skin); n.add_child(cs)
-	Kit.show_mesh(Geo.finish(box[1]), n)
+	if w.g.skin.size() < 40000:
+		var cs := CollisionShape3D.new()
+		cs.shape = ConcavePolygonShape3D.new(); cs.shape.backface_collision = true; cs.shape.set_faces(w.g.skin); n.add_child(cs)
+		Kit.show_mesh(Geo.finish(box[1]), n)
+	else: # a whole castle: a piece a frame, so that nobody notices it being put up
+		for i in range(0, w.g.skin.size(), 9000): bit_by_bit.append([n, func() -> void:
+			var sb := StaticBody3D.new(); sb.collision_layer = 4; sb.collision_mask = 0; sb.set_meta("site", c)
+			var cs := CollisionShape3D.new(); cs.shape = ConcavePolygonShape3D.new(); cs.shape.backface_collision = true; cs.shape.set_faces(w.g.skin.slice(i, mini(i + 9000, w.g.skin.size()))); sb.add_child(cs); n.add_child(sb)])
+		for k in box[1]: bit_by_bit.append([n, func() -> void: Kit.show_mesh(Geo.finish({k: box[1][k]}), n)])
 	var u := {"cell": c, "q": q, "w": w, "node": n, "afloat": afloat, "boat": not w.boat.is_empty(), "base": box[2], "lids": {}, "bits": {}, "gates": [], "oars": [], "xf": Transform3D(), "r": q.half.length()}
 	u.xf = Transform3D(Basis(Vector3.UP, q.yaw), Vector3(q.p.x, box[2], q.p.z))
 	up[c] = u
@@ -224,6 +232,10 @@ func finish_works(c: Vector2i) -> void:
 		seal.collision_layer = 8; seal.collision_mask = 0; seal.position = o[0]; seal.rotation.y = o[1]
 		var ss := CollisionShape3D.new()
 		ss.shape = bs.shape; ss.position = bs.position; seal.add_child(ss); n.add_child(seal)
+	for f in w.fires: var s := Kit.sprite("flame", f[1], 1.0); s.position = f[0]; s.visibility_range_end = 90.0; n.add_child(s)
+	for o in w.pools:
+		var sm := ShaderMaterial.new(); sm.shader = Ossify.POOL; sm.set_shader_parameter("hot", 1.0)
+		var pm := PlaneMesh.new(); pm.size = Vector2.ONE * o[1] * 2.0; pm.subdivide_width = 3; pm.subdivide_depth = 3; Kit.show_mesh(pm, n, o[0], 90.0).material_override = sm
 	for s in w.statues: # somebody carved you, a very long time ago
 		var who := Wizard.new()
 		n.add_child(who); who.position = s[0]; who.rotation.y = s[1]; who.scale = Vector3.ONE * s[2]
@@ -247,9 +259,15 @@ func arrive(p: Vector3) -> void: # after a jump: everything close must already b
 		if fresh and up.has(c) and not up[c].afloat and main.player and covers(up[c].q, p.x, p.z, 0.5): # it was not here when you last stood on this spot
 			var o: Vector3 = up[c].xf * Vector3(0, 0, up[c].q.half.y + 7.0)
 			main.player.position = Vector3(o.x, maxf(land.y(o.x, o.z), -0.9) + 0.2, o.z)
+	while bit_by_bit: one_bit()
 
+var bit_by_bit := [] # [whose, what to do]
+func one_bit() -> void:
+	var q: Array = bit_by_bit.pop_front()
+	if is_instance_valid(q[0]): q[1].call()
 func step(p: Vector3) -> void:
 	var t0 := Time.get_ticks_usec()
+	if bit_by_bit: one_bit()
 	for c in jobs.keys():
 		if WorkerThreadPool.is_task_completed(jobs[c][0]): got_plan(c); break
 	for c in works.keys():
@@ -263,7 +281,7 @@ func step(p: Vector3) -> void:
 			if d < NEAR and works.is_empty(): start_works(c)
 			elif d > FAR and up.has(c) and c != riding: take_away(c)
 			if d < 5.0 and up.has(c) and main.mode == "play" and not state[c].has("found"):
-				state[c].found = true; main.fanfare("s_star", "gold", Relics.KINDS[plans[c].kind][0], "Whoever left this is long gone")
+				state[c].found = true; main.fanfare("s_star", "gold", Relics.KINDS[plans[c].kind][0], "Whoever left this is long gone" if plans[c].kind != "tyranny" else "Somebody is home")
 	worst = maxi(worst, Time.get_ticks_usec() - t0)
 
 # ---------- afloat ----------
@@ -286,6 +304,12 @@ func shallow(u: Dictionary, p: Vector3, yaw: float) -> float: # how far any part
 		worst_ = maxf(worst_, land.y(q.x, q.z) + LOW[u.q.kind] + 0.25)
 		if land.frozen(q.x, q.z): worst_ = maxf(worst_, 1.0)
 	return worst_
+func burns(p: Vector3) -> bool: # in one of the troughs
+	for u in up.values():
+		if u.w.pools.is_empty(): continue
+		var v: Vector3 = u.xf.affine_inverse() * p
+		for o in u.w.pools: if absf(v.x - o[0].x) < o[1] and absf(v.z - o[0].z) < o[1] and absf(v.y - o[0].y) < 0.5: return true
+	return false
 func bumps(u: Dictionary, way: Vector3) -> bool: # another boat, a tower, your own wall
 	var s := get_world_3d().direct_space_state
 	for x in [-0.8, 0.0, 0.8]:

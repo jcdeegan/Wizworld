@@ -21,7 +21,7 @@ const MORE := { # what comes out, how many, what goes in
 		["farglass", 1, {"lensglass": 2, "bone": 1}], ["softshutter", 1, {"lensglass": 1, "blackmane": 1}]]}
 const SPANS := {"woodspan": 8.0, "steelspan": 40.0} # how far each can reach
 const MODELS := ["woodbench", "stonecutter", "hobbytable", "camerabench", "forge", "swordrack", "steellamp", "steelgate", "steelchair", "bookshelf", "birdhouse", "wardrobe", "grandbed", "longtable", "throne"]
-const SWORDS := {"steelsword": 26.0, "embersword": 32.0, "frostsword": 24.0, "stormsword": 26.0}
+const SWORDS := {"steelsword": 26.0, "embersword": 32.0, "frostsword": 24.0, "stormsword": 26.0, "tyranthorn": 40.0}
 var main: Node
 var at_ := {} # the station you are standing at
 var kind := "woodbench"
@@ -316,6 +316,13 @@ func press(id: String, m := Vector2.ZERO) -> void:
 func tool(g: Geo, k: String) -> Vector3: # the thing itself. Returns where its far end is
 	var steel := Color(0.72, 0.78, 0.9)
 	match k:
+		"tyranthorn": # one of his own horns, on a grip far too good for it
+			var H := Color(0.62, 0.2, 0.2)
+			g.tube("bark", [Vector3(0, -0.02, 0), Vector3(0.0, 0.24, 0), Vector3(0.05, 0.5, 0), Vector3(0.17, 0.76, 0)], [0.085, 0.082, 0.064, 0.034], 8, 2, H); g.tube("bark", [Vector3(0.17, 0.76, 0), Vector3(0.36, 0.98, 0)], [0.034, 0.002], 8, 1, Color(0.2, 0.1, 0.12))
+			for i in 4: g.tube("ember*glow", [Vector3(0.0 + i * i * 0.006, 0.1 + i * 0.13, 0), Vector3(0.002 + i * i * 0.006, 0.125 + i * 0.13, 0)], [0.09 - i * 0.008, 0.088 - i * 0.008], 8, 1, Color(1.3, 0.6, 0.25))
+			g.box("pale", Vector3(0, -0.045, 0), Vector3(0.28, 0.05, 0.07), Vector3.ZERO, Color(0.95, 0.68, 0.3)); for s in [-1.0, 1.0]: g.tube("grosstooth", [Vector3(s * 0.13, -0.03, 0), Vector3(s * 0.17, 0.09, 0)], [0.028, 0.002], 5)
+			g.tube("bark", [Vector3(0, -0.06, 0), Vector3(0, -0.35, 0)], [0.028, 0.024], 6, 2, Color(0.4, 0.22, 0.24)); g.ball("pale", Vector3(0, -0.39, 0), Vector3(0.05, 0.05, 0.05), 4, 7, 0, 1, 1, Color(1.0, 0.8, 0.3))
+			return Vector3(0.36, 0.98, 0)
 		"steelsword", "embersword", "frostsword", "stormsword":
 			var c: Color = {"steelsword": steel, "embersword": Color(1.0, 0.5, 0.3), "frostsword": Color(0.55, 0.88, 1.0), "stormsword": Color(0.7, 0.62, 1.0)}[k]
 			var m := "pale" if k == "steelsword" else "pale*glow"
@@ -441,7 +448,7 @@ func fly(s: Dictionary, dt: float) -> void:
 			for w in main.foes(): # beasts have no walls of their own, so measure how close it passes
 				if w in s.hit: continue
 				var q := Geometry3D.get_closest_point_to_segment(w.mid(), p, to)
-				if q.distance_to(w.mid()) < (w.SIZE[w.kind] * 0.75 if w is Beast else 0.8) + 0.15:
+				if q.distance_to(w.mid()) < (w.SIZE[w.kind] * 0.75 if w is Beast else (w.fat if w is Fiend else 0.8)) + 0.15:
 					n.global_position = q; strike_with(s, w)
 					if s.k == "homespear": s.state = "back"; return
 					if s.get("free", false): drop_shot(s); return
@@ -489,15 +496,19 @@ func swing(k: String) -> void: # everything in front of you, not only what you p
 	var hits := []
 	for w in main.foes():
 		var to: Vector3 = w.mid() - c.global_position
-		var fat: float = w.SIZE[w.kind] if w is Beast else 1.0
+		var fat: float = w.SIZE[w.kind] if w is Beast else (w.fat if w is Fiend else 1.0)
 		if to.length() - fat > 2.7 or to.normalized().dot(f) < 0.55 and to.length() > fat + 0.6 or main.ray(c.global_position, w.mid(), 1 | 4): continue
 		hits.append(w)
 	Kit.sfx("gust" if hits.is_empty() else "whack", -8 if hits.is_empty() else 0, 1.7 if hits.is_empty() else 1.3)
 	for w in hits:
 		w.hurt(n)
-		if k == "embersword":
+		if k == "embersword" or k == "tyranthorn":
 			burn(w)
 		if k == "frostsword" and is_instance_valid(w) and w.alive: main.arts.hold(w, 1.4, true); main.magic.burst(w.mid(), Color(0.7, 0.92, 1), 10, 3)
+	if k == "tyranthorn" and not main.player.is_on_floor() and not main.player.wet and main.hobby.now - last_bolt > 1.6: # down it comes, with a ring of his fire
+		last_bolt = main.hobby.now; var p: Vector3 = main.player.position - main.player.basis.z * 1.6; Kit.sfx("ember", 3, 0.5); main.player.shake = 0.3
+		for i in 22: main.magic.burst(p + Vector3(cos(i * 0.2856), 0.12, sin(i * 0.2856)) * 3.2, Color(1, 0.55, 0.2), 1, 2.5, "flame", 0.6)
+		for w in main.arts.foes(p, 4.2): w.hurt(18 * main.might()); if is_instance_valid(w) and w.alive: burn(w)
 	if k == "stormsword" and hits and main.hobby.now - last_bolt > 3.0 and is_instance_valid(hits[0]): last_bolt = main.hobby.now; main.arts.strike(hits[0].mid(), 22, 2.6)
 	if hits.is_empty(): # it cuts plants down as you would expect
 		var h: Dictionary = main.aim(3.2, 2 | 4)

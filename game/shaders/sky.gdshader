@@ -8,6 +8,10 @@ uniform float clouds = 0.0;
 uniform float bow = 0.0;
 uniform vec3 bow_at = vec3(1.0, 0.0, 0.0);
 uniform float dawn = 0.0;
+uniform float hell = 0.0; // you are standing in it
+uniform float burn = 0.0; // it burns over there
+uniform vec3 burn_at = vec3(1.0, 0.0, 0.0);
+uniform float burn_wide = 0.2;
 uniform float star_t = 9.0;
 uniform float star_a = 0.0;
 varying vec3 v_d;
@@ -31,6 +35,17 @@ void fragment() {
 		vec3 a = normalize(vec3(cos(star_a), 0.75, sin(star_a))); vec3 m = normalize(vec3(-sin(star_a), -0.55, cos(star_a))); vec3 q2 = d - a - m * star_t * 0.75; float along = dot(q2, m);
 		if (along < 0.0 && along > -0.22 && length(q2 - m * along) < 0.0035 * (1.0 + along * 4.0)) c += vec3(0.9, 0.95, 1.0) * (1.0 + along * 4.4) * (1.0 - star_t);
 	}
+	if (burn > 0.01) { // a red glow over the edge of the land, and one crooked column of smoke
+		vec2 f = normalize(d.xz + vec2(0.0001)); float side = f.x * burn_at.z - f.y * burn_at.x; float on = step(0.0, dot(f, burn_at.xz));
+		float glow = on * exp(-side * side / (burn_wide * burn_wide) * 2.2) * exp(-h / (0.05 + burn_wide * 0.38)); glow *= 0.82 + 0.18 * vn(vec2(side * 9.0, TIME * 0.8)); glow = floor(glow * 9.0 + 0.5) / 9.0;
+		c = mix(c, mix(vec3(0.62, 0.09, 0.04), vec3(1.0, 0.45, 0.12), glow), glow * burn * 0.95);
+		float bend = side + (vn(vec2(h * 7.0 - TIME * 0.05, 2.0)) - 0.5) * (0.03 + h * 0.18); float smoke = on * (1.0 - smoothstep(0.5, 1.0, abs(bend) / (0.012 + burn_wide * 0.10 + h * 0.16))) * (1.0 - smoothstep(0.18, 0.62, h));
+		c = mix(c, vec3(0.07, 0.03, 0.035), floor(smoke * 4.0 + 0.5) / 4.0 * min(burn * 1.4, 0.9) * (0.7 + 0.3 * vn(vec2(side * 30.0, h * 22.0 - TIME * 0.5))));
+	}
+	if (hell > 0.01) { // a lid of black smoke, lit from underneath
+		vec2 z = d.xz / (h + 0.16) * 0.9; float v = vn(z * 1.3 + TIME * 0.03) * 0.55 + vn(z * 3.1 - TIME * 0.05) * 0.3 + vn(z * 6.7) * 0.15; v = floor(v * 8.0) / 8.0;
+		vec3 lid = mix(vec3(0.62, 0.13, 0.045), vec3(0.05, 0.012, 0.018), smoothstep(0.28, 0.62, v)); lid = mix(fog_color.rgb, lid, smoothstep(0.02, 0.3, h)); c = mix(c, lid, hell);
+	}
 	float s = dot(d, normalize(sun_dir));
 	if (bow > 0.01) { // the real shape: 42 degrees round the point across from the sun, a fainter one outside it the other way about, dark between, light within
 		float g = acos(clamp(dot(d, bow_at), -1.0, 1.0)); float thin = smoothstep(0.004, 0.05, d.y) * bow * (0.8 + 0.2 * vn(vec2(g * 3.0 + d.x * 5.0, d.y * 7.0 + TIME * 0.04)));
@@ -39,7 +54,8 @@ void fragment() {
 		float w1 = 1.0 - smoothstep(0.55, 1.35, abs(x)); float w2 = 1.0 - smoothstep(0.4, 1.4, abs(y)); vec3 one = band(clamp(0.5 - x * 0.46, 0.0, 1.0)); vec3 two = band(clamp(0.5 + y * 0.46, 0.0, 1.0));
 		c = mix(c, c * 0.45 + one * 0.66, w1 * 0.62 * thin); c = mix(c, c * 0.6 + two * 0.5, w2 * 0.24 * thin);
 	}
-	if (night < 0.5) c = mix(c, vec3(1.0, 0.93, 0.72), step(0.9975, s) + smoothstep(0.96, 1.0, s) * 0.35);
+	if (hell > 0.5) { }
+	else if (night < 0.5) c = mix(c, vec3(1.0, 0.93, 0.72), step(0.9975, s) + smoothstep(0.96, 1.0, s) * 0.35);
 	else { // the moon is a little too big, and so are the marks on it
 		vec3 f = normalize(sun_dir); vec3 r = normalize(cross(f, vec3(0.0, 1.0, 0.0))); vec2 p = vec2(dot(d, r), dot(d, cross(r, f))) / 0.16;
 		if (s > 0.0 && length(p) < 1.0) { c = vec3(0.86, 0.84, 0.74); if (length(p - vec2(-0.3, 0.25)) < 0.24 || length(p - vec2(0.35, 0.2)) < 0.2 || length(p - vec2(0.05, -0.4)) < 0.3) c *= 0.8; }

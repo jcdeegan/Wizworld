@@ -89,7 +89,7 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - GUI (December 27, 2026): hud.gd draws what you see while playing and has the building blocks (pane, hole, veil, box_, tile, btn, pill, meter, keycap, hints, scroll). pages.gd draws the pages and the tabs. show.gd makes 3D views, small stills and the acted spell scenes. panel.gdshader draws all glass panels behind everything else, 16 at most. tools/gui.py paints buttons and cards: run it after textures.py. Things on show stand at y 4200, where solid.gdshader lights them like a studio. Do not read v_wp in corner_light: it runs before v_wp is set and breaks the ground. JC wants it to feel like Spore, with a little RuneScape and Wizard101, and everything obvious.
 
 ## Playing together (December 27, 2026)
-- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO whenever a message or the world changes shape.
+- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 2) whenever a message or the world changes shape.
 - Pieces and things are compared five times a second (scan) and only changes are sent, so building code does not have to announce anything. A new field on a thing must be added to Build.pack_thing AND Net.thing_hash. Plants, land, drops and deaths are told by small hooks (nature.told, land.told, new_drop, dead).
 - net.quiet is true while something from somebody else is put in: hooks must stay silent then.
 - Each beast is run by one computer (far = false there). Before you change a beast in any way, call main.net.take_over(beast). Everything the others must know about it goes in Beast.facts() and learn_facts(). Same idea for the Demon (take_demon).
@@ -99,3 +99,11 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - What is personal is in Net.OWN, everything else in a save belongs to the world. A guest never writes a save file: their things go to the host every 15 seconds and when they leave.
 - Spell groups hold at most 14 (the wheel), and the wheel has seven slices now.
 - Tests: duo1 with duo2 and duo3 with duo4 are pairs, always run both of a pair. together is the screens. Tests never touch the router. In a test, write files with leave_(): a file opened inline stays open until the function ends.
+
+## Ossify, Hell and the Demon Castle (December 27, 2026)
+- biomes.gd: HELL is one place of five cells (bio.hell is the middle, bio.pit its position, bio.pit_yaw the way the castle faces). It is saved. Older worlds get one when they load, at least 750 m from every place they have used (main.known_places). Lava is any land at Biomes.LAVA, sites.burns() is lava inside the castle.
+- tyranny.gd: the castle. deal() hands out the rooms from the world's seed (5 x 4 patches, every room reachable: hell3 checks 300 of them), corner() furnishes a quarter of a room by theme, hall() is the throne room and always the same. Works has fires, pools, guards and plan for it. Big buildings are put up a piece a frame (sites.bit_by_bit).
+- ossibody.gd is only his model and pose (hand_at, high). OssiBody.figure() is him in one piece, for statues. spiral.gdshader is the eyes.
+- ossify.gd is the fight. Everything in it is measured from the middle of the castle. One computer runs him (keeper), says where he is ten times a second ("oss") and announces every attack ("ossact"), which every computer then plays by itself. Each player is only ever hurt by their own computer. If the keeper leaves or falls, the next one carries on.
+- fiend.gd: anything of his you can hit. It extends Demon, so spells and weapons already know what to do. Ask f.fat for its size.
+- Test parts: ossi hell1 to hell6, hell7 with SAVE= (an older world), and duo5 with duo6.

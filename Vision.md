@@ -271,7 +271,7 @@ JC wants to play with others, with PvP, and more spells to go with it. Agreed or
 - Dueling spells: Backfire, Fumble, Snare, Decoy, Switch Places. The first duel teaches them. Alone they come from being hit a lot, wriggling free, quicksand, your own statue and Shadowstep.
 - OPEN: from different homes it only works when the host's router opens a door by itself (UPnP) and their internet company gives them a real address. Never tried between two homes. Steam would solve this for everybody.
 
-## Boss: Ossify (JC, December 27, 2026). To be built right after the new GUI
+## Boss: Ossify (JC, December 27, 2026). Built
 JC's own drawing is `drawings/ossify.jpg`. **Base the 3D model on it.** JC's notes on the page:
 - Scaly, red, infinite spiral eyes, devil horns, walks on arms, yellow gross teeth, tiny legs
 - Powerful demon. Can use demons as minions. Spawns in the Demon Castle
@@ -282,6 +282,17 @@ JC's answers (December 27, 2026):
 - He drops a powerful weapon and a spell.
 - The Demon Castle is in the **Hell biome**, a fiery hellscape. It is like a castle, but of bright red bricks, with a throne, and it feels like a super evil dictatorship.
 - **Ossify is the first boss. Medusa comes after him.**
-- SUGGESTED, JC asked Claude for an idea and has not approved it yet: he is strong because he walks on his arms, so you go for the arms. Hit a planted hand until it gives out, he drops onto his tiny legs, and while he is down you hit the spiral eyes. Every time he gets up he is angrier and calls a bigger horde.
-- OPEN: what the weapon and the spell are, how you find or enter Hell.
-Order now: Ossify with the Hell biome and the Demon Castle, first-game guide, then the rest (multiplayer and PvP came first after all, and are built).
+- JC, December 27, 2026: the Demon Castle is made of **procedurally generated rooms**.
+**Built December 27, 2026.** JC said "start Ossify" without answering the open questions, so everything below is SUGGESTED until JC has seen it:
+- How you beat him: he stands on his hands. Hit a hand while it is on the floor, double while it is stuck after a slam. When one gives out he drops onto his tiny legs and you can hit his eyes. Three times, each angrier.
+- His attacks: a hand slam with a ring of fire to jump over, fireballs, a sweep of fire breath that pillars stop, fire rain, and hordes of little demons.
+- What he drops: the Tyrant's Horn (a heavy burning sword, jump and swing for a ring of fire) and Little Horde (three little demons fight for you). Everybody who was there gets both.
+- How you find him: Hell lies at least a kilometre out. A red glow and smoke on the horizon show the way, and one road crosses the lava.
+- If he beats you, you wake outside his gate with everything you carried. After you beat him, 3 Demon Ash in the bowl before the throne calls him back.
+- The rooms: gatehall, barracks, cells, statue gallery, treasury, office, rally hall, feast hall, furnaces, yard and armoury, in a different order and size in every world. The throne room is always last.
+Order now: the spell to reach another player and the Mullet Eagle (see the end of this file), first-game guide, then the rest.
+
+## JC's next wishes (December 27, 2026, while Ossify was being built)
+- The Demon Castle is made of **procedurally generated rooms**.
+- **A spell that teleports you to another player.** To be built after Ossify.
+- **Mullet Eagle**: a bald eagle with a mullet, kind of silly, attacks with its talons. To be built after Ossify. OPEN: which land it lives in, whether it can be tamed, its favorite food, what it teaches.

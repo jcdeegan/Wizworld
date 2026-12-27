@@ -61,7 +61,7 @@ func tool_model(k: String) -> Array: # the thing itself, and where its far end i
 		"sketchbook":
 			g.box("bark", Vector3(-0.12, 0.12, -0.02), Vector3(0.34, 0.44, 0.03), Vector3(-0.35, 0.15, 0), Color(1.5, 0.95, 0.75)); g.box("white", Vector3(-0.12, 0.125, 0.002), Vector3(0.3, 0.4, 0.02), Vector3(-0.35, 0.15, 0), Color(0.95, 0.88, 0.72))
 			g.tube("white", [Vector3(0.0, 0.0, 0.07), Vector3(0.09, 0.2, 0.09)], [0.004, 0.014], 5, 1, Color(0.9, 0.66, 0.25))
-		"steelsword", "embersword", "frostsword", "stormsword", "steelhammer", "steelrake", "bow", "fairybow", "spear", "homespear", "sharkspear", "glider": tip = main.craft.tool(g, k)
+		"steelsword", "embersword", "frostsword", "stormsword", "tyranthorn", "steelhammer", "steelrake", "bow", "fairybow", "spear", "homespear", "sharkspear", "glider": tip = main.craft.tool(g, k)
 		"camera": tip = main.photo.hold(g)
 		"frame": Photo.frame_model(g); tip = Vector3(0, 0.36, 0)
 		"woodspan", "steelspan":
@@ -124,7 +124,7 @@ func use(k: String) -> void:
 	match k:
 		"rake", "rainrake", "fairyrake", "vinerake": rake(k, reach_point())
 		"steelrake": rake(k, reach_point(), 4.6)
-		"steelsword", "embersword", "frostsword", "stormsword": main.craft.swing(k)
+		"steelsword", "embersword", "frostsword", "stormsword", "tyranthorn": main.craft.swing(k)
 		"hammer", "stormhammer", "quakehammer", "steelhammer", "greedhammer": hammer(k)
 		"wrench", "moonwrench": wrench(k)
 func reach_point() -> Vector3:

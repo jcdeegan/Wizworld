@@ -18,6 +18,7 @@ var nature: Nature
 var build: Build
 var magic: Magic
 var demon: Demon
+var ossify: Ossify
 var herd: Herd
 var sites: Sites
 var grab := {} # what has hold of you, and how far out you are
@@ -118,7 +119,7 @@ func _ready() -> void:
 	front.layer = 1; add_child(front)
 	hud = Hud.new(); hud.main = self; notes.main = self
 	front.add_child(notes); front.add_child(hud); add_child(passing); net.main = self; add_child(net)
-	for n in ["day", "night", "fire", "music_day", "music_night"]:
+	for n in ["day", "night", "fire", "music_day", "music_night", "music_boss"]:
 		var a := AudioStreamPlayer.new()
 		var s: AudioStreamWAV = load("res://sound/%s.wav" % n)
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD; s.loop_end = int(s.get_length() * s.mix_rate)
@@ -193,9 +194,9 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	world = Node3D.new(); view.add_child(world)
 	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
 	notes.pages = {}; notes.spread = 0; notes.caret = {}
-	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
+	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
 	nature.told = net.prop; land.told = net.corner; nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
-	for n in [land, nature, build, magic, arts, demon, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
+	for n in [land, nature, build, magic, arts, demon, ossify, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
 	salon = Salon.new(); salon.main = self; salon.visible = false; world.add_child(salon)
 	cine.far = 700; cine.fov = 60
 	var ball := SphereMesh.new()
@@ -206,6 +207,8 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	sky = Kit.show_mesh(ball, world)
 	world.add_child(living); world.add_child(lucky)
 	land.bio.dry = 0.0 if not s else s.get("dry", known_land(s))
+	if s.has("hell"): land.bio.hell = s.hell
+	elif s: land.bio.used = known_places(s) # an older world: well away from everything you have touched
 	land.build(sd, not s or s.has("wide")) # worlds from before December 27, 2026 keep their island, with sea round it
 	seen = s.get("seen", {}); biome = -1
 	nature.populate(sd)
@@ -233,6 +236,14 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	if title: mode = "title"; cine.current = true
 	else: play()
 
+func known_places(s: Dictionary) -> Array:
+	var l := {Vector2i.ZERO: true, Vector2i(Vector2(s.pos.x, s.pos.z) / 50.0): true}
+	if s.home != Vector3.INF: l[Vector2i(Vector2(s.home.x, s.home.z) / 50.0)] = true
+	for p in s.build.get("pieces", []): if p.a.size() > 0: l[Vector2i(Vector2(p.a[0].x, p.a[0].z) / 50.0)] = true
+	for p in s.build.get("things", []): var v: Variant = p[1] if p is Array else p.get("p"); if v is Vector3: l[Vector2i(Vector2(v.x, v.z) / 50.0)] = true
+	for k in ["lost", "loose", "bare"]: for id in s.nature.get(k, {}): if id is Vector3i: l[Vector2i(Land.tile_mid(Vector2i(id.x, id.y)) / 50.0)] = true
+	for c in s.get("sites", {}): if c is Vector2i and absi(c.x) < 9999: l[Vector2i(Vector2(c) * Biomes.CELL / 50.0)] = true
+	return l.keys().map(func(v): return Vector2(v) * 50.0)
 func known_land(s: Dictionary) -> float: # how far out an older world has been used. Deserts start well past that
 	var far: float = Vector2(s.pos.x, s.pos.z).length()
 	if s.home != Vector3.INF: far = maxf(far, Vector2(s.home.x, s.home.z).length())
@@ -240,6 +251,7 @@ func known_land(s: Dictionary) -> float: # how far out an older world has been u
 		if p.a.size() > 0: far = maxf(far, Vector2(p.a[0].x, p.a[0].z).length())
 	for k in ["lost", "loose", "bare"]:
 		for id in s.nature.get(k, {}): if id is Vector3i: far = maxf(far, Land.tile_mid(Vector2i(id.x, id.y)).length())
+	for c in s.get("sites", {}): if c is Vector2i and absi(c.x) < 9999: far = maxf(far, (Vector2(c) * Biomes.CELL).length())
 	return maxf(far, 1.0)
 func save() -> void:
 	if mode == "title" or not world: return
@@ -253,7 +265,7 @@ func everything() -> Dictionary: # the world and you
 	var kept := bag
 	bag = bag.duplicate(); craft.call_home() # arrows still lying about are saved as if you had picked them up
 	var all := {"seed": sd, "seen": seen, "clock": clock, "days": days, "hp": maxf(hp, 20), "bag": bag, "slots": slots, "sel": sel, "found": found, "home": home, "tips": tips, "pos": player.position, "yaw": player.yaw, "notes": notes.pages,
-		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}).merged({"guests": net.guests} if net.guests else {}).merged({"foreign": photo.foreign} if photo.foreign else {})
+		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry, "hell": land.bio.hell}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}).merged({"guests": net.guests} if net.guests else {}).merged({"foreign": photo.foreign} if photo.foreign else {})
 	bag = kept
 	return all
 func stopped() -> bool: return mode == "title" or mode in ["menu", "wizard"] and not net.on # nobody can stop a world with two in it
@@ -363,9 +375,9 @@ func struck(far: float) -> Node3D: # the nearest creature you are pointing at, i
 	var near := (c.distance_to(wall.position) if wall else far) + 0.6
 	for f in foes():
 		var d: float = c.distance_to(f.mid())
-		if d - (f.SIZE[f.kind] if f is Beast else 1.0) < near and f.hit_by(player.cam, far): best = f; near = d
+		if d - (f.SIZE[f.kind] if f is Beast else (f.fat if f is Fiend else 1.0)) < near and f.hit_by(player.cam, far): best = f; near = d
 	return best
-func foes() -> Array: return ([demon] if demon.alive else []) + net.rivals() + herd.all.filter(func(b): return b.alive and not b.tame and b != mount)
+func foes() -> Array: return ([demon] if demon.alive else []) + ossify.targets() + net.rivals() + herd.all.filter(func(b): return b.alive and not b.tame and b != mount)
 # ---------- held, and riding ----------
 func seize(b: Wild) -> void: # it has you
 	if grab or mode == "dead" or sites.riding != Sites.NONE: return
@@ -503,9 +515,10 @@ func die() -> void:
 func come_back() -> void:
 	hp = 100; fighting = 0
 	if not demon.far: demon.alive = false; demon.visible = false; demon.next = 40
-	land_at(home_at() if home != Vector3.INF else Vector3(0, land.y(0, 0) + 0.2, 0))
+	var out := ossify.thrown and ossify.on; var gate := ossify.global_transform * Vector3(0, 0.4, 74); ossify.thrown = false
+	land_at(gate if out else (home_at() if home != Vector3.INF else Vector3(0, land.y(0, 0) + 0.2, 0)))
 	cine.fov = 60; player.cam.current = true; player.staff.visible = true; play(); black = 0.0
-	say("You wake up. Everything you carried is still here")
+	say("You wake up. Everything you carried is still here" if not out else "He had you thrown out. Everything you carried is still here")
 func fade(to: float, s: float) -> void:
 	var t := create_tween()
 	t.tween_property(self, "black", to, s); await t.finished
@@ -533,7 +546,7 @@ func check_safe() -> void: # solid walls all the way round, and something overhe
 	var roof := 0
 	for o in [Vector3.ZERO, Vector3(0.7, 0, 0.7), Vector3(-0.7, 0, 0.7), Vector3(0.7, 0, -0.7), Vector3(-0.7, 0, -0.7)]:
 		if ray(e, e + o + Vector3(0, 16, 0), 4): roof += 1
-	safe = walls >= 19 and roof >= 4
+	safe = walls >= 19 and roof >= 4 and not ossify.inside() # his house is nobody's shelter
 	if safe: magic.deed("home")
 
 # ---------- cauldron ----------
@@ -905,6 +918,7 @@ func key(e: InputEventKey) -> void:
 func interact() -> void:
 	if not target: return
 	match target.what:
+		"bowl": ossify.call_back()
 		"prop":
 			if target.d.k == "moonbell" and not is_night(): say("It is shut tight. Maybe at night"); return
 			harvest(target.d)
@@ -949,6 +963,8 @@ func seek() -> void: # what would E do right now?
 	if net.on: target = net.seek(c, f)
 	if target: return
 	if h and h.collider.has_meta("thing") and h.collider.get_meta("thing").has("box") and sites.riding == Sites.NONE: target = {"what": "box", "d": h.collider.get_meta("thing"), "say": "Open " + Kit.ITEMS[h.collider.get_meta("thing").kind][0].to_lower()}; return
+	target = ossify.seek(c, f)
+	if target: return
 	target = sites.seek(c, f, h)
 	if target: return
 	if h and h.collider.has_meta("thing"):
@@ -1025,6 +1041,8 @@ func perils(dt: float) -> void: # lava, quicksand and thorns
 		player.sunk = move_toward(player.sunk, 0.0, dt * 1.2)
 		if in_ and in_.k == "lavapool" and sting <= 0:
 			sting = 0.6; damage(14); Kit.sfx("ember", 0, 0.8); Kit.sfx("hiss", -4); magic.burst(p + Vector3(0, 0.3, 0), Color(1, 0.5, 0.15), 14, 4.0, "spark", 0.2); player.velocity.y = 6.5; player.position.y += 0.08; say("Lava. Get off")
+	if (land.lava(p.x, p.z) and up < 0.5 or sites.burns(p)) and sting <= 0 and mode != "dead" and not grab and not feel("wing"):
+		sting = 0.6; damage(16); Kit.sfx("ember", 0, 0.8); Kit.sfx("hiss", -4); magic.burst(p + Vector3(0, 0.3, 0), Color(1, 0.5, 0.15), 14, 4.0, "spark", 0.2); player.velocity.y = 7.0; player.position.y += 0.08; say("Lava. Get off")
 	if sting <= 0 and up < 2.6 and mode != "dead":
 		for d in nature.near(p, 1.6):
 			if d.gone < 0 and Sprouts.SPINY.has(d.k) and Vector2(d.p.x - p.x, d.p.z - p.z).length() < Sprouts.SPINY[d.k] * d.s + 0.2:
@@ -1125,8 +1143,9 @@ func nature_returns() -> void:
 		if d.gone >= 0 and days - d.gone >= 3 and not Nature.FINDS.has(d.k) and net.clear_of(d.p, 50) and d.p.distance_to(player.position) > 50 and build.room_at(d.p) < 0: nature.bring(d)
 
 # How it feels to look at. By day like an old photograph, each land its own. At night like somewhere you should not be. SUGGESTED numbers
-const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0, 0.84), Color(0.95, 1.05, 0.84), Color(1.1, 1.02, 0.82), Color(1.06, 0.97, 0.86), Color(1.03, 0.92, 1.05), Color(1.1, 0.98, 0.84), Color(0.98, 1.0, 1.06), Color(0.95, 1.0, 1.08), Color(1.0, 1.0, 0.96), Color(1.04, 1.02, 0.84), Color(1.02, 1.04, 0.88), Color(0.96, 1.02, 1.04), Color(1.06, 1.04, 0.92), Color(1.12, 1.0, 0.8)]
-const HAZE := [0.8, 1.0, 0.9, 0.8, 1.0, 0.75, 0.9, 0.85, 1.0, 1.0, 0.85, 0.9, 0.85, 0.8, 1.0, 1.0]
+const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0, 0.84), Color(0.95, 1.05, 0.84), Color(1.1, 1.02, 0.82), Color(1.06, 0.97, 0.86), Color(1.03, 0.92, 1.05), Color(1.1, 0.98, 0.84), Color(0.98, 1.0, 1.06), Color(0.95, 1.0, 1.08), Color(1.0, 1.0, 0.96), Color(1.04, 1.02, 0.84), Color(1.02, 1.04, 0.88), Color(0.96, 1.02, 1.04), Color(1.06, 1.04, 0.92), Color(1.12, 1.0, 0.8), Color(1.08, 0.95, 0.9)]
+const HAZE := [0.8, 1.0, 0.9, 0.8, 1.0, 0.75, 0.9, 0.85, 1.0, 1.0, 0.85, 0.9, 0.85, 0.8, 1.0, 1.0, 0.5]
+var hot := 0.0 # how much of the light is Hell's own
 var past := [Color.WHITE, 0.0, 0.0] # colour, how much day, how much dread
 func mood(dt: float, at: int, night: bool) -> void:
 	var fear := 0.0
@@ -1149,6 +1168,13 @@ const KEYS := [ # time, fog, top of sky, sun, sky light, ground light, fog near,
 	[0.76, Color(0.82, 0.50, 0.34), Color(0.30, 0.25, 0.46), Color(1.0, 0.50, 0.26), Color(0.50, 0.42, 0.52), Color(0.32, 0.25, 0.28), 10.0, 92.0],
 	[0.83, Color(0.10, 0.105, 0.155), Color(0.03, 0.03, 0.10), Color(0.13, 0.15, 0.27), Color(0.18, 0.19, 0.31), Color(0.09, 0.08, 0.15), 6.0, 66.0],
 	[1.0, Color(0.085, 0.110, 0.140), Color(0.012, 0.018, 0.05), Color(0.13, 0.15, 0.27), Color(0.17, 0.19, 0.31), Color(0.08, 0.08, 0.14), 6.0, 62.0]]
+func hell_sky() -> void: # you can see it burning from a very long way off, more so at night
+	var to := land.bio.pit - Vector2(player.position.x, player.position.z)
+	var s: ShaderMaterial = sky.mesh.material
+	var far := to.length() - 330.0
+	var k := clampf(1.0 - far / 2600.0, 0.0, 1.0) * (1.0 - hot) * (1.0 if is_night() else 0.55) if mode not in ["title", "wizard"] else 0.0
+	s.set_shader_parameter("hell", hot); s.set_shader_parameter("burn", k); s.set_shader_parameter("burn_at", Vector3(to.x, 0, to.y).normalized()); s.set_shader_parameter("burn_wide", clampf(300.0 / maxf(far + 330.0, 1.0), 0.12, 0.9))
+	if k > 0.35 and is_night() and mode == "play" and not feel("eclipse") and living.sheltered() == false: tip("burning", "Far away, something is burning. It never goes out")
 func light(dt: float) -> void:
 	var i := 0
 	var clock: float = self.clock if mode != "wizard" else 0.5 # always good light for a mirror
@@ -1161,19 +1187,21 @@ func light(dt: float) -> void:
 	var ease_ := 1.0 - exp(-dt * 0.9) if mode != "wizard" else 1.0
 	if mode == "wizard": at = 0
 	air = [air[0].lerp(Biomes.AIR[at], ease_), lerpf(air[1], Biomes.SIGHT[at], ease_), air[2].lerp(Biomes.WATER[at], ease_), lerpf(air[3], Biomes.CLEAR[at], ease_)]
+	hot = lerpf(hot, 1.0 if at == Biomes.HELL else 0.0, ease_)
 	land.water.mesh.material.set_shader_parameter("tone", air[2]); land.water.mesh.material.set_shader_parameter("thick", air[3])
 	var sky_: Array = living.look if mode not in ["title", "wizard"] else Living.LOOK[""] # the weather
 	var lit_: Color = Color(1, 1, 1).lerp(Color(1.5, 1.6, 1.9), living.flash) if mode != "wizard" else Color.WHITE
 	var rs := RenderingServer
-	rs.global_shader_parameter_set("fog_color", a[1].lerp(b[1], f) * air[0] * sky_[0] * lit_); rs.global_shader_parameter_set("sun_color", a[3].lerp(b[3], f) * owl * sky_[2])
-	rs.global_shader_parameter_set("sky_light", a[4].lerp(b[4], f) * owl); rs.global_shader_parameter_set("ground_light", a[5].lerp(b[5], f) * owl)
-	rs.global_shader_parameter_set("fog_range", Vector2(lerpf(a[6], b[6], f), lerpf(a[7], b[7], f) * air[1] * sky_[1]) * (1.0 if owl == 1.0 else 1.3) * (0.45 if feel("eclipse") else 1.0))
+	rs.global_shader_parameter_set("fog_color", (a[1].lerp(b[1], f) * air[0] * sky_[0] * lit_).lerp(Color(0.40, 0.095, 0.05), hot)); rs.global_shader_parameter_set("sun_color", (a[3].lerp(b[3], f) * owl * sky_[2]).lerp(Color(0.70, 0.34, 0.20), hot))
+	rs.global_shader_parameter_set("sky_light", (a[4].lerp(b[4], f) * owl).lerp(Color(0.56, 0.36, 0.34), hot)); rs.global_shader_parameter_set("ground_light", (a[5].lerp(b[5], f) * owl).lerp(Color(0.72, 0.30, 0.14), hot)) # the same at noon and at midnight
+	rs.global_shader_parameter_set("fog_range", Vector2(lerpf(a[6], b[6], f), lerpf(lerpf(a[7], b[7], f) * air[1] * sky_[1], 108.0, hot)) * (1.0 if owl == 1.0 else 1.3) * (0.45 if feel("eclipse") else 1.0))
 	var n := is_night() and mode != "wizard"
 	mood(dt, at, n)
 	var ang := (fposmod(clock - 0.80, 1.0) / 0.41 if n else (clock - 0.21) / 0.59) * PI
 	sun_at = Vector3(cos(ang), maxf(sin(ang), 0.12) * 0.9, 0.42).normalized()
 	rs.global_shader_parameter_set("sun_dir", sun_at if mode != "wizard" else Vector3(0.45, 0.6, -0.75).normalized())
-	sky.mesh.material.set_shader_parameter("top", a[2].lerp(b[2], f) * air[0] * sky_[0] * lit_); sky.mesh.material.set_shader_parameter("night", 1.0 if n else 0.0)
+	hell_sky()
+	sky.mesh.material.set_shader_parameter("top", (a[2].lerp(b[2], f) * air[0] * sky_[0] * lit_).lerp(Color(0.055, 0.012, 0.02), hot)); sky.mesh.material.set_shader_parameter("night", 1.0 if n else 0.0)
 	if player.under and mode not in ["title", "wizard"]: # the sea closes over everything
 		var lit: float = a[1].lerp(b[1], f).get_luminance() * 1.4
 		var sea: Color = Color(0.08, 0.34, 0.40).lerp(Color(0.10, 0.52, 0.55), clampf((0.85 - air[3]) * 2.5, 0, 1)) * lit * air[2].lerp(Color.WHITE, 0.6)
@@ -1205,6 +1233,7 @@ func light(dt: float) -> void:
 	for z in herd.all:
 		if z is Wild and z.visible and z.alive and z.lamp(): ls.append(z.lamp())
 	if demon.alive: ls.append([demon.global_position - demon.global_basis.z * 1.2 + Vector3(0, 0.6, 0), Color(0.75, 0.10, 0.05), 5.5])
+	ls += ossify.lamps()
 	ls.sort_custom(func(x, y): return x[0].distance_squared_to(eye) < y[0].distance_squared_to(eye))
 	for k in 6:
 		var l: Array = ls[k] if k < ls.size() else [Vector3(0, -999, 0), Color.BLACK, 1.0]
@@ -1213,5 +1242,5 @@ func light(dt: float) -> void:
 	for t in build.things:
 		if t.kind in ["hearth", "campfire", "firebowl", "forge"]: fire = minf(fire, t.p.distance_to(eye))
 	var vol := linear_to_db(maxf(Kit.volume, 0.001))
-	var want := {"day": -50.0 if n else (-16.0 if safe else -9.0), "night": (-17.0 if safe else -7.0) if n else -50.0, "fire": -6.0 - fire * 2.2, "music_day": -50.0 if n or fighting > 0 else -15.0, "music_night": -50.0 if not n or fighting > 0 else -16.0}
+	var want := {"day": -50.0 if n else (-16.0 if safe else -9.0), "night": (-17.0 if safe else -7.0) if n else -50.0, "fire": -6.0 - fire * 2.2, "music_day": -50.0 if n or fighting > 0 else -15.0, "music_night": -50.0 if not n or fighting > 0 else -16.0, "music_boss": -9.0 if ossify.fighting() and ossify.in_hall(player.position) else -60.0}
 	for k in beds: beds[k].volume_db = move_toward(beds[k].volume_db, maxf(want[k] + vol, -60), dt * 14)

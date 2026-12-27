@@ -18,11 +18,12 @@ const GROWS := {
 	Biomes.POND: [["birch", 1.6, 1.0, 60, 6, 0.9], ["cattail", 24, -0.7, 1.2, 0, 1.0], ["clover", 16, 1, 60, 0, 1.0], ["dandelion", 9, 1, 60, 0, 1.0], ["burrow", 0.5, 1.2, 60, 4, 1.0]],
 	Biomes.TROPIC: [["bananatree", 2, 1.1, 60, 3.5, 0.9], ["seagrape", 3, 1, 60, 2.2, 1.0]],
 	Biomes.DESERT: [["cactus", 3.4, 1.0, 60, 5, 1.0], ["joshua", 0.8, 1.2, 60, 8, 1.0], ["acacia", 0.5, 1.2, 60, 10, 1.0], ["pricklypear", 3, 1, 60, 1.8, 1.0], ["barrelcactus", 5, 1, 60, 1.2, 1.0], ["agave", 5, 1, 60, 0.8, 1.0], ["sandrock", 1.7, 1, 60, 5, 1.0], ["ribs", 0.22, 1, 60, 6, 1.0],
-		["pebble", 4, 0.9, 60, 0, 1.0], ["drygrass", 16, 1, 60, 0, 1.0], ["bone", 0.7, 1, 60, 0, 1.0], ["burrow", 0.7, 1.2, 60, 4, 1.0], ["quicksand", 0.85, 1.2, 60, 6, 1.0], ["lavapool", 0.42, 1.4, 60, 7, 1.0]]}
+		["pebble", 4, 0.9, 60, 0, 1.0], ["drygrass", 16, 1, 60, 0, 1.0], ["bone", 0.7, 1, 60, 0, 1.0], ["burrow", 0.7, 1.2, 60, 4, 1.0], ["quicksand", 0.85, 1.2, 60, 6, 1.0], ["lavapool", 0.42, 1.4, 60, 7, 1.0]],
+	Biomes.HELL: [["charred", 3.2, 7.8, 60, 4, 1.0], ["spire", 2.6, 7.4, 60, 5, 1.0], ["ribs", 0.5, 7.8, 60, 6, 1.2], ["bone", 1.2, 7.6, 60, 0, 1.0], ["pebble", 3, 7.6, 60, 0, 1.0]]}
 const TREES := {"birch": [4, "wood", 5, 0.24], "maple": [6, "wood", 8, 0.4], "cypress": [7, "wood", 8, 0.75], "bananatree": [3, "fiber", 5, 0.24], "bamboo": [3, "wood", 4, 0.5], "spruce": [5, "wood", 6, 0.32], "snowspruce": [5, "wood", 6, 0.32], "snag": [3, "wood", 3, 0.3], "bigstump": [6, "wood", 7, 0.95],
-	"curlcap": [4, "mushroom", 5, 0.3], "shelfstump": [4, "mushroom", 4, 0.6], "beantree": [5, "greenbean", 7, 0.4], "cactus": [4, "fiber", 4, 0.36], "joshua": [5, "wood", 5, 0.32], "acacia": [6, "wood", 7, 0.32], "sandrock": [6, "stone", 6, 0.0], "ribs": [4, "bone", 5, 0.5]}
+	"curlcap": [4, "mushroom", 5, 0.3], "shelfstump": [4, "mushroom", 4, 0.6], "beantree": [5, "greenbean", 7, 0.4], "cactus": [4, "fiber", 4, 0.36], "joshua": [5, "wood", 5, 0.32], "acacia": [6, "wood", 7, 0.32], "sandrock": [6, "stone", 6, 0.0], "ribs": [4, "bone", 5, 0.5], "charred": [3, "charcoal", 3, 0.3], "spire": [6, "stone", 7, 0.0]}
 const PICK := {"pricklypear": ["cactusfruit", 2, "Pick cactus fruit"], "winterberry": ["berry", 3, "Pick winterberries"], "seagrape": ["berry", 2, "Pick sea grapes"], "sunflower": ["yellowflower", 1, "Pick sunflower"], "lavender": ["blueflower", 1, "Pick lavender"], "cattail": ["fiber", 1, "Cut cattails"], "orchid": ["redflower", 1, "Pick orchid"], "trillium": ["whiteflower", 1, "Pick trillium"], "driftwood": ["wood", 2, "Take driftwood"]}
-const FAR := {"cypress": 115.0, "maple": 110.0, "birch": 105.0, "acacia": 125.0, "cactus": 115.0, "joshua": 115.0, "ribs": 110.0, "bamboo": 100.0, "tallgrass": 46.0, "lavender": 44.0, "sunflower": 60.0, "dandelion": 26.0, "clover": 26.0, "drygrass": 44.0, "lavapool": 110.0, "quicksand": 60.0, "agave": 60.0, "barrelcactus": 60.0}
+const FAR := {"cypress": 115.0, "maple": 110.0, "birch": 105.0, "acacia": 125.0, "cactus": 115.0, "joshua": 115.0, "ribs": 110.0, "charred": 105.0, "spire": 115.0, "bamboo": 100.0, "tallgrass": 46.0, "lavender": 44.0, "sunflower": 60.0, "dandelion": 26.0, "clover": 26.0, "drygrass": 44.0, "lavapool": 110.0, "quicksand": 60.0, "agave": 60.0, "barrelcactus": 60.0}
 const POOLS := {"lavapool": 2.1, "quicksand": 2.3} # flat on the ground, laid out along it
 const SPINY := {"cactus": 0.62, "pricklypear": 0.75, "barrelcactus": 0.5, "agave": 0.55}
 static func round_(r: RandomNumberGenerator, i: int, n: int, wob := 0.3) -> float: return TAU * i / n + r.randf_range(-wob, wob)
@@ -198,6 +199,16 @@ static func shape(k: String, v: int, g: Geo, r: RandomNumberGenerator) -> bool:
 			g.tube("pale", [Vector3(0, 0.1, -1.7), Vector3(0, 0.25, 0), Vector3(0, 0.08, 1.8)], [0.12, 0.15, 0.07], 6, 3, Color(0.96, 0.9, 0.76))
 			for i in 6: for s in [-1.0, 1.0]: var z := -1.2 + i * 0.44; var h := 1.5 - 0.12 * absf(i - 2) * 1.5; g.tube("pale", [Vector3(0, 0.2, z), Vector3(s * 0.75, h * 0.55, z), Vector3(s * 0.7, h, z + 0.05), Vector3(s * 0.25, h * 1.12, z + 0.1)], [0.075, 0.065, 0.05, 0.01], 5, 2, Color(0.96, 0.9, 0.76))
 			g.ball("pale", Vector3(0.1, 0.3, -2.25), Vector3(0.36, 0.3, 0.5), 5, 8, 0.05, v, 2.0, Color(0.96, 0.9, 0.76)); g.ball("white*black", Vector3(-0.14, 0.42, -2.48), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK); g.ball("white*black", Vector3(0.33, 0.42, -2.45), Vector3(0.09, 0.1, 0.09), 3, 6, 0, 1, 1, Color.BLACK)
+		"charred": # it burned down to this, and is still at it
+			var t := 3.0 + v * 0.9
+			g.tube("bark", [Vector3(0, -0.5, 0), Vector3(0.15, t * 0.4, 0.05), Vector3(-0.1, t * 0.75, 0), Vector3(0.12, t, 0.08)], [0.36, 0.24, 0.15, 0.02], 6, 2, Color(0.24, 0.20, 0.22))
+			for i in 5: var a := round_(r, i, 5); var y := t * (0.4 + 0.1 * i); var l := 1.35 - i * 0.18; g.tube("bark", [Vector3(0, y, 0), Vector3(cos(a) * l * 0.6, y + 0.35, sin(a) * l * 0.6), Vector3(cos(a + 0.4) * l, y + 0.25 + 0.3 * (i % 2), sin(a + 0.4) * l), Vector3(cos(a + 0.2) * l * 1.2, y + 0.9, sin(a + 0.2) * l * 1.2)], [0.12, 0.08, 0.045, 0.004], 4, 1, Color(0.22, 0.18, 0.2))
+			for i in 8: var a := round_(r, i, 8); var y := t * r.randf_range(0.05, 0.7); g.ball("white*glow", Vector3(cos(a) * (0.33 - y * 0.05), y, sin(a) * (0.33 - y * 0.05)), Vector3(0.05, 0.09, 0.05), 3, 4, 0, 1, 1, [Color(1.0, 0.42, 0.1), Color(1.0, 0.7, 0.2)][i % 2])
+		"spire": # black glass, pushed up from below
+			for i in 4 + v:
+				var a := round_(r, i, 4 + v); var o := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else r.randf_range(0.45, 0.8)); var h: float = 2.9 + v * 0.7 if i == 0 else r.randf_range(0.9, 1.9)
+				g.tube("rock", [o - Vector3(0, 0.4, 0), o * 1.2 + Vector3(0, h * 0.45, 0), o * 1.7 + Vector3(0.1, h, 0)], [0.42 if i == 0 else 0.28, 0.3 if i == 0 else 0.18, 0.005], 5, 2, Color(0.34, 0.25, 0.33) * r.randf_range(0.85, 1.25))
+			for i in 5: var a := round_(r, i, 5); g.ball("white*glow", Vector3(cos(a) * 0.52, 0.03, sin(a) * 0.52), Vector3(0.12, 0.05, 0.12), 3, 5, 0, 1, 1, Color(1.0, 0.4, 0.08))
 		_: return false
 	return true
 

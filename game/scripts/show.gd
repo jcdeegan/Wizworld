@@ -263,6 +263,16 @@ func play(id: String) -> Callable: # sets the scene, and gives back what happens
 				cast(t); bolt.visible = id == "storm" and (t > 1.0 and t < 1.12 or t > 1.2 and t < 1.45); cloud.visible = id == "storm"; big_(cloud, go(t, 0.3, 0.9) * (1 - go(t, 2.2, 2.7)))
 				for i in 4: var u := (t - 0.6 - i * 0.16) / 0.55; l[i].visible = id == "starfall" and u > 0 and u < 1; l[i].position = (at + Vector3(-1.6 + i * 0.3, 3.4, 0)).lerp(at + Vector3(i * 0.3 - 0.45, 0.4, 0.3), clampf(u, 0, 1))
 				burst_(b, at + Vector3(0, 0.7, 0), t, 1.05, 1.3); d.rotation.z = -0.4 * go(t, 1.05, 1.15) * (1 - go(t, 1.6, 2.2))
+		"horde": # three of them come up out of the ground and fall on it
+			var d := thing("scarebeast", at, 0.8, -1.2); var l := []; var b := dots(16, Color(1, 0.45, 0.15), 0.34); var h := hoop(Color(1.0, 0.3, 0.1))
+			for i in 3:
+				var f := Fiend.new(); f.main = main; f.os = main.ossify; f.pal = true; set_.add_child(f); l.append(f)
+			return func(t: float) -> void:
+				cast(t); h.visible = t > 0.3 and t < 1.0; h.position = Vector3(-0.2, 0.03, 0.2); big_(h, go(t, 0.3, 0.6) * (1 - go(t, 0.8, 1.0)) * 0.8)
+				for i in 3:
+					var u := go(t, 0.4 + i * 0.12, 0.8 + i * 0.12) * (1 - go(t, 2.4, 2.7)); var w := go(t, 1.0 + i * 0.3, 1.25 + i * 0.3) * (1 - go(t, 1.3 + i * 0.3, 1.6 + i * 0.3))
+					l[i].t = t * 1.5 + i; l[i].flap(0.0, w); l[i].position = Vector3(-0.5 + i * 0.35, 0.4 + 0.8 * u, 0.75 - i * 0.6).lerp(at + Vector3(-0.3, 0.9, 0), w * 0.85); l[i].rotation.y = -PI / 2; big_(l[i], u * 0.34)
+				burst_(b, at + Vector3(0, 0.7, 0), t, 1.25, 1.0); d.rotation.z = -0.35 * go(t, 1.2, 1.35) * (1 - go(t, 2.0, 2.5))
 		"backfire", "fumble", "snare", "decoy", "switch":
 			var c: Color = {"backfire": Color(0.8, 0.6, 1.0), "fumble": Color(1.0, 0.68, 0.3), "snare": Color(0.5, 1.0, 0.5), "decoy": Color(0.5, 0.75, 1.0), "switch": Color(0.4, 1.0, 0.9)}[id]
 			var d := Wizard.new(); set_.add_child(d)

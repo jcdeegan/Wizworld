@@ -745,3 +745,56 @@ item('goldpot', lambda d: ([E(d, x, y, 4.4, 3, c) for x, y, c in ((8, 11, '#d89c
 item('easel', lambda d: (L(d, [(16, 2), (6, 31)], '#8a5c38', 2.4), L(d, [(16, 2), (26, 31)], '#8a5c38', 2.4), R(d, 4, 7, 28, 22, '#f2ead6'), P(d, [(4, 22), (12, 13), (18, 19), (22, 15), (28, 22)], '#4c9a5a'), E(d, 22, 11, 2.4, 2.4, '#f4b83c'), R(d, 3, 22, 29, 24.4, '#b8804c')))
 item('goldpaint', paint_('#e0a828', '#fff0a0'))
 print('living ok')
+
+# ---------- Hell, the Demon Castle and Ossify ----------
+v = noise(N, [4, 8, 32, 64]); a = ramp(v, [(38, 26, 30), (62, 42, 44), (88, 62, 60), (116, 84, 76)]); a[np.abs(noise(N, [5, 11]) - .5) < .022] = (24, 14, 18); save(a, 'cinder')
+def redwall(name, cols, mortar, bh, bw):
+    a = np.zeros((N, N, 3)); n = noise(N, [8, 32, 64])
+    for y in range(N):
+        for x in range(N):
+            r_ = y // bh; xx = (x + (r_ % 2) * bw // 2) % N; h = random.Random(r_ * 57 + xx // bw * 13).random(); ex, ey = xx % bw, y % bh
+            a[y, x] = mortar if ey == 0 or ex == 0 else np.array(cols[int(h * len(cols))], float) * (.84 + .3 * n[y, x]) * (1.2 if ey == 1 else (.74 if ey == bh - 1 or ex == bw - 1 else 1))
+    save(a, name)
+redwall('hellbrick', [(206, 30, 24), (226, 44, 28), (184, 22, 24), (214, 36, 34)], (52, 10, 16), 8, 16)
+redwall('hellstone', [(46, 36, 44), (56, 44, 52), (40, 32, 40)], (16, 10, 14), 16, 32)
+v = noise(N, [4, 16, 64]); a = ramp(v, [(34, 26, 32), (50, 38, 46), (64, 50, 58)]); q = (X % 32 == 0) | (Y % 32 == 0); a[q] = (150, 26, 20); a[(X % 32 == 1) | (Y % 32 == 1)] *= 1.25; save(a, 'helltile')
+v = noise(N, [8, 32, 64]); a = ramp(v, [(120, 10, 18), (156, 16, 22), (182, 24, 26)]); a[(X < 5) | (X > 58)] = (226, 164, 40); a[((X > 6) & (X < 9)) | ((X > 54) & (X < 57))] = (70, 6, 12); save(a, 'hellcarpet')
+a = np.zeros((N, N, 3)); f = noise(N, [8, 32])
+for y in range(N): # his scales: big pointed plates that overlap like roof tiles, light on the lip, dark in the gaps
+    for x in range(N):
+        best = None
+        for r_ in range(y // 11 - 2, y // 11 + 2): # the lower rows lie under the upper ones
+            cx = 8 + (8 if r_ % 2 else 0); dx = (x - cx + 8) % 16 - 8; dy = y - r_ * 11; lim = 17 - abs(dx) ** 1.55 * .42
+            if 0 <= dy < lim: best = (dx, dy, lim); break
+        if best is None: a[y, x] = (52, 6, 12); continue
+        dx, dy, lim = best; e_ = lim - dy; k = .62 + .5 * dy / 17 + (.24 if 1.2 < e_ < 3 else 0) - (.42 if e_ <= 1.2 else 0) + (.14 if abs(dx) < 1.2 and dy > 5 else 0) - .16 * f[y][x]; a[y, x] = (218 * k, 30 * k, 26 * k)
+save(a, 'redscale')
+v = noise(N, [4, 16, 64]) * .75 + .25 * Y / N; a = ramp(v, [(232, 200, 84), (214, 172, 56), (168, 118, 36), (96, 62, 26)]); a[noise(N, [7, 21]) > .82] = (84, 54, 22); save(a, 'grosstooth')
+def spiral(d, k, x, y, rx, ry, turns, c, wd):
+    pts = [((x + math.cos(t) * rx * t / (turns * math.tau)) * k, (y + math.sin(t) * ry * t / (turns * math.tau)) * k) for t in np.linspace(.4, turns * math.tau, 90)]; d.line(pts, fill=c, width=int(wd * k), joint='curve')
+def tyrant(d, k, ox, oy, s, red, dark, eye, tooth): # his face, flat, the way he likes to have it painted
+    def p(pts): return [((ox + x * s) * k, (oy + y * s) * k) for x, y in pts]
+    for m in (-1, 1): d.polygon(p([(m * 5, -8.5), (m * 9.5, -10.5), (m * 11.8, -15.5), (m * 13.6, -10), (m * 12.2, -4.6), (m * 8.6, -4)]), fill=dark)
+    d.ellipse([(ox - 10.5 * s) * k, (oy - 10 * s) * k, (ox + 10.5 * s) * k, (oy + 10 * s) * k], fill=red)
+    for m in (-1, 1): d.ellipse([(ox + (m * 3.9 - 2.6) * s) * k, (oy - 7.2 * s) * k, (ox + (m * 3.9 + 2.6) * s) * k, (oy + 1.6 * s) * k], fill=eye); spiral(d, k, ox + m * 3.9 * s, oy - 2.8 * s, 2.3 * s, 4 * s, 3.5, dark, .75 * s)
+    d.polygon(p([(-8.6, 0), (-6.6, 3), (6.6, 3), (8.6, 0), (6.6, 6.6), (3, 8), (-3, 8), (-6.6, 6.6)]), fill=dark)
+    for i in range(5): d.polygon(p([(-6 + i * 2.4, 3), (-3.6 + i * 2.4, 3), (-4.8 + i * 2.4 + (i % 2) * .5, 5.6 + (i % 3) * .6)]), fill=tooth)
+def sheet_(name, w, h, fn, cut=None):
+    k = 8; im = Image.new('RGBA', (w * k, h * k)); fn(ImageDraw.Draw(im), k); a = np.array(im.resize((w, h), Image.BOX)).astype(float); n_ = np.random.default_rng(5).random((h, w))[..., None]; a[..., :3] *= .86 + .2 * n_
+    a[..., 3] = np.where(a[..., 3] > 120, 255, 0); Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f'{G}/textures/{name}.png')
+def banner_(d, k):
+    d.polygon([(0, 0), (64 * k, 0), (64 * k, 150 * k), (54 * k, 159 * k), (43 * k, 148 * k), (32 * k, 159 * k), (20 * k, 149 * k), (9 * k, 158 * k), (0, 146 * k)], fill='#1c1218')
+    for x in (3, 58): d.rectangle([x * k, 0, (x + 3) * k, 150 * k], fill='#e0a02c')
+    d.rectangle([0, 6 * k, 64 * k, 10 * k], fill='#e0a02c'); tyrant(d, k, 32, 62, 1.72, '#d8281e', '#3a0c12', '#f4c83c', '#f4d870'); [d.polygon([(x * k, 100 * k), ((x + 6) * k, 100 * k), ((x + 3) * k, 118 * k)], fill='#d8281e') for x in range(11, 50, 9)]
+sheet_('hellbanner', 64, 160, banner_)
+def portrait_(d, k):
+    d.rectangle([0, 0, 96 * k, 120 * k], fill='#b87c24'); d.rectangle([3 * k, 3 * k, 93 * k, 117 * k], fill='#f0c04c'); d.rectangle([7 * k, 7 * k, 89 * k, 113 * k], fill='#6c3c14'); d.rectangle([9 * k, 9 * k, 87 * k, 111 * k], fill='#38141c')
+    for i in range(14): t = i / 14 * math.tau; d.polygon([(48 * k, 50 * k), ((48 + math.cos(t) * 90) * k, (50 + math.sin(t) * 90) * k), ((48 + math.cos(t + .22) * 90) * k, (50 + math.sin(t + .22) * 90) * k)], fill='#7a1c1c')
+    d.rectangle([0, 0, 96 * k, 7 * k], fill='#e0a838'); d.rectangle([0, 113 * k, 96 * k, 120 * k], fill='#9c641c'); d.rectangle([0, 0, 7 * k, 120 * k], fill='#e0a838'); d.rectangle([89 * k, 0, 96 * k, 120 * k], fill='#9c641c')
+    for m in (-1, 1): d.line([((48 + m * 16) * k, 62 * k), ((48 + m * 31) * k, 60 * k), ((48 + m * 31) * k, 92 * k)], fill='#b81e1a', width=8 * k, joint='curve'); [d.polygon([((48 + m * 31) * k, 88 * k), ((48 + m * 31 + q * 8 - 3) * k, 100 * k), ((48 + m * 31 + q * 8 + 4) * k, 98 * k)], fill='#b81e1a') for q in (-1, 0, 1)]; d.line([((48 + m * 8) * k, 74 * k), ((48 + m * 8) * k, 88 * k)], fill='#701418', width=2 * k)
+    tyrant(d, k, 48, 58, 1.95, '#d8281e', '#2c0a10', '#f8e08c', '#ecc850')
+sheet_('ossiportrait', 96, 120, portrait_)
+item('tyranthorn', lambda d: (P(d, [(9, 20), (15, 25), (24, 21), (30, 12), (30, 2), (25, 9), (18, 14)], '#5a1018'), P(d, [(9, 20), (12, 22), (22, 16), (28, 9), (30, 2), (25, 9), (18, 14)], '#d8321e'), L(d, [(14, 20), (22, 15)], '#ffb040', 1.4), P(d, [(6, 17), (9.5, 14.5), (18, 24), (15, 27)], '#e0a02c'), L(d, [(10, 22.5), (4, 28)], '#2c1a20', 3.6), E(d, 3.8, 28.4, 2.6, 2.6, '#f4c83c')))
+icon('horde', lambda d: [(P(d, [(x - 5 * s, y - 2 * s), (x - 6.4 * s, y - 8 * s), (x - 2 * s, y - 5 * s), (x + 2 * s, y - 5 * s), (x + 6.4 * s, y - 8 * s), (x + 5 * s, y - 2 * s)], w), E(d, x, y, 5.4 * s, 5 * s, w), E(d, x - 2 * s, y - 1 * s, 1.1 * s, 1.5 * s, (0, 0, 0, 0)), E(d, x + 2 * s, y - 1 * s, 1.1 * s, 1.5 * s, (0, 0, 0, 0)), P(d, [(x - 3.4 * s, y + 1.6 * s), (x + 3.4 * s, y + 1.6 * s), (x, y + 3.8 * s)], (0, 0, 0, 0))) for x, y, s in ((16, 11, 1.25), (7, 24, .95), (25, 24, .95))])
+icon('ossify', lambda d: tyrant(d, 1, 16 * S, 18.5 * S, S * 1.08, w, w, (0, 0, 0, 0), w))
+print('hell ok')

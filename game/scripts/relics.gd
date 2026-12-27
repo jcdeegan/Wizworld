@@ -7,9 +7,10 @@ const KINDS := {
 	"beanhouse": ["The Bean House", 0.9, 6.2, 4.4, 4.5, 1.0, 60.0, "land"], "igloo": ["An Old Igloo", 0.8, 4.2, 5.2, 5.0, 1.0, 60.0, "land"], "icework": ["Ice Sculptures", 0.95, 9.0, 9.0, 9.0, -20.0, -0.3, "ice"],
 	"boathouse": ["The Drifting Boathouse", 0.95, 9.0, 9.0, 20.0, -20.0, -1.6, "water"], "treehouse": ["The Treehouse", 0.95, 4.0, 4.0, 4.5, 1.0, 60.0, "land"], "outhouse": ["The Outhouse", 0.95, 1.6, 1.8, 2.5, 0.9, 60.0, "land"],
 	"rowboat": ["A Rowboat", 1.0, 2.0, 3.0, 30.0, -30.0, -1.5, "water"], "sailboat": ["A Sailing Boat", 1.0, 3.0, 5.0, 30.0, -30.0, -2.0, "water"], "trawler": ["A Dead Fishing Boat", 1.0, 4.0, 8.0, 30.0, -30.0, -2.5, "water"], "galleon": ["The Old Ship", 1.0, 7.0, 17.0, 30.0, -30.0, -4.0, "water"],
-	"castle": ["The Drowned Castle", 1.0, 17.0, 17.0, 12.0, -30.0, -7.0, "deep"], "reef": ["The Great Anemone", 0.95, 8.0, 8.0, 9.0, -20.0, -2.2, "deep"]}
+	"castle": ["The Drowned Castle", 1.0, 17.0, 17.0, 12.0, -30.0, -7.0, "deep"], "reef": ["The Great Anemone", 0.95, 8.0, 8.0, 9.0, -20.0, -2.2, "deep"],
+	"tyranny": ["The Demon Castle", 1.0, 35.0, 52.0, 99.0, -99.0, 99.0, "land"]} # placed by hand, in the middle of Hell
 const WHERE := {Biomes.BEACH: ["sandcastle"], Biomes.MARSH: ["school"], Biomes.JUNGLE: ["church"], Biomes.FIELDS: ["henge"], Biomes.REDWOOD: ["shack"], Biomes.FUNGI: ["mushhouse"], Biomes.BEAN: ["beanhouse"], Biomes.SNOWPINE: ["igloo"], Biomes.ICELAKE: ["icework"], Biomes.LAKE: ["boathouse"], Biomes.OVERGROWN: ["treehouse"], Biomes.POND: ["outhouse"],
-	Biomes.OCEAN: ["rowboat", "rowboat", "rowboat", "rowboat", "sailboat", "sailboat", "sailboat", "trawler", "trawler", "galleon", "castle", "castle"], Biomes.TROPIC: ["reef"]} # the bigger the boat, the rarer
+	Biomes.OCEAN: ["rowboat", "rowboat", "rowboat", "rowboat", "sailboat", "sailboat", "sailboat", "trawler", "trawler", "galleon", "castle", "castle"], Biomes.TROPIC: ["reef"], Biomes.HELL: ["tyranny"]} # the bigger the boat, the rarer
 
 static func raise(kind: String, seed_: int, ground: Callable) -> Works:
 	var w := Works.new()
@@ -33,6 +34,7 @@ static func raise(kind: String, seed_: int, ground: Callable) -> Works:
 		"galleon": galleon(w)
 		"castle": castle(w)
 		"reef": reef(w)
+		"tyranny": Tyranny.castle(w)
 	return w
 
 # ---------- beach ----------

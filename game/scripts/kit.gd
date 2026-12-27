@@ -4,7 +4,7 @@ extends Node
 const ITEMS := { # name, what it does when held
 	# stations, steel and photography, 2026-12-27. SUGGESTED names, JC has not looked at them yet
 	"woodbench": ["Woodbench", ""], "stonecutter": ["Stonecutter", ""], "hobbytable": ["Hobby Table", ""], "camerabench": ["Camera Bench", ""], "forge": ["Forge", ""], "ironstone": ["Ironstone", ""], "charcoal": ["Charcoal", ""], "steel": ["Steel", ""],
-	"steelsword": ["Steel Sword", "tool"], "embersword": ["Ember Sword", "tool"], "frostsword": ["Frost Sword", "tool"], "stormsword": ["Storm Sword", "tool"], "steelhammer": ["Steel Hammer", "tool"], "steelrake": ["Steel Rake", "tool"], "woodspan": ["Rope Bridge", "tool"], "steelspan": ["Steel Bridge", "tool"],
+	"steelsword": ["Steel Sword", "tool"], "embersword": ["Ember Sword", "tool"], "frostsword": ["Frost Sword", "tool"], "stormsword": ["Storm Sword", "tool"], "tyranthorn": ["Tyrant's Horn", "tool"], "steelhammer": ["Steel Hammer", "tool"], "steelrake": ["Steel Rake", "tool"], "woodspan": ["Rope Bridge", "tool"], "steelspan": ["Steel Bridge", "tool"],
 	"swordrack": ["Sword Rack", "place"], "steellamp": ["Steel Lamp Post", "place"], "steelgate": ["Steel Fence", "place"], "steelchair": ["Steel Chair", "place"],
 	"bow": ["Bow", "tool"], "fairybow": ["Fairy Bow", "tool"], "arrow": ["Arrow", ""], "emberarrow": ["Ember Arrow", ""], "frostarrow": ["Frost Arrow", ""], "stormarrow": ["Storm Arrow", ""], "spear": ["Spear", "tool"], "homespear": ["Homing Spear", "tool"], "sharkspear": ["Shark Spear", "tool"], "glider": ["Glider", "tool"], "greedhammer": ["Greedy Hammer", "tool"], "vinerake": ["Vine Rake", "tool"],
 	"bookshelf": ["Bookshelf", "place"], "birdhouse": ["Birdhouse", "place"], "wardrobe": ["Wardrobe", "place"], "grandbed": ["Curtain Bed", "place"], "longtable": ["Long Table", "place"], "throne": ["Throne", "place"],
@@ -159,7 +159,9 @@ const SPELLS := { # name, glass colour, cooldown, what it does, hunch before you
 	"develop": ["Darkroom", "red", 6.0, "Left: develop your film, right where you stand", "Watch enough pictures come up out of nothing.", 6],
 	"stepin": ["Step Inside", "violet", 25.0, "Left: go to where a photograph was taken. Aim at one on a wall", "Bring home pictures from far apart.", 4],
 	"thirdeye": ["Third Eye", "teal", 8.0, "Left: your camera floats off and takes one of you", "The camera learns too. Give it enough to look at.", 10],
-	"daydream": ["Daydream", "orange", 40.0, "Left: see everything through your lens. Nothing hunts you while you dream", "Every lens remembers another year. Try several.", 4]}
+	"daydream": ["Daydream", "orange", 40.0, "Left: see everything through your lens. Nothing hunts you while you dream", "Every lens remembers another year. Try several.", 4],
+	# Ossify's. SUGGESTED
+	"horde": ["Little Horde", "red", 45.0, "Left: three little demons fight for you", "Somebody in Hell has far too many of them. Take a few away from him.", 1]}
 const ENERGY := { # name, glass colour, what it is like, better spells, worse spells, gem colour, and how it feels. No words: you are the only one here
 	"moon": ["Moon", "violet", "Dreamy and slow to wake", ["glow", "lift", "moonstep", "turnsun", "seek", "sigh"], ["ember", "storm"], "b48cff", {"hello": "%s is cool in your hand, and half asleep", "night": "%s wakes up properly", "hurt": "%s goes cold with worry", "learn": "%s hums a long low note", "home": "%s settles, the way a cat does", "idle": "%s drifts a little to the left"}],
 	"cinder": ["Cinder", "red", "Short temper, warm heart", ["ember", "toast", "glass", "roar", "quake", "wing"], ["regrow", "rain", "freeze"], "ff6a3c", {"hello": "%s is hot enough to notice", "night": "%s crackles at the dark", "hurt": "%s is furious", "learn": "%s spits a proud spark", "home": "%s leans towards the fireplace", "idle": "%s taps, impatient"}],
@@ -168,7 +170,7 @@ const ENERGY := { # name, glass colour, what it is like, better spells, worse sp
 	"hollow": ["Hollow", "dark", "Quiet. Remembers places", ["home", "mold", "blink", "ink", "pocket", "echo", "bridge", "dome"], ["glow", "flare"], "78b4ff", {"hello": "%s feels lighter than it should", "night": "%s goes very still, listening", "hurt": "%s makes no sound at all", "learn": "%s echoes", "home": "%s knows this place", "idle": "%s points somewhere, then forgets"}],
 	"star": ["Star", "gold", "Proud, and likes to be seen", ["glow", "ember", "flare", "fetch", "brush", "twice", "mend"], ["lift", "ink"], "ffd860", {"hello": "%s gleams as if someone were watching", "night": "%s shines a little harder", "hurt": "%s is offended", "learn": "%s expected nothing less", "home": "%s would like a better shelf", "idle": "%s catches the light on purpose"}]}
 const ORDER := ["split", "lift", "mold", "glow", "ember", "home", "gust", "regrow", "toast"] # the first nine
-const GROUPS := [["Fighting", "red", ["ember", "quills", "storm", "quake", "freeze", "flush", "roar", "sigh", "thorns", "shell", "ink", "starfall", "eclipse"]], ["Getting about", "blue", ["gust", "rush", "blink", "vine", "bounce", "stalk", "stride", "moonstep", "wing", "gills", "wind", "home", "comet"]],
+const GROUPS := [["Fighting", "red", ["ember", "quills", "storm", "quake", "freeze", "flush", "roar", "sigh", "thorns", "shell", "ink", "starfall", "eclipse", "horde"]], ["Getting about", "blue", ["gust", "rush", "blink", "vine", "bounce", "stalk", "stride", "moonstep", "wing", "gills", "wind", "home", "comet"]],
 	["Land and building", "orange", ["split", "timber", "lift", "mold", "flat", "ridge", "bridge", "hut", "dome", "brush"]], ["Growing things", "green", ["regrow", "furrow", "sow", "rain", "sprout", "fetch", "fishcall", "helping"]], ["Handy", "gold", ["glow", "flare", "toast", "mend", "glass", "seek", "pocket", "twice", "potcall", "turnsun", "call", "echo", "runeflare"]],
 	["Camera", "gold", ["flashbulb", "develop", "stepin", "thirdeye", "daydream"]], ["Dueling", "violet", ["backfire", "fumble", "snare", "decoy", "switch"]]]
 
@@ -196,6 +198,10 @@ func mat(m: String, opts := {}) -> ShaderMaterial:
 		s.shader = load("res://shaders/fire.gdshader")
 		for o in opts: if o in ["tint", "front"]: s.set_shader_parameter(o, opts[o])
 		s.set_shader_parameter("pale", float(m == "flame_pale")); mats[key] = s; return s
+	if m.begins_with("spiral"):
+		s.shader = load("res://shaders/spiral.gdshader")
+		for o in opts: s.set_shader_parameter(o, opts[o])
+		mats[key] = s; return s
 	var bits := m.split("*")
 	s.shader = solid
 	s.set_shader_parameter("tex", tex(bits[0]))

@@ -4,7 +4,7 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 1 # raise this whenever a message or the world changes shape
+const PROTO := 2 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
@@ -405,6 +405,7 @@ func got(from: int, m: Array) -> void:
 		"say": hear(from, m[1])
 		"gift":
 			if Kit.ITEMS.has(m[1]) and m[2] is int and m[2] > 0 and m[2] <= 99: main.give(m[1], m[2]); main.fanfare("i_" + m[1], "gold", "%s gave you something" % called(from), Kit.ITEMS[m[1]][0] + (" x %d" % m[2] if m[2] > 1 else ""))
+		"oss", "ossact", "osshurt", "ossnip", "ossfact", "pals": main.ossify.got(from, m)
 		"wave": main.say("%s waves at you" % called(from)); if f: f.jab = 1.0; main.magic.burst(f.head_at(), Color(1, 0.9, 0.5), 8, 1.6)
 		"up": if main.mode == "dead": main.passing.helped(called(from))
 		"heal": if main.mode != "dead": main.hp = minf(main.hp + clampf(m[1], 0, 60), 100); main.say("%s mended you" % called(from)); main.magic.burst(main.player.position + Vector3(0, 1, 0), Color(1, 0.5, 0.6), 14, 2)

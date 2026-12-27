@@ -15,6 +15,10 @@ var boat := {} # speed, seat, what E says
 var board := Vector3.INF # where you end up if you climb on from the water
 var oars := [] # [where it pivots, side, model]
 var house := false
+var fires := [] # [place, size]
+var pools := [] # lava with a rim round it: [place, half width]
+var guards := [] # [place, how many, half size of the room]
+var plan := {} # how generated rooms were dealt
 
 func soft(f: Callable) -> void: # draw without making it solid
 	var was := g.hard

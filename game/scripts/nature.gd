@@ -230,7 +230,7 @@ func grass(c: Vector2i) -> void:
 		var y := land.y(x, z)
 		var g := Land.corner(x, z)
 		var l := land.look(g.x, g.y)
-		if y < 1.0 or land.soiled(g.x, g.y) > 0.5 or land.slope(x, z) < 0.8 or l[0].a > 0.35 or l[1].r > 0.4 or l[2] == Biomes.FUNGI and i % 3 or l[2] == Biomes.REDWOOD and i % 2: s = 0.001
+		if y < 1.0 or land.soiled(g.x, g.y) > 0.5 or land.slope(x, z) < 0.8 or l[0].a > 0.35 or l[1].r > 0.4 or l[1].a > 0.4 or l[2] == Biomes.FUNGI and i % 3 or l[2] == Biomes.REDWOOD and i % 2: s = 0.001
 		if old and old.any(func(q): return Sites.covers(q, x, z, 0.3)): s = 0.001
 		if l[2] in [Biomes.FIELDS, Biomes.OVERGROWN, Biomes.JUNGLE]: s *= 1.35
 		tufts[c].multimesh.set_instance_color(i, Color(l[0].r, l[0].g, l[0].b))
@@ -509,7 +509,7 @@ func more_grows(c: Vector2i, budget := 0) -> bool: # a few at a time, so that ru
 			if land.biome(x, z) != b: continue
 			y = land.y(x, z)
 			if y < q[2] or y > q[3] or y > 0.5 and land.slope(x, z) < (0.95 if Sprouts.POOLS.has(q[0]) else 0.72): continue
-			if b == Biomes.HOME and (Vector2(x, z).length() < 15 or Vector2(x, z).distance_to(Land.RUIN) < 19): continue
+			if b == Biomes.HOME and (Vector2(x, z).length() < 15 or Vector2(x, z).distance_to(Land.RUIN) < 19) or b == Biomes.HELL and land.bio.road(Vector2(x, z)): continue
 			fits = pool_at(Vector3(x, y, z), 0.5).is_empty() and (not Sprouts.POOLS.has(q[0]) or not near(Vector3(x, 0, z), 2.7).any(func(d): return d.gone < 0))
 			if q[4] > 0:
 				for d in near(Vector3(x, 0, z), q[4]): fits = fits and not big(d.k) and not Sprouts.POOLS.has(d.k)

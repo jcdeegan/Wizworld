@@ -4,7 +4,7 @@ const SKY := { # what the weather can be, and how often. "" is fair
 	Biomes.HOME: {"": 60, "rain": 22, "storm": 6, "wind": 3}, Biomes.BEACH: {"": 74, "rain": 14, "storm": 6, "wind": 4}, Biomes.MARSH: {"": 40, "rain": 42, "storm": 10}, Biomes.JUNGLE: {"": 40, "rain": 44, "storm": 14},
 	Biomes.FIELDS: {"": 62, "rain": 18, "wind": 8, "hail": 4, "storm": 5}, Biomes.REDWOOD: {"": 62, "rain": 28, "storm": 4}, Biomes.FUNGI: {"": 70, "rain": 26}, Biomes.BEAN: {"": 66, "wind": 14, "rain": 18},
 	Biomes.SNOWPINE: {"": 42, "snow": 50, "wind": 4}, Biomes.ICELAKE: {"": 44, "snow": 46, "hail": 5, "wind": 4}, Biomes.LAKE: {"": 64, "rain": 24, "hail": 3, "storm": 5}, Biomes.OVERGROWN: {"": 56, "rain": 34, "storm": 6},
-	Biomes.POND: {"": 64, "rain": 30}, Biomes.OCEAN: {"": 54, "rain": 24, "storm": 14, "wind": 6}, Biomes.TROPIC: {"": 74, "rain": 16, "storm": 8}, Biomes.DESERT: {"": 74, "sand": 18, "wind": 6, "rain": 1}}
+	Biomes.POND: {"": 64, "rain": 30}, Biomes.OCEAN: {"": 54, "rain": 24, "storm": 14, "wind": 6}, Biomes.TROPIC: {"": 74, "rain": 16, "storm": 8}, Biomes.DESERT: {"": 74, "sand": 18, "wind": 6, "rain": 1}, Biomes.HELL: {"": 100}}
 const LOOK := { # fog colour, how far you see, sun, clouds, wind, words when it starts
 	"": [Color(1, 1, 1), 1.0, 1.0, 0.0, 1.0, ""], "rain": [Color(0.80, 0.86, 0.93), 0.82, 0.62, 0.75, 1.4, "It starts to rain"], "storm": [Color(0.56, 0.61, 0.72), 0.70, 0.36, 1.0, 2.3, "Thunder, not far off"],
 	"snow": [Color(1.06, 1.08, 1.12), 0.72, 0.75, 0.7, 1.0, "Snow"], "wind": [Color(1.0, 0.98, 0.94), 0.95, 0.92, 0.35, 3.6, "The wind is getting up"], "sand": [Color(1.12, 0.82, 0.50), 0.27, 0.55, 0.6, 3.8, "Sand in the air. Find some shelter"],
@@ -17,7 +17,8 @@ const AIR := {
 	Biomes.BEAN: ["abean", Color(0.75, 0.32, 0.22), Color(0.5, 0.75, 0.3), 0.13, 0.10, Vector3(2.4, -0.25, 0.8), 1.2, 0.1, 1.6, 0], Biomes.SNOWPINE: ["speck", Color(1, 1, 1), Color(0.85, 0.94, 1.0), 0.03, 0.5, Vector3(0.15, -0.22, 0.05), 0.7, 0.9, 0.0, 0],
 	Biomes.ICELAKE: ["speck", Color(0.9, 0.97, 1), Color(0.75, 0.9, 1.0), 0.03, 0.5, Vector3(0.2, -0.12, 0.08), 0.7, 1.0, 0.0, 0], Biomes.DESERT: ["speck", Color(1.0, 0.82, 0.5), Color(0.95, 0.75, 0.45), 0.035, 0.4, Vector3(1.3, 0.0, 0.4), 0.8, 0.2, 0.0, 0],
 	Biomes.MARSH: ["speck", Color(0.75, 0.9, 0.5), Color(0.6, 0.8, 0.5), 0.04, 0.45, Vector3(0.03, 0.05, 0.02), 1.2, 0.5, 0.0, 0], Biomes.POND: ["fluff", Color(1, 1, 0.92), Color(1, 0.9, 0.95), 0.06, 0.30, Vector3(0.2, 0.02, 0.1), 1.0, 0.5, 0.5, 2],
-	Biomes.LAKE: ["fluff", Color(1, 1, 0.95), Color(1, 1, 0.9), 0.05, 0.18, Vector3(0.25, 0.02, 0.1), 1.0, 0.5, 0.5, 2]}
+	Biomes.LAKE: ["fluff", Color(1, 1, 0.95), Color(1, 1, 0.9), 0.05, 0.18, Vector3(0.25, 0.02, 0.1), 1.0, 0.5, 0.5, 2],
+	Biomes.HELL: ["speck", Color(1.0, 0.5, 0.12), Color(1.0, 0.8, 0.3), 0.045, 1.0, Vector3(0.25, 0.85, 0.1), 1.3, 1.0, 0.0, 0]}
 var main: Node
 var now := "" # the weather
 var amt := 0.0 # how much of it there is

@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -555,8 +555,8 @@ func part_map() -> void: # a picture of 4 km of world, and how much of it is wha
 				img.set_pixel(i, j, (Color(cols[k]) if k < cols.size() else Color("e8c070")) * (0.55 if q[0] < 0 and not k in [9, 10, 13, 14] else clampf(0.8 + q[0] * 0.012, 0.6, 1.1)))
 		img.resize(800, 800, Image.INTERPOLATE_NEAREST); img.save_png("%s/map_%d.png" % [dir, s])
 		var line := ""
-		for k in range(0, 16): line += "%s %d%% (%d m)  " % [Biomes.NAMES[k], roundi(tally.get(k, 0) / 400.0), nearest.get(k, -1)]
-		print("seed ", s, ": ", line); ok("every biome is within 2 km, seed %d" % s, tally.size() == 16)
+		for k in Biomes.NAMES.size(): line += "%s %d%% (%d m)  " % [Biomes.NAMES[k], roundi(tally.get(k, 0) / 400.0), nearest.get(k, -1)]
+		print("seed ", s, ": ", line); ok("every biome is within 2 km, seed %d" % s, tally.size() == Biomes.NAMES.size())
 		var runs := {} # walk straight lines and time each crossing
 		for line2 in 24:
 			var was := -1; var from := 0.0; var a := line2 * 0.7
@@ -1806,7 +1806,7 @@ func part_gui2() -> void:
 # ---------- two games at once: run duo1 with duo2 (the world) and duo3 with duo4 (dueling, sleeping, coming back) ----------
 func meet(n: String, secs := 25.0) -> void: # both wait here for the other
 	var mine := "%s/duo_%s_%s" % [dir, part, n]
-	var other := "%s/duo_%s_%s" % [dir, {"duo1": "duo2", "duo2": "duo1", "duo3": "duo4", "duo4": "duo3"}[part], n]
+	var other := "%s/duo_%s_%s" % [dir, {"duo1": "duo2", "duo2": "duo1", "duo3": "duo4", "duo4": "duo3", "duo5": "duo6", "duo6": "duo5"}[part], n]
 	FileAccess.open(mine, FileAccess.WRITE).store_string("x")
 	while not FileAccess.file_exists(other) and secs > 0: await wait(0.05); secs -= 0.05
 	if secs <= 0: ok("the other one got to " + n, false)
@@ -1814,7 +1814,7 @@ func meet(n: String, secs := 25.0) -> void: # both wait here for the other
 func leave_(n: String, s: String) -> void: # in its own function, so the file is closed
 	var f := FileAccess.open(dir + "/duo_" + n, FileAccess.WRITE)
 	f.store_string(s); f.close()
-func pair_() -> int: return 0 if part in ["duo1", "duo2"] else 2
+func pair_() -> int: return 0 if part in ["duo1", "duo2"] else (2 if part in ["duo3", "duo4"] else 4)
 func pair() -> String: return str(pair_())
 func pal() -> Friend: return main.net.friends.values()[0] if main.net.friends else null
 func beside(k: String) -> Dictionary:
@@ -1858,6 +1858,7 @@ func duo(first: bool) -> void:
 	ok("the friend stands where they are", pal().position.distance_to(Vector3(c.x + (1.6 if first else -1.6), pal().position.y, c.z)) < 0.4 and pal().called == ("Pim" if first else "Bo"))
 	var ground0: float = main.land.y(c.x + 6, c.z + 6)
 	if pair_() == 0: await duo_world(first, ground0)
+	elif pair_() == 4: await duo_hell(first)
 	else: await duo_fight(first)
 func duo_world(first: bool, ground0: float) -> void:
 	var net: Net = main.net
@@ -1984,3 +1985,145 @@ func duo_cast(id: String) -> bool:
 	var p: Player = main.player
 	var h: Dictionary = main.aim(30.0, 1 | 2 | 4)
 	return main.arts.cast(id, false, h, h.position if h else p.position - p.global_basis.z * 5, p.tip.global_position)
+# ---------- Hell and Ossify ----------
+func hellspot(x: float, z: float) -> Vector3: # measured from the castle's middle, front towards +z
+	var q: Vector2 = main.land.bio.pit + Vector2(x, z).rotated(-main.land.bio.pit_yaw); return Vector3(q.x, main.land.y(q.x, q.y), q.y)
+func to_hell(a: Vector2, look_: Vector2) -> void:
+	main.land_at(hellspot(a.x, a.y) + Vector3(0, 0.2, 0)); main.player.position = hellspot(a.x, a.y) + Vector3(0, 0.2, 0); face(hellspot(look_.x, look_.y) + Vector3(0, 4, 0)); main.hot = 1.0; await wait(1.5)
+func part_ossi() -> void: # the model on its own
+	await to_hell(Vector2(26, 100), Vector2(0, 100))
+	var o := OssiBody.new(); var p := hellspot(0, 100)
+	main.world.add_child(o); o.position = p; o.rotation.y = main.land.bio.pit_yaw + PI
+	var cam := Camera3D.new(); main.world.add_child(cam); cam.fov = 50; cam.current = true; main.hud.visible = false; main.player.visible = false
+	for q in [["ossi_front", Vector3(0, 4.2, 17), 4.0], ["ossi_side", Vector3(12, 5.5, 11), 4.0], ["ossi_face", Vector3(1.5, 4.4, 7.4), 4.7], ["ossi_back", Vector3(-9, 7, -13), 4.0]]:
+		cam.global_position = p + q[1].rotated(Vector3.UP, main.land.bio.pit_yaw); cam.look_at(p + Vector3(0, q[2], 0)); o.t += 0.2; o.pose(); await wait(0.3); await shot(q[0])
+	o.roar.visible = true; o.grin.visible = false; o.high = 3.2; o.hand_at = [Vector3(-4.4, 2.6, -1.8), Vector3(5.6, 0, -1.6)]; o.pose(); cam.global_position = p + Vector3(-3, 2.0, 13).rotated(Vector3.UP, main.land.bio.pit_yaw); cam.look_at(p + Vector3(0, 3.6, 0)); await wait(0.3); await shot("ossi_roar")
+func part_hell1() -> void: # the land, the road, the outside
+	await to_hell(Vector2(0, 330), Vector2(0, 100)); await shot("h_far"); print("hell at ", main.land.bio.pit, " cell ", main.land.bio.hell, " from ", main.land.bio.pit.length())
+	ok("this is Hell", main.land.biome(main.player.position.x, main.player.position.z) == Biomes.HELL)
+	await to_hell(Vector2(0, 112), Vector2(0, 40)); await wait(1.5); await shot("h_front"); await to_hell(Vector2(3, 82), Vector2(0, 48)); await wait(0.5); await shot("h_gate"); await to_hell(Vector2(58, 84), Vector2(0, 0)); await shot("h_side")
+	var u: Dictionary = main.sites.up[main.land.bio.hell]; print("faces ", u.w.g.skin.size() / 3, " fires ", u.w.fires.size(), " worst ", main.sites.worst)
+	ok("the road is dry all the way", range(60, 340, 2).all(func(z): return not main.land.lava(hellspot(0, z).x, hellspot(0, z).z)))
+	var hot := 0; for i in 400: var q := hellspot(randf_range(-200, 200), randf_range(-200, 300)); hot += int(main.land.lava(q.x, q.z)); 
+	print("lava ", hot / 4, "%"); ok("plenty of lava, plenty of land", hot > 40 and hot < 260)
+func inside_(p: Vector3) -> Vector3: return main.sites.up[main.land.bio.hell].xf * p
+func part_hell2() -> void: # the rooms of two different worlds, and the hall
+	await to_hell(Vector2(0, 60), Vector2(0, 0)); await wait(1.0)
+	var u: Dictionary = main.sites.up[main.land.bio.hell]; var d: Dictionary = u.w.plan; var n := 0
+	main.player.position = inside_(Vector3(0, 0.2, -8)); face(inside_(Vector3(0, 6, -46))); await wait(0.6); await shot("h_hall"); main.player.position = inside_(Vector3(12, 0.2, -38)); face(inside_(Vector3(-4, 5, -6))); await wait(0.4); await shot("h_hall2")
+	for q in d.rooms:
+		n += 1
+		var a: Vector3 = Tyranny.mid(q.at) + Vector3(4.6, 0.2, 1.2); var b: Vector3 = Tyranny.mid(q.at + q.size - Vector2i.ONE) + Vector3(-3, 1.6, -2)
+		main.player.position = inside_(a); main.player.velocity = Vector3.ZERO; face(inside_(b)); await wait(0.35); await shot("h_room%02d_%s" % [n, q.theme])
+func part_hell3() -> void: # every castle can be walked, whatever the dice say
+	var r := RandomNumberGenerator.new(); var seen := {}; var fine := true
+	for s in 300:
+		r.seed = s; var d := Tyranny.deal(r); seen[str(d.rooms)] = true
+		var at := [Vector2i(2, 0)]; var been := {Vector2i(2, 0): true}
+		while at: var c: Vector2i = at.pop_back(); for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: var q: Vector2i = c + o; if d.room.has(q) and not been.has(q) and (d.room[q] == d.room[c] or d.ways.has([c, q]) or d.ways.has([q, c])): been[q] = true; at.append(q)
+		if been.size() != 20 or d.room.size() != 20: fine = false
+	ok("all 300 castles join up", fine); ok("and nearly all differ", seen.size() > 295)
+func hall() -> void: # in the hall, in front of him
+	await to_hell(Vector2(0, 62), Vector2(0, 0)); await wait(0.6); main.player.position = inside_(Vector3(0, 0.2, -10)); main.player.velocity = Vector3.ZERO; face(inside_(Vector3(0, 5, -42))); await wait(0.3)
+func at_him(p: Vector3, look_ := 4.0) -> void: main.player.position = inside_(p); main.player.velocity = Vector3.ZERO; face(inside_(main.ossify.pos + Vector3(0, look_, 0)))
+func part_hell4() -> void: # the whole fight, hit by hit
+	var o: Ossify = main.ossify
+	await to_hell(Vector2(0, 62), Vector2(0, 0)); await wait(0.6); main.player.position = inside_(Vector3(0, 0.2, 2.0)); await wait(0.3)
+	ok("he waits on his throne", o.on and o.mode == "throne"); ok("nobody is safe in his house", not main.safe)
+	await hall(); await wait(0.4); await shot("f_wake"); ok("he notices you", o.mode == "wake"); await wait(1.0); await shot("f_leap"); await wait(2.0); ok("and comes down", o.mode == "fight")
+	var f: Fiend = o.parts.body; var h0 := o.hp; f.hurt(50); ok("he does not feel it up there", o.hp == h0)
+	var me := func() -> Array: return [0, o.here(main.player.position), false]
+	for k in ["slam", "spit", "breath", "rain"]:
+		main.hp = 100; main.mode = "play"; o.act = {}; o.stuck = [0.0, 0.0]; o.rest = 99.0; at_him(o.pos + Vector3(2, 0, 9.5)); await wait(0.5); o.attack(k, me.call(), [me.call()])
+		var late: float = {"slam": 0.8, "spit": 1.3, "breath": 2.4, "rain": 1.35}[k]; await wait(late); await shot("f_" + k); await wait(0.55); await shot("f_%s2" % k); await wait(1.6); ok("%s hurts if you stand there" % k, main.hp < 100); print(k, " hp ", main.hp); main.hp = 100; main.player.position = inside_(Vector3(-13, 0.2, -30)); await wait(1.0)
+	main.hp = 100; o.sweep(); o.rest = 99.0; o.act = {}; o.horde(); await wait(1.0); at_him(o.pos + Vector3(0, 0, 11)); await wait(0.6); await shot("f_horde"); ok("a horde", o.imps.size() >= 3); await wait(3.5); ok("they bite", main.hp < 100)
+	for q in o.imps.values(): q.hurt(40)
+	await wait(0.8); ok("and can be beaten", o.imps.is_empty())
+	for round_ in 3:
+		main.hp = 100; o.rest = 99.0; o.act = {}; o.stuck = [0.0, 0.0]; at_him(o.pos + Vector3(0, 0, 10)); await wait(0.9)
+		var i := round_ % 2; o.stuck[i] = 2.0; await wait(0.1); o.parts["hand%d" % i].hurt(56); await wait(0.1); ok("down he goes", o.mode == "down"); await wait(0.8); at_him(o.pos + Vector3(1.5, 0, 6.5), 3.0); await wait(0.2)
+		if round_ == 0: await shot("f_down")
+		o.parts.body.hurt(150); o.parts.body.hurt(150); await wait(0.3)
+		if round_ < 2: ok("only a third at a time", absf(o.hp - o.most * (2 - round_) / 3.0) < 1 and o.mode == "rise" and o.phase == round_ + 2); await wait(2.2)
+	ok("beaten", o.mode == "end"); await wait(2.6); await shot("f_end"); await wait(2.4); ok("gone for good", o.mode == "gone" and o.beaten()); ok("the horn", main.count("tyranthorn") == 1); ok("the spell", main.magic.known.has("horde")); main.player.position = inside_(Vector3(0, 0.2, -34.2)); face(inside_(Ossify.BOWL)); await wait(0.5); await shot("f_after")
+	main.look_t = 0; await wait(0.3); ok("the bowl asks", main.target.get("what", "") == "bowl"); main.bag["ash"] = 3; main.interact(); ok("he can be called back", o.mode == "throne" and not o.beaten() and main.count("ash") == 0)
+func part_hell5() -> void: # the horn, the little horde, being thrown out, the guards
+	var o: Ossify = main.ossify; await to_hell(Vector2(0, 62), Vector2(0, 0)); await wait(0.5)
+	var g: Array = main.sites.up[o.cell].w.guards[0]; main.player.position = inside_(g[0] + Vector3(0, 0.2, 0)); await wait(1.4); ok("guards wake", not o.imps.is_empty()); face(o.imps.values()[0].global_position); await shot("f_guards"); await wait(2.5); ok("and find you", main.hp < 100)
+	main.hp = 100; main.magic.learn("horde"); main.magic.wait.clear(); main.magic.cast("horde", false, true); await wait(1.2); ok("three of your own", o.pals.size() == 3); await shot("f_pals"); var n := o.imps.size(); main.hp = 100; await wait(5.0); ok("they fight for you", o.imps.size() < n or o.imps.values().any(func(f): return f.hp < 26)); print("left ", o.imps.size(), " of ", n)
+	for f in o.imps.values(): f.hurt(99)
+	await wait(0.8); ok("the room stays empty", o.imps.is_empty() or o.imps.values().all(func(f): return f.post != 0)); ok("and the world remembers", main.sites.state[o.cell].cleared.has(0)); o.pal_t = 0.0; await wait(0.8)
+	await hold_("tyranthorn"); await wait(0.4); await shot("f_horn"); var i := o.imp("x", o.here(main.player.position - main.player.basis.z * 1.8 + Vector3(0, 1.2, 0)), 500, -1); await wait(0.9); i.cool = 9; i.position = o.here(main.player.position - main.player.basis.z * 1.6 + Vector3(0, 1.2, 0)); var h0 := i.hp; main.player.velocity.y = 5.0; await wait(0.15); main.hobby.cool = 0; main.act(true, false); await shot("f_ring"); await wait(0.2); print("horn ", h0 - i.hp); ok("a heavy swing and a ring of fire", h0 - i.hp >= 58)
+	o.lose("x"); await hall(); await wait(3.5); main.hp = 3; o.singe(20, "It was Ossify's hand"); await wait(0.3); ok("you can die here", main.mode == "dead"); ok("and know why", main.passing.by == "It was Ossify's hand"); await wait(3.2); await shot("f_dead"); main.passing.wake(); await wait(4.0); ok("thrown out at the gate", o.here(main.player.position).z > 60 and main.mode == "play"); await wait(3.5); ok("and he sits down again", o.mode == "throne" and o.hp == Ossify.HP)
+func part_duo5() -> void: await duo(true)
+func part_duo6() -> void: await duo(false)
+func duo_hell(first: bool) -> void: # him, on two screens
+	var o: Ossify = main.ossify; var sd := -1.0 if first else 1.0
+	if not first: await wait(2.0) # so that the host has him
+	await to_hell(Vector2(sd * 2, 66), Vector2(0, 0)); await wait(1.0); await meet("gate"); ok("the castle stands for both", o.on)
+	if not first: await wait(1.5)
+	main.player.position = inside_(Vector3(sd * 9, 0.2, -7)); await meet("hall"); ok("he sits still for both", o.mode == "throne")
+	if first: main.player.position = inside_(Vector3(-9, 0.2, -11))
+	await wait(4.2); await meet("awake"); ok("he wakes on both screens", o.mode == "fight" and o.keeper == 1); ok("and is tougher for two", o.most == Ossify.HP or o.most == Ossify.HP + 250.0); print("most ", o.most, " ", o.mode, " keeper ", o.keeper, " me ", main.net.me)
+	if first: o.rest = 99.0; o.act = {}; o.stuck = [0.0, 0.0]
+	main.hp = 100; main.player.position = inside_(o.pos + Vector3(sd * 8, 0, 9)); face(inside_(o.pos + Vector3(0, 4, 0))); await wait(0.6); await meet("seen"); await shot("duo_%s_oss" % part)
+	if first: o.act = {"k": "none", "t": 0.0, "tell": 1.0, "time": 5.0}
+	await wait(1.2); leave_("pos_" + part, var_to_str(o.pos)); await meet("pos"); var there: Vector3 = str_to_var(FileAccess.get_file_as_string(dir + "/duo_pos_" + ("duo6" if first else "duo5"))); print("hp apart ", there.distance_to(o.pos), " keeper ", o.keeper); ok("in the same place", there.distance_to(o.pos) < 0.3)
+	if first: o.act = {}; var q: Array = o.people().filter(func(z): return z[0] != 1)[0]; o.attack("slam", q, [q])
+	await wait(3.0); ok("his hand finds the other one only" if first else "his hand finds me", main.hp > 80 if first else main.hp <= 74); print("hp ", main.hp); await meet("slam")
+	if first: o.horde()
+	await wait(0.9); ok("the same horde", o.imps.size() >= 4); await meet("horde")
+	if first: for f in o.imps.values(): f.hurt(40)
+	await wait(1.2); ok("gone for both", o.imps.is_empty()); await meet("nohorde")
+	if first: o.rest = 99.0; o.act = {}
+	main.hp = 100; await wait(0.8); if not first: o.parts.hand0.hurt(70); o.parts.hand0.hurt(70)
+	await wait(0.6); ok("the guest brings him down", o.mode == "down"); await meet("down"); await shot("duo_%s_down" % part)
+	if not first: o.parts.body.hurt(150); o.parts.body.hurt(200)
+	await wait(0.6); print("hp left ", o.hp, " ", o.mode); ok("the guest hurts him", o.hp < o.most * 0.7 and o.phase == 2 or o.mode == "rise"); await meet("hurt")
+	main.hp = 100; var kept := o.hp
+	if first: main.player.position = hellspot(0, 90) + Vector3(0, 0.3, 0) # the one who runs him walks out
+	await wait(4.0); main.hp = 100; await meet("handed"); print("keeper ", o.keeper, " hp ", o.hp, " was ", kept); ok("the other one takes him over", o.keeper != 1 and absf(o.hp - kept) < 1 and o.mode == "fight")
+	if first: main.player.position = inside_(Vector3(-9, 0.2, -8))
+	await meet("back"); main.hp = 100; await wait(0.8); ok("and keeps him", o.keeper != 1)
+	if not first:
+		for i in 2: o.phase = 3; o.mode = "down"; o.mode_t = 0.0; o.act = {}; o.hp = 30.0
+	await wait(0.4); if first: for i in 3: o.parts.body.hurt(150); await wait(0.1)
+	await wait(1.0); ok("beaten on both", o.mode == "end"); await meet("end"); await wait(5.0); ok("both get the horn", main.count("tyranthorn") == 1); ok("both get the spell", main.magic.known.has("horde")); ok("and the world knows", o.beaten() and o.mode == "gone"); await meet("gone")
+	if first: main.magic.wait.clear(); o.call_pals(2)
+	await wait(1.0); ok("a friend's little demons", o.pals.size() == 3 if first else o.their_pals.size() == 1); await shot("duo_%s_pals" % part); await meet("pals")
+	if first: main.bag["ash"] = 3; o.call_back()
+	await wait(0.6); ok("called back for both", o.mode in ["throne", "wake"] and not o.beaten()); await meet("bye")
+func part_hell6() -> void: # how smooth, and how long the worst frame on the way in
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0
+	await to_hell(Vector2(0, 260), Vector2(0, 0)); await wait(1.5); main.sites.worst = 0; var late := 0.0; var last := Time.get_ticks_usec()
+	for i in 1400:
+		if i == 700: print("again"); late = 0.0; main.player.position = hellspot(0, 500); await wait(1.5); last = Time.get_ticks_usec()
+		main.player.position = hellspot(0, 260 - (i % 700) * 0.28) + Vector3(0, 0.3, 0); await get_tree().process_frame
+		var n := Time.get_ticks_usec()
+		if i % 700 > 3 and n - last > 25000: print("  %.1f ms at %d m, bits %d, process %.1f physics %.1f draws %d sites %d herd %d tufts %d chunks %d nodes %d" % [(n - last) / 1000.0, 260 - (i % 700) * 0.28, main.sites.bit_by_bit.size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), main.sites.up.size(), main.herd.all.size(), main.nature.tufts.size(), main.land.chunks.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+		if i % 700 > 3: late = maxf(late, (n - last) / 1000.0)
+		last = n
+	print("worst frame on the way in %.1f ms, castle step %.1f ms" % [late, main.sites.worst / 1000.0]); ok("no hitch on the way in", late < 45)
+	var o: Ossify = main.ossify
+	for q in [["front", Vector3(0, 0.3, 80), Vector3(0, 8, 0)], ["rooms", Tyranny.mid(Vector2i(0, 0)) + Vector3(0, 0.3, 0), Tyranny.mid(Vector2i(4, 3)) + Vector3(0, 2, 0)], ["fight", Vector3(0, 0.3, -12), Vector3(0, 4, -40)]]:
+		main.player.position = inside_(q[1]); face(inside_(q[2])); await wait(1.0 if q[0] != "fight" else 3.6); if q[0] == "fight": o.phase = 3; o.horde(); o.attack("rain", o.people()[0], o.people())
+		main.hp = 100; var f0 := Engine.get_frames_drawn(); await wait(1.5); var fps := (Engine.get_frames_drawn() - f0) / 1.5; print("%s %d frames a second" % [q[0], fps]); ok("smooth in the " + q[0], fps > 90)
+func part_hell7() -> void: # an older world gets its Hell too. Give a COPY with --save=
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--save="): DirAccess.copy_absolute(a.trim_prefix("--save="), ProjectSettings.globalize_path(main.file))
+	main.start(-1); await wait(0.8); var h: Vector2 = main.land.bio.pit; print("hell ", main.land.bio.hell, " at ", h, " far ", h.distance_to(Vector2(main.player.position.x, main.player.position.z)))
+	ok("Hell is somewhere", main.land.bio.hell != Biomes.NOWHERE); var where: Vector2i = main.land.bio.hell; main.mode = "play"; main.save(); main.start(-1); await wait(0.5); ok("and stays there", main.land.bio.hell == where)
+	ok("nothing you built stands in it", main.build.things.all(func(t): return Vector2(t.p.x, t.p.z).distance_to(h) > 400)); await to_hell(Vector2(0, 90), Vector2(0, 0)); ok("and he is home", main.ossify.on); await shot("h_old")
+func part_hell8() -> void: await part_hell7()
+func part_hell9() -> void: await part_hell7()
+func part_hell10() -> void: await part_hell7()
+func part_hell11() -> void: # what is it that stops for a moment on the road?
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0; await to_hell(Vector2(0, 200), Vector2(0, 0))
+	for w in ["all", "nothing drawn of the castle", "no living", "no herd", "no plants drawn", "no ossify", "no hud", "all again"]:
+		main.player.position = hellspot(0, 520); await wait(1.2); var o: Node = {"no living": main.living, "no herd": main.herd, "no ossify": main.ossify, "no hud": main.hud}.get(w)
+		if o: o.process_mode = Node.PROCESS_MODE_DISABLED; if o is CanvasItem: o.visible = false
+		main.sites.visible = w != "nothing drawn of the castle"; main.nature.visible = w != "no plants drawn"; main.roam.worst = 0; var last := Time.get_ticks_usec(); var out := []
+		for i in 360:
+			main.player.position = hellspot(0, 180 - i * 0.28) + Vector3(0, 0.3, 0); await get_tree().process_frame; var n := Time.get_ticks_usec(); if i > 3 and n - last > 22000: out.append("%.0f ms at %d" % [(n - last) / 1000.0, 180 - i * 0.28])
+			last = n
+		if o: o.process_mode = Node.PROCESS_MODE_INHERIT; if o is CanvasItem: o.visible = true
+		print(w, ": ", out, " roam ", main.roam.worst / 1000.0)

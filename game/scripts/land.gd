@@ -42,7 +42,7 @@ func build(sd: int, wide := true) -> void:
 			if p.length() < 8.0: dirt[k] = 1.0
 	first = h.duplicate()
 	mat.shader = load("res://shaders/ground.gdshader")
-	for t in ["grass", "dirt", "sand", "rock", "snow"]: mat.set_shader_parameter(t, Kit.tex(t))
+	for t in ["grass", "dirt", "sand", "rock", "snow", "cinder"]: mat.set_shader_parameter(t, Kit.tex(t))
 	ice.shader = load("res://shaders/ice.gdshader"); ice.set_shader_parameter("tex", Kit.tex("ice")); ice.render_priority = 1 # on top of the water
 	var w := PlaneMesh.new()
 	w.size = Vector2(976, 976); w.subdivide_width = 60; w.subdivide_depth = 60 # squares of exactly 16 m, so it can follow you in steps
@@ -81,6 +81,8 @@ func look(i: int, j: int) -> Array: # [tone, more, biome]
 	var z := j * STEP - HALF
 	return bio.sample(x, z, bio.around(x, z)).slice(1)
 func biome(x: float, z: float) -> int: return look(roundi((x + HALF) / STEP), roundi((z + HALF) / STEP))[2]
+func lava(x: float, z: float) -> bool: # in Hell the low ground is all on fire, even what you dig yourself
+	return look(roundi((x + HALF) / STEP), roundi((z + HALF) / STEP))[1].a > 0.97 and y(x, z) < Biomes.LAVA + 0.2
 func soiled(i: int, j: int) -> float: return dirt[j * N + i] if inside(i, j) else (1.0 if soil.has(Vector2i(i, j)) else 0.0)
 func turn_soil(i: int, j: int) -> void:
 	if inside(i, j): dirt[j * N + i] = 1.0
@@ -149,7 +151,7 @@ func make(c: Vector2i) -> void:
 			var snow: float = l[0].a
 			var sand: float = 1.0 if q.y < 0.9 and l[1].b < 0.3 else l[1].r
 			col.append(Color(sand if snow < 0.4 or q.y < -0.2 else 0.0, clampf((0.80 - m.y) * 6.0, 0, 1), maxf(soiled(gi, gj), l[1].b), snow))
-			ua.append(Vector2(l[0].r, l[0].g)); ub.append(Vector2(l[0].b, 0))
+			ua.append(Vector2(l[0].r, l[0].g)); ub.append(Vector2(l[0].b, l[1].a))
 			var fr: bool = l[1].g > 0.45
 			cold.append(1 if fr else 0)
 			if fr and q.y < 0.2: any_ice = true

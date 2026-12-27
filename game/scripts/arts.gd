@@ -23,7 +23,7 @@ const PLACES := {"sandcastle": "ridge", "school": "seek", "church": "mend", "hen
 func feel(b: String) -> bool: return auras.get(b, 0.0) > 0
 func give(b: String, s: float) -> void: auras[b] = maxf(auras.get(b, 0.0), s)
 func fx(p: Vector3, c: Color, n := 10, v := 3.0, t := "spark", s := 0.22) -> void: main.magic.burst(p, c, n, v, t, s)
-func foes(at: Vector3, r: float) -> Array: return main.foes().filter(func(f): return f.mid().distance_to(at) < r + (f.SIZE[f.kind] if f is Beast else 1.0))
+func foes(at: Vector3, r: float) -> Array: return main.foes().filter(func(f): return f.mid().distance_to(at) < r + (f.SIZE[f.kind] if f is Beast else (f.fat if f is Fiend else 1.0)))
 func hold(f: Node3D, s: float, iced := false) -> void: # it stops where it is
 	if f is Friend: f.hold(s, iced); return
 	main.net.take_over(f) if f is Beast else (main.net.take_demon() if f.far else null)
@@ -442,6 +442,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 					b.rest = 25.0; n += 1; break
 			if n == 0: main.say("Nobody answers. You have no friends out here yet"); return false
 			Kit.sfx("bellow", -2, 1.2); main.say("They stay where they are" if alt else "They are coming")
+		"horde": main.ossify.call_pals(pw); main.say("They giggle. They are yours")
 		"echo":
 			if last == "" or not main.magic.known.has(last): main.say("Cast something first"); return false
 			var was: float = main.magic.wait.get(last, 0.0)
@@ -676,6 +677,7 @@ func _process(dt: float) -> void:
 					var step := (way.limit_length(1.0) * 6.0 + way.normalized().rotated(Vector3.UP, 1.2) * 3.0) * dt
 					if f is Friend: f.drag(step); continue
 					if f is Beast: main.net.take_over(f)
+					if f is Fiend and f.part != "": continue
 					if f is Demon: f.global_position += step * 0.6
 					elif f.kind != "wiztrap" and not f.bad(f.position + step): f.position += step
 				for q in main.drops:

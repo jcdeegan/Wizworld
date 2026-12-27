@@ -2,7 +2,7 @@ class_name Demon extends Node3D
 # JC's first monster: red, horns, wings, a face, and a huge smile full of sharp yellow teeth.
 # Comes at night, flies, never fast. It cannot enter a house, so it waits outside and looks in.
 var main: Node
-const HAUNTS := [Biomes.HOME, Biomes.MARSH, Biomes.REDWOOD, Biomes.OVERGROWN, Biomes.SNOWPINE] # it keeps to dark, lonely land. Claude's pick, JC may change it
+const HAUNTS := [Biomes.HOME, Biomes.MARSH, Biomes.REDWOOD, Biomes.OVERGROWN, Biomes.SNOWPINE, Biomes.HELL] # it keeps to dark, lonely land. Claude's pick, JC may change it
 var alive := false
 var far := false # somebody else runs it
 var owner_ := 0
@@ -119,7 +119,7 @@ func _process(dt: float) -> void:
 	if far and alive: follow(dt); return
 	var p: Player = main.player
 	if not alive:
-		if main.is_night() and not main.robot:
+		if (main.is_night() or main.hot > 0.7) and not main.robot:
 			next -= dt
 			if next <= 0 and not main.land.biome(p.position.x, p.position.z) in HAUNTS: next = 6.0
 			elif next <= 0:
@@ -132,7 +132,7 @@ func _process(dt: float) -> void:
 		if randf() < dt * 30: main.magic.burst(global_position, Color(1, 0.3, 0.1), 2, 2)
 		if dying <= 0: alive = false; visible = false
 		return
-	if not main.is_night(): die(false); return
+	if not main.is_night() and main.hot < 0.4: die(false); return # in Hell it is always night enough
 	if not main.robot and not main.land.biome(position.x, position.z) in HAUNTS and position.distance_to(p.position) > 9: die(false); return # it will not follow you out there
 	var eye := p.cam.global_position
 	var to := eye - global_position

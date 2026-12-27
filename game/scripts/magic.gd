@@ -132,6 +132,7 @@ func cast(id: String, alt: bool, first: bool) -> void:
 			var d := -pl.cam.global_basis.z
 			if alt:
 				if main.demon.alive and main.demon.global_position.distance_to(pl.position) < 13: main.demon.shove(d * (13.0 + power(id) * 2)); main.demon.hurt(4)
+				for b in main.ossify.imps.values(): if b.global_position.distance_to(pl.position) < 11 and (b.global_position - pl.cam.global_position).normalized().dot(d) > 0.5: b.shove(d * 13.0); b.hurt(4)
 				for b in main.net.rivals() + main.herd.all:
 					var off: Vector3 = b.mid() - pl.cam.global_position
 					if b.alive and not b.tame and off.length() < 11 and off.normalized().dot(d) > 0.6: b.shove(d * (11.0 + power(id) * 2))
@@ -227,8 +228,8 @@ func _process(dt: float) -> void:
 			if b.sun: main.demon.shove(b.v.normalized() * 16)
 			done = true
 		if not done:
-			for f in main.net.rivals() + main.herd.all:
-				if f.alive and not f.tame and Geometry3D.get_closest_point_to_segment(f.mid(), from, to).distance_to(f.mid()) < f.SIZE[f.kind] + 0.35:
+			for f in main.ossify.targets() + main.net.rivals() + main.herd.all:
+				if f.alive and (f is Fiend or not f.tame) and Geometry3D.get_closest_point_to_segment(f.mid(), from, to).distance_to(f.mid()) < (f.fat if f is Fiend else f.SIZE[f.kind]) + 0.35:
 					if not b.has("flask"): f.hurt(b.dmg)
 					done = true; break
 		var hit: Dictionary = main.ray(from, to, 1 | 2 | 4) if not done else {}

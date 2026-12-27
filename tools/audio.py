@@ -135,3 +135,21 @@ wavout('quack', lp(mix(.8, [(0, rasp(420, 300, .16, 110), 1), (.24, rasp(410, 29
 t = T(.9); wavout('buzz', lp(np.sign(np.sin(2 * np.pi * (195 + 12 * np.sin(2 * np.pi * 3 * t)) * t)), 6) * np.hanning(len(t)), .22)
 t = T(.7); wavout('crackle', mix(.7, [(rng.random() * .6, ns(.03) * np.exp(-T(.03) * 120), .5 + rng.random()) for i in range(14)]) + lp(ns(.7), 18) * .5 * np.hanning(len(t)), .5)
 print('living ok')
+
+# Ossify, 2026-12-27
+def growl_(f0, f1, s_, r=31): t_ = T(s_); w_ = 1 + .16 * np.sin(2 * np.pi * r * t_) + .08 * np.sin(2 * np.pi * 7 * t_); ph = 2 * np.pi * np.cumsum(np.linspace(f0, f1, len(t_)) * w_) / SR; return np.tanh(1.8 * (np.sin(ph) + .7 * np.sin(2 * ph + .4) + .6 * np.sin(3 * ph) + .45 * np.sin(5 * ph) + .9 * lp(ns(s_), 5)))
+t = T(2.6); wavout('tyrant', growl_(120, 58, 2.6) * np.clip(t * 7, 0, 1) * np.clip((2.6 - t) * 1.3, 0, 1) + .6 * growl_(61, 34, 2.6, 19) * np.hanning(len(t)), .8)
+t = T(1.1); wavout('tyrantpain', growl_(260, 90, 1.1, 43) * np.clip(t * 20, 0, 1) * np.exp(-t * 2.2), .7)
+t = T(1.5); wavout('slam', sweep(110, 28, 1.5) * np.exp(-t * 4) * 1.6 + lp(ns(1.5), 26) * np.exp(-t * 7) * 3 + (rng.random(len(t)) > .997) * lp(ns(1.5), 8) * np.exp(-t * 2) * 7, .9)
+t = T(3.0); wavout('flamebreath', (lp(ns(3.0), 14) * 1.6 + lp(ns(3.0), 4) * .4) * (.75 + .25 * lp(ns(3.0), 900) / .03) * np.clip(t * 4, 0, 1) * np.clip((3.0 - t) * 2.5, 0, 1), .6)
+L_ = 19.2; bt = .4; parts = [] # his march: drums, a low brass line, and a bell that is out of tune
+for i in range(48):
+    a_ = i * bt; q = T(.5)
+    if i % 4 in (0, 2) or i % 16 == 15: parts.append((a_, sweep(96, 34, .5) * np.exp(-q * 9), 1.15))
+    if i % 2 == 1: parts.append((a_, lp(ns(.2), 3) * np.exp(-T(.2) * 26), .5))
+    if i % 8 in (6, 7): parts.append((a_ + bt / 2, lp(ns(.2), 5) * np.exp(-T(.2) * 22), .55))
+for k, (f_, n_) in enumerate(((55, 4), (55, 2), (65.4, 2), (58.3, 4), (51.9, 4), (55, 4), (82.4, 2), (77.8, 2), (73.4, 4), (69.3, 4), (55, 4), (65.4, 2), (58.3, 2), (51.9, 4), (49, 2), (51.9, 2))):
+    a_ = sum(x[1] for x in ((0, 4), (0, 2), (0, 2), (0, 4), (0, 4), (0, 4), (0, 2), (0, 2), (0, 4), (0, 4), (0, 4), (0, 2), (0, 2), (0, 4), (0, 2), (0, 2))[:k]) * bt; s_ = n_ * bt; q = T(s_); v_ = sum(np.sin(2 * np.pi * f_ * m_ * q + .3 * m_) / m_ ** .8 for m_ in range(1, 9)); parts.append((a_, lp(np.tanh(v_), 5) * np.clip(q * 14, 0, 1) * np.exp(-q * .8) * np.clip((s_ - q) * 12, 0, 1), .5))
+    if k % 2 == 0: parts.append((a_, bell(f_ * 8.06, 1.6, 3), .16))
+b_ = mix(L_ + .4, parts); wavout('music_boss', b_[:int(L_ * SR)], .55)
+print('ossify ok')

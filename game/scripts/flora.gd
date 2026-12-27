@@ -19,7 +19,7 @@ const GROWS := {
 # trees and boulders: hits to bring down, what you get, how wide the solid part is (0 means a ball, like a boulder)
 const TREES := {"palm": [5, "wood", 5, 0.28], "deadtree": [4, "wood", 4, 0.34], "kapok": [9, "wood", 12, 0.95], "redwood": [14, "wood", 20, 1.5], "bigcap": [6, "mushroom", 7, 0.62], "beanstalk": [6, "greenbean", 9, 0.6], "cocoa": [5, "cocoabean", 5, 0.32],
 	"snowpine": [5, "wood", 6, 0.38], "oldoak": [8, "wood", 11, 0.85], "willow": [6, "wood", 7, 0.5], "vinerock": [5, "stone", 6, 0.0], "snowrock": [5, "stone", 6, 0.0], "beanrock": [4, "beans", 4, 0.0], "icespike": [4, "", 0, 0.45]}
-const STONY := ["rock", "vinerock", "snowrock", "beanrock", "icespike", "sandrock", "ribs"]
+const STONY := ["rock", "vinerock", "snowrock", "beanrock", "icespike", "sandrock", "ribs", "spire"]
 const PICK := {"flowers": ["redflower", 2, "Pick flowers"], "coffee": ["coffeebean", 3, "Pick coffee beans"], "blackbean": ["blackbean", 3, "Pick black beans"], "redbean": ["redbean", 3, "Pick red beans"], "greenbean": ["greenbean", 3, "Pick green beans"]}
 const FAR := {"redwood": 135.0, "kapok": 130.0, "bigcap": 130.0, "beanstalk": 125.0, "oldoak": 115.0, "palm": 115.0, "willow": 110.0, "icespike": 120.0, "flowers": 42.0, "fern": 42.0, "haygrass": 40.0, "seagrass": 42.0, "bigleaf": 62.0, "midcap": 70.0, "lily": 60.0, "drift": 85.0, "coral": 60.0, "fancoral": 60.0, "anemone": 60.0, "tubecoral": 60.0, "coffee": 70.0}
 
