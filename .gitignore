@@ -1,0 +1,3 @@
+# Godot's cache. Every computer makes its own
+.godot/
+.DS_Store

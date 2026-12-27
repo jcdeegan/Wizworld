@@ -1,3 +1,6 @@
 #!/bin/zsh
 # Starts the game with the Godot in Applications. Keep this next to the "game" folder.
-exec /Applications/Godot.app/Contents/MacOS/Godot --path "${0:A:h}/../../../game"
+# The first time, and after new files arrive from GitHub, Godot has to prepare the pictures and sounds. That takes a few seconds.
+game="${0:A:h}/../../../game"; godot=/Applications/Godot.app/Contents/MacOS/Godot; ready="$game/.godot/ready"
+if [[ ! -f $ready || -n $(find "$game" -name .godot -prune -o -type f -newer "$ready" -print -quit) ]]; then "$godot" --headless --path "$game" --import > /dev/null 2>&1; touch "$ready"; fi
+exec "$godot" --path "$game"
