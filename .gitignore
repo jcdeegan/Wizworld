@@ -1,3 +1,5 @@
 # Godot's cache. Every computer makes its own
 .godot/
 .DS_Store
+# The Godot program itself is too big for GitHub
+Godot*.exe

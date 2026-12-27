@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# each computer needs its own line endings to run these
+*.bat text eol=crlf
+*.sh text eol=lf
+Wizworld.app/Contents/MacOS/play text eol=lf
