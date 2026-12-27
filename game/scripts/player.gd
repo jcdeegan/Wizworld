@@ -116,7 +116,7 @@ func _physics_process(dt: float) -> void:
 	var was := wet
 	wet = position.y < -0.9
 	if wet and not was and velocity.y < -2.5: Kit.sfx("splash"); main.magic.burst(Vector3(position.x, 0.1, position.z), Color(0.8, 0.95, 1), 9, 3.0, "drop", 0.2)
-	var speed: float = 4.4 * (1.6 if run else 1.0) * (1.3 if main.feel("swift") else 1.0) * (1.7 if main.feel("stride") else 1.0) * (0.55 if wet else 1.0) * (0.5 if duck else 1.0) * (1.0 + 0.06 * main.hobby.rune("stride")) * (0.22 if sunk > 0.02 else 1.0)
+	var speed: float = 4.4 * (1.6 if run else 1.0) * (1.25 if main.yard.on_path and not wet else 1.0) * (1.3 if main.feel("swift") else 1.0) * (1.7 if main.feel("stride") else 1.0) * (0.55 if wet else 1.0) * (0.5 if duck else 1.0) * (1.0 + 0.06 * main.hobby.rune("stride")) * (0.22 if sunk > 0.02 else 1.0)
 	var want := basis * Vector3(go.x, 0, go.y) * speed
 	var grip := 11.0 if is_on_floor() or wet else 2.5
 	icy = is_on_floor() and (on_temp("ice") or position.y < 0.45 and main.land.frozen(position.x, position.z))

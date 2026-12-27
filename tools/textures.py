@@ -823,5 +823,78 @@ icon('lilypad', lambda d: (E(d, 16, 14, 13, 8, w), P(d, [(16, 14), (12, 23), (21
 icon('sporecloud', lambda d: (E(d, 11, 14, 7, 6.4, w), E(d, 20, 12, 8, 7.4, w), E(d, 16, 19, 8, 6, w), E(d, 12, 13, 1.8, 2.6, k_), E(d, 20, 13, 1.8, 2.6, k_), L(d, [(11, 19), (14, 21), (17, 19), (21, 21)], k_, 1.6), [E(d, x, y, 1.7, 1.7, w) for x, y in ((6, 27), (13, 29), (20, 28), (27, 25))]))
 icon('clean', lambda d: (R(d, 9, 15, 22, 30, w), R(d, 13, 9, 18, 15, w), P(d, [(6, 4), (19, 3), (19, 9), (12, 9), (6, 8)], w), E(d, 5, 13, 1.8, 2.4, w), R(d, 12, 19, 19, 21, k_), R(d, 14.5, 16.5, 16.5, 24, k_), L(d, [(26, 6), (26, 14)], w, 1.8), L(d, [(22, 10), (30, 10)], w, 1.8)))
 print('three ok')
+# making a place your own, 2026-12-27
+_y, _x = np.mgrid[0:64, 0:64]; _r = np.random.default_rng(131)
+def _put(a, name, rough=5): Image.fromarray(np.clip(np.asarray(a, float) + _r.normal(0, rough, (64, 64, 1)), 0, 255).astype('uint8')).save(f'{G}/textures/{name}.png')
+def _flat(bg, fn, name, rough=5):
+    im = Image.new('RGB', (256, 256), bg); fn(ImageDraw.Draw(im)); _put(im.resize((64, 64), Image.BOX), name, rough)
+def _all(d, fn): # drawn over the edges too, so that it repeats
+    for ox in (-256, 0, 256):
+        for oy in (-256, 0, 256): fn(d, ox, oy)
+def _leaf(d, x, y, a, s, c):
+    q = lambda u, v: (x + math.cos(a) * u - math.sin(a) * v, y + math.sin(a) * u + math.cos(a) * v)
+    d.polygon([q(0, 0), q(s * .4, -s * .3), q(s, 0), q(s * .4, s * .3)], fill=c); d.line([q(0, 0), q(s * .85, 0)], fill='#2c4a34', width=3)
+def _vines(d, ox, oy):
+    for vx, f in ((64, 0), (192, 128)):
+        pts = [(ox + vx + 26 * math.sin((yy + f) / 256 * 6.283), oy + yy) for yy in range(-10, 270, 6)]; d.line(pts, fill='#4e7a4c', width=6)
+        for i, yy in enumerate(range(0, 256, 32)):
+            x = ox + vx + 26 * math.sin((yy + f) / 256 * 6.283); _leaf(d, x, oy + yy, (-.5 if i % 2 else 3.64), 42, '#6f9e58' if i % 2 else '#8ab868')
+        for yy in (48, 176): d.ellipse([ox + vx - 9 + 30, oy + yy - 9, ox + vx + 39, oy + yy + 9], fill='#c8604c')
+_flat('#e8dcb8', lambda d: _all(d, _vines), 'paper_leaf')
+def _star(d, x, y, s, c): d.polygon([(x + math.sin(i * math.pi / 5) * s * (1 if i % 2 == 0 else .42), y - math.cos(i * math.pi / 5) * s * (1 if i % 2 == 0 else .42)) for i in range(10)], fill=c)
+def _stars(d, ox, oy):
+    for x, y, s in ((50, 60, 26), (180, 40, 16), (130, 150, 20), (220, 190, 26), (40, 210, 14)): _star(d, ox + x, oy + y, s, '#f0cc62')
+    d.ellipse([ox + 96, oy + 200, ox + 140, oy + 244], fill='#f4e8b8'); d.ellipse([ox + 110, oy + 194, ox + 150, oy + 236], fill='#26305e')
+    for x, y in ((100, 90), (230, 110), (20, 130), (170, 230), (90, 20)): d.ellipse([ox + x - 4, oy + y - 4, ox + x + 4, oy + y + 4], fill='#a8b8e8')
+_flat('#26305e', lambda d: _all(d, _stars), 'paper_star')
+def _stripes(d):
+    for i in range(4): x = i * 64; d.rectangle([x, 0, x + 31, 256], fill='#9c3a3a'); d.rectangle([x + 40, 0, x + 43, 256], fill='#c89858'); d.rectangle([x + 52, 0, x + 55, 256], fill='#c89858')
+_flat('#ecdcc0', _stripes, 'paper_stripe')
+def _check(d):
+    for i in range(4):
+        for j in range(4): x, y = i * 64, j * 64; c = '#e6e0d0' if (i + j) % 2 else '#33343e'; d.rectangle([x, y, x + 63, y + 63], fill='#777068'); d.rectangle([x + 2, y + 2, x + 61, y + 61], fill=c); d.line([(x + 6, y + 58), (x + 6, y + 6), (x + 58, y + 6)], fill='#f6f2e6' if (i + j) % 2 else '#4a4c58', width=4)
+_flat('#777068', _check, 'tile_check', 4)
+def _swirl(d):
+    for i in range(2):
+        for j in range(2):
+            x, y = i * 128, j * 128; d.rectangle([x, y, x + 127, y + 127], fill='#6a4030'); d.rectangle([x + 4, y + 4, x + 123, y + 123], fill='#d8b888' if (i + j) % 2 else '#b8583c')
+            pts = [(x + 64 + math.cos(t / 7) * t * .62, y + 64 + math.sin(t / 7) * t * .62) for t in range(4, 76)]; d.line(pts, fill='#b8583c' if (i + j) % 2 else '#ecd0a0', width=11)
+            for cx in (0, 128):
+                for cy in (0, 128): d.ellipse([x + cx - 17, y + cy - 17, x + cx + 17, y + cy + 17], fill='#3f6a72')
+_flat('#6a4030', _swirl, 'tile_swirl', 4)
+_h = np.zeros((64, 64, 3)); _tone = np.array([(150, 98, 58), (172, 118, 72), (128, 80, 46), (160, 108, 62)], float)
+for _i in range(64):
+    for _j in range(64): # blocks of three boards, turned every other time
+        _bx, _by = _j // 16, _i // 16; _u, _v = (_j % 16, _i % 16) if (_bx + _by) % 2 else (_i % 16, _j % 16); _n = _u // 4; _h[_i, _j] = _tone[(_n * 7 + _bx * 3 + _by * 5) % 4] * (.62 if _u % 4 == 0 or _v == 0 else 1) * (1 + .06 * math.sin(_v * 1.3 + _n * 2))
+_put(_h, 'tile_herring', 4)
+def _pane(fn, name): # lead between the colors
+    im = Image.new('RGB', (256, 256), '#141218'); fn(ImageDraw.Draw(im)); d = ImageDraw.Draw(im); d.rectangle([0, 0, 255, 255], outline='#141218', width=9); _put(im.resize((64, 64), Image.BOX), name, 3)
+def _fan(d, cx, cy, r0, r1, n, cols, off=0.):
+    for i in range(n):
+        a, b = (i + off) * 6.2832 / n + .03, (i + 1 + off) * 6.2832 / n - .03; m = [a + (b - a) * t / 5 for t in range(6)]
+        d.polygon([(cx + math.cos(t) * r1, cy + math.sin(t) * r1) for t in m] + [(cx + math.cos(t) * r0, cy + math.sin(t) * r0) for t in reversed(m)], fill=cols[i % len(cols)])
+_pane(lambda d: (_fan(d, 128, 128, 118, 190, 8, ['#2c5cc8', '#2f8c58']), _fan(d, 128, 128, 74, 111, 12, ['#d83848', '#f0b030', '#7838b8']), _fan(d, 128, 128, 34, 67, 6, ['#f06080', '#d02840']), d.ellipse([102, 102, 154, 154], fill='#ffd860')), 'glass_rose')
+_pane(lambda d: ([d.rectangle([x * 64 + 4, y * 64 + 4, x * 64 + 59, y * 64 + 59], fill=['#1c3c9c', '#2858c0', '#3c2c98', '#2048a8'][(x * 3 + y * 5) % 4]) for x in range(4) for y in range(4)], d.ellipse([56, 44, 210, 198], fill='#141218'), d.ellipse([64, 52, 202, 190], fill='#f0ecc8'), d.ellipse([104, 40, 226, 170], fill='#141218'), d.ellipse([112, 46, 220, 162], fill='#3858c8'), [_star(d, x, y, 18, '#ffe890') for x, y in ((40, 216), (214, 214), (166, 104), (30, 34))]), 'glass_moon')
+_pane(lambda d: (_fan(d, 128, 256, 60, 330, 11, ['#f08028', '#58b8e0', '#f8c040', '#3888c8']), d.pieslice([72, 200, 184, 312], 180, 360, fill='#ffe060'), [d.polygon([(x, 252), (x + 32, 214), (x + 64, 252)], fill=c) for x, c in ((8, '#3c9850'), (184, '#3c9850'))]), 'glass_sun')
+for _n, _c in enumerate([(255, 96, 78), (255, 206, 92), (110, 240, 130), (110, 176, 255), (244, 130, 244)]): Image.new('RGB', (4, 4), _c).save(f'{G}/textures/bulb{_n}.png')
+Image.new('RGB', (4, 4), (255, 214, 128)).save(f'{G}/textures/flame_core.png')
+item('fence', lambda d: ([L(d, [(x, 29), (x, 6)], '#7a5236', 4) for x in (6, 16, 26)], [P(d, [(x - 2, 6), (x, 3), (x + 2, 6)], '#c89a64') for x in (6, 16, 26)], R(d, 2, 11, 30, 14.5, '#b88856'), R(d, 2, 20, 30, 23.5, '#a87a4c')))
+item('stonefence', lambda d: [R(d, x, y, x + w_, y + 6.4, c) for x, y, w_, c in ((2, 22, 9, '#8a8c92'), (12, 22, 9, '#a0a2a6'), (22, 22, 8, '#7e8088'), (5, 15, 9, '#a8aab0'), (15, 15, 11, '#8c8e94'), (3, 9, 13, '#c0c2c6'), (17, 9, 12, '#b0b2b8'))])
+item('fencegate', lambda d: (R(d, 2, 4, 6, 30, '#7a5236'), R(d, 26, 4, 30, 30, '#7a5236'), [R(d, x, 9, x + 3, 27, '#b88856') for x in (8, 12.2, 16.4, 20.6)], R(d, 7, 12, 25, 15, '#a87a4c'), R(d, 7, 21, 25, 24, '#a87a4c'), E(d, 22, 18, 1.6, 1.6, '#e8c860')))
+item('pathstone', lambda d: [P(d, [(x - r, y), (x - r * .4, y - r * .6), (x + r * .7, y - r * .5), (x + r, y + r * .2), (x + r * .2, y + r * .7), (x - r * .7, y + r * .5)], c) for x, y, r, c in ((9, 25, 7, '#9a9ca2'), (22, 22, 7.6, '#b4b6ba'), (10, 13, 6.6, '#aaacb2'), (22, 9, 6, '#8e9096'))])
+item('hanglamp', lambda d: (L(d, [(16, 1), (16, 7)], '#5c5a66', 1.6), P(d, [(8, 12), (16, 5), (24, 12)], '#5c5a66'), R(d, 9, 12, 23, 26, '#ffcf6c'), E(d, 16, 19, 3.4, 5, '#fff4c4'), [R(d, x, 12, x + 1.6, 26, '#4a4854') for x in (9, 15.2, 21.4)], R(d, 8, 25.6, 24, 29, '#5c5a66')))
+item('lightstring', lambda d: (L(d, [(1, 5), (8, 14), (16, 17), (24, 14), (31, 5)], '#4a4038', 1.6), [(R(d, x - 1.2, y, x + 1.2, y + 3, '#5c5a66'), E(d, x, y + 6, 2.9, 3.8, c)) for x, y, c in ((5, 11, '#ff604e'), (12, 16, '#ffce5c'), (20, 16, '#6ef082'), (27, 11, '#6eb0ff'))]))
+item('ivycutting', lambda d: (L(d, [(16, 30), (14, 20), (18, 11), (15, 3)], '#6a4a30', 2), [P(d, [(x, y), (x + s * 4, y - 4), (x + s * 9, y - 1), (x + s * 7, y + 4), (x + s * 3, y + 4)], c) for x, y, s, c in ((14, 23, -1, '#4e9a44'), (15, 18, 1, '#68b858'), (17, 12, -1, '#5aaa4c'), (17, 8, 1, '#7ccc68'))]))
+def _roll(name, tex):
+    def f(d): P(d, [(5, 6), (23, 4), (27, 27), (9, 29)], '#e8e0cc'); E(d, 25, 15.5, 3.6, 11.6, '#cfc4aa'); E(d, 25, 15.5, 1.6, 7, '#7a6a54')
+    item(name, f); im = Image.open(f'{G}/textures/i_{name}.png').convert('RGBA'); t = Image.open(f'{G}/textures/{tex}.png').convert('RGB').resize((32, 32), Image.BOX)
+    a = np.array(im); b = np.array(t); m = (a[..., 3] > 0) & (np.abs(a[..., :3].astype(int) - (232, 224, 204)).sum(2) < 12); a[m, :3] = b[m]; Image.fromarray(a).save(f'{G}/textures/i_{name}.png')
+def _slab(name, tex, top=False):
+    item(name, (lambda d: P(d, [(2, 15), (16, 5), (30, 15), (16, 26)], '#e8e0cc')) if not top else (lambda d: (P(d, [(5, 30), (5, 11), (16, 2), (27, 11), (27, 30)], '#e8e0cc'))))
+    a = np.array(Image.open(f'{G}/textures/i_{name}.png').convert('RGBA')); b = np.array(Image.open(f'{G}/textures/{tex}.png').convert('RGB').resize((32, 32), Image.BOX)); m = (a[..., 3] > 0) & (np.abs(a[..., :3].astype(int) - (232, 224, 204)).sum(2) < 12); a[m, :3] = b[m]; Image.fromarray(a).save(f'{G}/textures/i_{name}.png')
+for _n, _t in (('leafpaper', 'paper_leaf'), ('starpaper', 'paper_star'), ('stripepaper', 'paper_stripe')): _roll(_n, _t)
+for _n, _t in (('checkfloor', 'tile_check'), ('swirlfloor', 'tile_swirl'), ('herringfloor', 'tile_herring')): _slab(_n, _t)
+for _n, _t in (('roseglass', 'glass_rose'), ('moonglass', 'glass_moon'), ('sunglass', 'glass_sun')): _slab(_n, _t, True)
+print('yard ok')
 import subprocess, sys # gui.py redraws the buttons and glass balls on top of the old ones above, so it always goes last
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gui.py')], check=True)

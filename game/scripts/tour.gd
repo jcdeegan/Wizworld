@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["flat", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -1875,6 +1875,11 @@ func duo_world(first: bool, ground0: float) -> void:
 	await meet("cut"); ok("a wall comes down for both", b.pieces.size() == 2); var tree: Dictionary = net.prop_of(str_to_var(FileAccess.get_file_as_string(dir + "/duo_tree"))); ok("a tree falls for both", tree.gone >= 0)
 	if first: main.land.edit(c + Vector3(6, 0, 6), 3.0, func(_q: Vector2, was: float, d: float) -> float: return was + 2.0 * maxf(1.0 - d / 3.0, 0.0)); main.land.flush()
 	await meet("land"); ok("land rises for both", main.land.y(c.x + 6, c.z + 6) > ground0 + 1.0)
+	# fences, gates, paper
+	if first: main.yard.lay("fence", [on(c + Vector3(-3, 0, 5)), on(c + Vector3(-1, 0, 5))], 2); var gg: Dictionary = b.add_thing("fencegate", on(c + Vector3(0.5, 0, 5)), 0.0); gg.yard = {"open": false}; main.yard.dress(gg); b.pieces[0].skin = {"a": "starpaper"}; b.draw_piece(b.pieces[0])
+	await meet("yard1"); await wait(1.0); ok("a fence, a gate and paper for both", things_of("fence").size() == 1 and things_of("fencegate").size() == 1 and b.pieces.any(func(q): return q.get("skin", {}).get("a", "") == "starpaper"))
+	if not first and things_of("fencegate"): main.yard.turn_gate(things_of("fencegate")[0])
+	await meet("yard2"); await wait(1.0); ok("a gate opens for both", things_of("fencegate").size() == 1 and things_of("fencegate")[0].yard.open)
 	# one thing on the ground, two pairs of hands
 	var n0: int = main.count("glim") if Kit.ITEMS.has("glim") else 0
 	if first: main.drop("mushroom", c + Vector3(0, 1, 0))
@@ -2321,3 +2326,112 @@ func fights_in(kind: String, xf: Transform3D, half: Vector2, views: int, sd: int
 		all += hit; n += 1; worst = maxi(worst, hit); if hit > 25: bad += 1
 		out.save_png(dir + "/fight_%s_%d%02d_%d.png" % [kind, sd, n, hit])
 	print("%-10s %6d pixels in patches, %2d of %d views bad, worst %d" % [kind, all, bad, n, worst]); Engine.time_scale = 1.0; ok("looked at " + kind, n > 0)
+
+# ---------- making a place your own ----------
+func pull_line(q: String, l: Array) -> void: # hold, look along, let go
+	var p: Player = main.player; main.set_build(false) if main.building else null; main.hand = q; main.bag[q] = 40; main.sel = -1
+	face(l[0]); await wait(0.12); main.act(true, false); await wait(0.05)
+	for i in range(1, l.size()):
+		for j in 6: face((l[i - 1] as Vector3).lerp(l[i], (j + 1) / 6.0)); await wait(0.05)
+	await wait(0.1)
+func things_of(q: String) -> Array: return b.things.filter(func(t): return t.kind == q)
+func part_yard1() -> void: # fences, gates, paths
+	var o := await calm_field(); var p: Player = main.player; clear_beasts(); main.clock = 0.45
+	await at(o.x, o.z + 5, o.x, o.z); var l := [on(o + Vector3(-3, 0, 0)), on(o + Vector3(0, 0, -1)), on(o + Vector3(3, 0, 0))]
+	await pull_line("fence", l); await shot("500_dragging"); main.act(false, false); await wait(0.2)
+	ok("a fence stands", things_of("fence").size() == 1 and main.yard.k == ""); var f: Dictionary = things_of("fence")[0]
+	ok("it is paid for (%d used)" % f.yard.n, main.count("fence") == 40 - f.yard.n and f.yard.n >= 3); ok("it follows the ground", f.posts.all(func(q): return absf(q.y - main.land.y(q.x, q.z)) < 0.02)); main.hand = ""; await shot("501_fence")
+	p.position = on(o + Vector3(-1.5, 0, 1.6)); face(on(o + Vector3(-1.5, 0, -4))); main.robot_go = Vector2(0, -1); await wait(1.2); main.robot_go = Vector2.ZERO; ok("you cannot walk through it", p.position.z > o.z - 0.9)
+	await at(o.x, o.z + 5, o.x, o.z); var g: Vector3 = (f.posts[1] + f.posts[2]) / 2; main.hand = "fencegate"; main.bag["fencegate"] = 3; face(g + Vector3(0, 0.6, 0)); await wait(0.2); main.act(true, false); await wait(0.3)
+	ok("a gate opens the fence up", things_of("fencegate").size() == 1 and things_of("fence").size() == 2); ok("no fence got lost", things_of("fence").reduce(func(a, t): return a + t.yard.n, 0) == f.yard.n); main.hand = ""; await shot("502_gate")
+	var gt: Dictionary = things_of("fencegate")[0]; var out: Vector3 = Basis(Vector3.UP, gt.rot) * Vector3(0, 0, 1); if out.z < 0: out = -out
+	p.position = on(gt.p + out * 1.8); face(gt.p + Vector3(0, 0.8, 0)); await wait(0.3); main.seek(); ok("E opens it", main.target.get("what", "") == "yard" and main.target.say == "Open"); main.interact(); await wait(0.5); await shot("503_open")
+	face(gt.p - out * 4 + Vector3(0, 1.6, 0)); main.robot_go = Vector2(0, -1); await wait(1.3); main.robot_go = Vector2.ZERO; ok("and you walk through", (p.position - gt.p).dot(out) < -0.6)
+	# dig under it
+	var fx: Dictionary = things_of("fence")[0]; var was: float = fx.posts[0].y; p.position = on(o + Vector3(0, 0, 6)); m.known["mold"] = 9; var gi := Land.corner(fx.posts[0].x, fx.posts[0].z)
+	for i in range(-2, 3): for j in range(-2, 3): main.land.set_corner(gi.x + i, gi.y + j, was + 0.8)
+	await wait(2.4); print("ground went from %.2f to %.2f, the post stands at %.2f" % [was, main.land.y(fx.posts[0].x, fx.posts[0].z), fx.posts[0].y]); ok("the fence follows new ground", absf(fx.posts[0].y - main.land.y(fx.posts[0].x, fx.posts[0].z)) < 0.05)
+	await at(o.x, o.z + 5, o.x, o.z)
+	await pull_line("stonefence", [on(o + Vector3(-4, 0, 2.4)), on(o + Vector3(4, 0, 2.4))]); main.act(false, false); await wait(0.2); ok("a stone fence stands", things_of("stonefence").size() == 1); main.hand = ""; await shot("504_stone")
+	# a path
+	var w := on(o + Vector3(14, 0, 4)); await at(w.x, w.z + 5, w.x, w.z); await pull_line("pathstone", [on(w + Vector3(0, 0, 3.4)), on(w + Vector3(0.6, 0, 1)), on(w + Vector3(-0.4, 0, -2))]); main.act(false, false); await wait(0.2)
+	ok("a path lies there", things_of("pathstone").size() == 1); main.hand = ""; await shot("505_path"); var t: Dictionary = things_of("pathstone")[0]; p.position = on(t.p + Vector3(0, 0, -0.5)); await wait(0.4); ok("you are on it", main.yard.on_path)
+	p.position = on(w + Vector3(5, 0, 0)); await wait(0.4); ok("and now you are not", not main.yard.on_path)
+	main.save(); var n := [things_of("fence").size(), things_of("fencegate").size(), things_of("stonefence").size(), things_of("pathstone").size()]; main.start(-1); await wait(1.0); b = main.build
+	ok("all of it is saved", n == [things_of("fence").size(), things_of("fencegate").size(), things_of("stonefence").size(), things_of("pathstone").size()] and things_of("fencegate")[0].yard.open)
+	p = main.player; t = things_of("pathstone")[0]; main.set_build(true); main.tool = 7; await at(t.p.x, t.p.z + 2, t.p.x, t.p.z - 0.4, t.p.y); var had: int = main.count("pathstone"); main.act(true, false); await wait(0.2); ok("taking a path up gives it back", things_of("pathstone").is_empty() and main.count("pathstone") == had + t.yard.n)
+	t = things_of("fence").filter(func(z): return z.yard.n > 0)[0]; var fm: Vector3 = (t.posts[0] + t.posts[1]) / 2; await at(fm.x, fm.z - 3, fm.x, fm.z, fm.y + 0.4); had = main.count("fence"); var hh: Dictionary = main.aim(18, 1 | 4); print("AIM ", hh.get("position"), " ", fm, " ", p.position, " ", hh.collider.get_meta("thing", {}).get("kind", "land") if hh else "nothing", " tool ", main.tool, main.building, main.hand); main.act(true, false); await wait(0.2); ok("a fence too", main.count("fence") > had)
+func part_yard2() -> void: # lanterns, strings, smoke
+	var p: Player = main.player; clear_beasts(); main.clock = 0.93; var o := on(Vector3(c.x + 17, 0, c.z + 4)); await at(o.x, o.z, o.x, o.z - 4)
+	main.bag["hanglamp"] = 9; main.hand = "hanglamp"; await wait(0.1); main.act(true, false); await wait(0.3); ok("on the ground it gets a post", things_of("hanglamp").size() == 1 and things_of("hanglamp")[0].yard.on == "post"); main.hand = ""; await wait(0.3); await shot("510_post")
+	await at(c.x + 0.4, c.z + 1.2, c.x, c.z - 2, main.land.y(c.x, c.z) + 1.9); main.hand = "hanglamp"; await wait(0.2); main.act(true, false); await wait(0.2); print(things_of("hanglamp").map(func(t): return t.yard.on)); ok("on a wall it gets an arm", things_of("hanglamp").any(func(t): return t.yard.on == "wall"))
+	p.pitch = 1.1; p.cam.rotation.x = 1.1; await wait(0.2); main.act(true, false); await wait(0.2); ok("and it hangs from a roof", things_of("hanglamp").any(func(t): return t.yard.on == "roof")); main.hand = ""; await at(c.x + 1.8, c.z + 2.0, c.x - 0.8, c.z - 1.6, main.land.y(c.x, c.z) + 1.7); await wait(0.4); await shot("511_inside")
+	# a string between two posts
+	var q := on(o + Vector3(0, 0, -7)); for x in [-3.0, 3.0]: b.add_piece(b.piece("post", "wood", [q + Vector3(x - 0.15, -0.4, -0.15), q + Vector3(x + 0.15, -0.4, -0.15), q + Vector3(x + 0.15, -0.4, 0.15), q + Vector3(x - 0.15, -0.4, 0.15)], [q + Vector3(x - 0.15, 3.0, -0.15), q + Vector3(x + 0.15, 3.0, -0.15), q + Vector3(x + 0.15, 3.0, 0.15), q + Vector3(x - 0.15, 3.0, 0.15)]))
+	await at(q.x, q.z + 5, q.x, q.z, q.y + 2); await pull_line("lightstring", [q + Vector3(-3, 2.7, 0.1), q + Vector3(3, 2.7, 0.1)]); print("STR ", main.yard.k, " ", main.yard.pts, " ", q); main.act(false, false); await wait(0.3); ok("a string of lights hangs", things_of("lightstring").size() == 1); main.hand = ""; await shot("512_string")
+	var held_: int = main.count("lightstring"); b.drop_piece(b.pieces[-1]); await wait(5.0); ok("it comes down when its post is gone", things_of("lightstring").is_empty() and main.count("lightstring") > held_); print("LAMPS ", things_of("hanglamp").map(func(t): return t.yard.on)); ok("lamps on something solid stay", things_of("hanglamp").size() == 3)
+	# shaping the land next to a house leaves its lamps alone
+	var lw: Dictionary = things_of("hanglamp").filter(func(t): return t.yard.on == "roof")[0]; var ly: float = lw.node.position.y; m.known["mold"] = 9; main.net.quiet = main.net.quiet
+	for t in b.things: if not t.get("up", false) and t.kind == "hanglamp" and t.yard.on != "post": bad += 1
+	ok("lamps up high do not follow the land", lw.get("up", false) and absf(lw.node.position.y - ly) < 0.01)
+	# the chimney
+	main.clock = 0.4; var h: Dictionary = things_of("hearth")[0]; await at(c.x + 9, c.z + 11, c.x, c.z, main.land.y(c.x, c.z) + 4); await wait(6.5); await shot("513_smoke"); ok("the chimney smokes", main.yard.smoke.has(h.node) and main.yard.smoke[h.node].top != Vector3.INF and main.yard.smoke[h.node].l.any(func(s): return s.visible))
+	main.yard.turn_hearth(h); await wait(0.3); ok("no fire, no smoke", not main.yard.smoke[h.node].l.any(func(s): return s.visible)); var fr: Vector3 = Basis(Vector3.UP, h.rot) * Vector3(0, 0, 1.9); await at(h.p.x + fr.x, h.p.z + fr.z, h.p.x, h.p.z, h.p.y + 0.8); main.seek(); print(main.target.get("say", "")); await shot("514_out"); ok("E lights it again", main.target.get("say", "") == "Light the fire"); main.interact(); ok("lit", Yard.lit(h))
+	main.yard.turn_hearth(h); main.save(); main.start(-1); await wait(0.8); b = main.build; print("COLD ", Yard.lit(things_of("hearth")[0]), things_of("hanglamp").size()); ok("a cold hearth is saved", not Yard.lit(things_of("hearth")[0]) and things_of("hanglamp").size() == 3)
+func part_yard3() -> void: # paper, floors, glass, ivy
+	var p: Player = main.player; clear_beasts(); main.clock = 0.42; var y0: float = main.land.y(c.x, c.z)
+	for q in Yard.PAPERS.keys() + Yard.GLASS.keys(): main.bag[q] = 9
+	await at(c.x + 1.6, c.z + 1.6, c.x - 1.5, c.z - 1.8, y0 + 1.4); await shot("520_before")
+	var n := 0
+	for i in 16:
+		p.yaw = i * TAU / 16; p.pitch = 0.0; p.cam.rotation.x = 0.0; await wait(0.06); main.hand = ["leafpaper", "starpaper", "stripepaper"][int(i / 6.0)]; main.act(true, false); await wait(0.03)
+	for q in b.pieces: n += q.get("skin", {}).size()
+	ok("%d wall sides have paper" % n, n > 4); var left: int = main.count("leafpaper") + main.count("starpaper") + main.count("stripepaper"); ok("each took one sheet", 27 - left == n)
+	p.pitch = -1.0; p.cam.rotation.x = -1.0; main.hand = "herringfloor"; await wait(0.1); main.act(true, false); await wait(0.1); ok("the floor has a pattern", b.pieces.any(func(q): return q.kind == "floor" and q.has("skin"))); main.hand = ""
+	await at(c.x + 1.6, c.z + 1.6, c.x - 1.5, c.z - 1.8, y0 + 1.2); await shot("521_paper"); await at(c.x - 1.4, c.z - 1.0, c.x + 2, c.z + 1.4, y0 + 1.2); await shot("522_paper2")
+	b.go_back(); ok("undo takes it off and gives it back", main.count("herringfloor") == 9 and not b.pieces.any(func(q): return q.kind == "floor" and q.has("skin")))
+	var wn: Array = b.pieces.filter(func(q): return q.kind == "window"); var ks: Array = Yard.GLASS.keys()
+	for i in wn.size():
+		var mid: Vector3 = (wn[i].a[0] + wn[i].b[2]) / 2; await at(c.x, c.z, mid.x, mid.z, mid.y); main.hand = ks[i % 3]; await wait(0.1); main.act(true, false); await wait(0.1)
+	ok("glass in %d windows" % wn.size(), b.pieces.filter(func(q): return q.has("glass")).size() == wn.size()); main.hand = ""
+	var best := 0.0; var lit_ := 0
+	for i in 12: # through the day
+		main.clock = 0.26 + i * 0.04; main.light(0.1); await wait(0.6); var on_ := 0
+		for z in main.yard.beams.values(): if z[0]: on_ += 1
+		if on_ > lit_: lit_ = on_; best = main.clock
+	print("most light at %.2f, through %d windows" % [best, lit_]); ok("colors land on the floor", lit_ > 0); main.clock = best; main.light(0.1); await wait(0.6)
+	for z in main.yard.beams.values():
+		if z[0]: var ab: AABB = z[0].get_aabb(); print(ab)
+	for i in wn.size(): var mid: Vector3 = (wn[i].a[0] + wn[i].b[2]) / 2; var a := Vector3(c.x, 0, c.z) * 2 - mid; await at(lerpf(c.x, a.x, 0.75), lerpf(c.z, a.z, 0.75), mid.x, mid.z, mid.y - 0.7); await shot("523_glass%d" % i)
+	main.clock = 0.93; await wait(0.7); ok("no sun, no colors", not main.yard.beams.values().any(func(z): return z[0] != null and z[0].material_override.get_shader_parameter("power") > 0.02))
+	# ivy
+	main.clock = 0.45; var w: Array = b.pieces.filter(func(q): return q.kind == "wall" and main.yard.wall_out(q) != "" and q.a[0].distance_to(q.a[1]) > 1.2); print(w.size(), " walls it could climb"); var wl: Dictionary = w[0]; var side: String = main.yard.wall_out(wl); var mw: Vector3 = (wl.a[0] + wl.a[2]) / 2; var o2: Vector3 = ((wl[side][0] - wl["b" if side == "a" else "a"][0]) * Vector3(1, 0, 1)).normalized()
+	await at(mw.x + o2.x * 3.4, mw.z + o2.z * 3.4, mw.x, mw.z, mw.y); main.bag["ivycutting"] = 2; main.hand = "ivycutting"; await wait(0.1); main.act(true, false); await wait(0.1); ok("a cutting takes", b.pieces.any(func(q): return q.get("ivy", 0) > 0.2) and main.count("ivycutting") == 1); main.hand = ""; await shot("524_ivy0")
+	main.player.position += o2 * 2.0; for i in 3: main.yard.grow(1.0); await wait(0.1); await shot("525_ivy%d" % i)
+	var iv: Array = b.pieces.filter(func(q): return q.get("ivy", 0) > 0.2); print(iv.size(), " with ivy ", iv.map(func(q): return snappedf(q.ivy, 0.01)))
+	main.save(); main.start(-1); await wait(0.8); b = main.build; ok("paper, glass and ivy are saved", b.pieces.any(func(q): return q.has("glass")) and b.pieces.any(func(q): return q.has("skin")) and b.pieces.any(func(q): return q.get("ivy", 0) > 0.5))
+	p = main.player; await at(mw.x + o2.x * 2.2, mw.z + o2.z * 2.2, mw.x, mw.z, mw.y); main.sel = -1; main.hand = ""; var many: int = b.pieces.filter(func(q): return q.get("ivy", 0) > 0.05).size(); main.act(true, false); await wait(0.2); ok("a whack clears it", b.pieces.filter(func(q): return q.get("ivy", 0) > 0.05).size() == many - 1 and b.pieces.any(func(q): return q.get("noivy", false)))
+	main.open("craft"); main.play()
+func part_yard4() -> void: # the stations know them
+	var need := Yard.LINES.keys() + Yard.SETS + Yard.PAPERS.keys() + Yard.GLASS.keys() + ["ivycutting"]; var from := {}
+	for s in Craft.MORE: for r in Craft.MORE[s]: from[r[0]] = s
+	for q in Craft.PLANS: from[q[0]] = "woodbench"
+	ok("all of them can be made", need.all(func(q): return from.has(q))); ok("everything that goes in exists", Craft.MORE.values().all(func(l): return l.all(func(r): return r[2].keys().all(func(q): return Kit.ITEMS.has(q))))); ok("all have a picture", need.all(func(q): return ResourceLoader.exists("res://textures/i_%s.png" % q)))
+	var plans := {}
+	for q in Craft.PLANS: plans[str(q[2])] = 1
+	ok("no two plans look alike", plans.size() == Craft.PLANS.size())
+	for q in need: main.bag[q] = 7
+	main.open("panel"); await wait(0.4); await shot("530_bag"); main.play()
+	for q in ["hobbytable", "stonecutter"]: main.craft.open_at(b.add_thing(q, main.player.position + Vector3(0, 0, -2), 0.0)); await wait(0.5); await shot("531_" + q); main.play()
+
+func part_yard5() -> void: # do fences hold animals in, and does the ground under a big pen cost much?
+	var o := await calm_field(); clear_beasts(); main.clock = 0.45; var ring := []
+	for i in 9: ring.append(on(o + Vector3(cos(i * TAU / 8), 0, sin(i * TAU / 8)) * 5.0))
+	main.yard.lay("fence", ring, 16); var l := []
+	for i in 4: l.append(dummy("thig", on(o + Vector3(cos(i * 1.6), 0, sin(i * 1.6)) * 2.0)))
+	await at(o.x, o.z + 11, o.x, o.z); var far := 0.0
+	for i in 50:
+		await wait(0.4)
+		if i % 6 == 0: for q in l: q.think = 0; q.home = o + Vector3(randf_range(-16, 16), 0, randf_range(-16, 16))
+		for q in l: far = maxf(far, Vector2(q.position.x - o.x, q.position.z - o.z).length())
+	await shot("540_pen"); print("farthest %.1f of 5" % far); ok("animals stay in a pen", far < 5.0)

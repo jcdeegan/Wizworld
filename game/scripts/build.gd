@@ -35,7 +35,7 @@ func texture(p: Dictionary) -> String:
 		"roof": return "roof_" + p.mat
 		"floor", "door": return "planks" if p.mat == "wood" or p.kind == "door" else "wall_" + p.mat
 		"post": return "bark" if p.mat == "wood" else "wall_" + p.mat
-		"window": return "window"
+		"window": return Yard.GLASS[p.glass] if p.has("glass") else "window"
 	return "wall_" + p.mat
 
 func draw_piece(p: Dictionary, ghost := false) -> void:
@@ -47,7 +47,7 @@ func draw_piece(p: Dictionary, ghost := false) -> void:
 	mid = mid / (n * 2.0) - o
 	var t := texture(p)
 	var faces := PackedVector3Array()
-	var put := func(x: Vector3, y: Vector3, z: Vector3) -> void:
+	var put := func(x: Vector3, y: Vector3, z: Vector3, tt := t) -> void:
 		var nn := (y - x).cross(z - x).normalized()
 		var uv := []
 		for q in [x, y, z]:
@@ -55,7 +55,7 @@ func draw_piece(p: Dictionary, ghost := false) -> void:
 			else:
 				var s := Vector3.UP.cross(nn).normalized()
 				uv.append(Vector2(q.dot(s), -q.dot(nn.cross(s))) / 2.0)
-		g.tri(t, x, y, z, uv[0], uv[1], uv[2], mid)
+		g.tri(tt, x, y, z, uv[0], uv[1], uv[2], mid)
 		faces.append(x); faces.append(y); faces.append(z)
 	var order := []
 	if n == 3: order = [0, 1, 2]
@@ -65,12 +65,13 @@ func draw_piece(p: Dictionary, ghost := false) -> void:
 		for q in p.a: flat.append(Vector2(q.x, q.z))
 		order = Array(Geometry2D.triangulate_polygon(flat))
 	for s in [p.a, p.b]:
+		var skin: String = Yard.PAPERS.get(p.get("skin", {}).get("a" if s == p.a else "b", ""), t)
 		if p.kind == "window":
 			var c := [s[0], s[1], s[2], s[3]]
-			g.quad("window", c[0], c[1], c[2], c[3], mid)
+			g.quad(t + ("*glow" if p.has("glass") else ""), c[0], c[1], c[2], c[3], mid)
 			for k in [0, 1, 2, 0, 2, 3]: faces.append(c[k])
 		else:
-			for i in range(0, order.size(), 3): put.call(s[order[i]] - o, s[order[i + 1]] - o, s[order[i + 2]] - o)
+			for i in range(0, order.size(), 3): put.call(s[order[i]] - o, s[order[i + 1]] - o, s[order[i + 2]] - o, skin)
 	for i in n:
 		var j := (i + 1) % n
 		if p.kind == "window":
@@ -100,6 +101,7 @@ func draw_piece(p: Dictionary, ghost := false) -> void:
 	p.node.position = o
 	if p.kind == "door": p.node.rotation.y = 1.75 if p.open else 0.0
 	if not ghost: p.shape.shape.set_faces(faces)
+	if not ghost: main.yard.vine(p)
 	if p.has("seal"):
 		p.seal.position = o; p.seal.get_child(0).shape.set_faces(faces)
 
@@ -504,9 +506,13 @@ func open_wall(p: Dictionary, hit: Vector3, kind: String) -> void:
 				var y: Vector3 = s[1][i]
 				s[0][i] = x.lerp(y, 0.3); s[1][i] = x.lerp(y, 0.7)
 		add_piece(piece(k, m, s[0], s[1], {"tint": p.tint if k == "wall" else Color.WHITE, "cost": roundi(p.cost * (u1 - u0)) if k == "wall" and w0 == 0.0 and w1 == 1.0 else 0}))
+	var kept := {}
+	for q in Yard.KEEP: if p.has(q): kept[q] = p[q]
 	drop_piece(p)
+	var had := pieces.size()
 	cut.call("wall", 0.0, mid - half, 0.0, 1.0, p.mat); cut.call("wall", mid + half, 1.0, 0.0, 1.0, p.mat)
 	cut.call("wall", mid - half, mid + half, 0.0, v0, p.mat); cut.call("wall", mid - half, mid + half, v1, 1.0, p.mat)
+	for q in pieces.slice(had): q.merge(kept.duplicate(true)); draw_piece(q)
 	cut.call(kind, mid - half, mid + half, v0, v1, "wood")
 	Kit.sfx("wall", 0, 1.3)
 
@@ -598,6 +604,7 @@ func model(k: String) -> ArrayMesh:
 	if models.has(k): return models[k]
 	var g := Geo.new()
 	if k in Craft.MODELS: Craft.model(g, k)
+	elif Yard.model(g, k): pass
 	elif k == "frame": Photo.frame_model(g)
 	match k:
 		"torch", "redtorch", "bluetorch":
@@ -701,7 +708,7 @@ func model(k: String) -> ArrayMesh:
 			g.tube("wall_brick", [Vector3(0, 0, 0), Vector3(0, 0.12, 0), Vector3(0, 0.35, 0), Vector3(0, 0.5, 0)], [0.22, 0.12, 0.34, 0.42], 8, 0.6); g.cap("bark", Vector3(0, 0.42, 0), 0.38, 8, Vector3.ZERO, Color(0.4, 0.3, 0.3))
 		"moonlamp":
 			g.tube("iron", [Vector3.ZERO, Vector3(0, 0.05, 0), Vector3(0, 0.1, 0), Vector3(0, 1.3, 0), Vector3(0.2, 1.55, 0), Vector3(0.42, 1.45, 0)], [0.24, 0.24, 0.05, 0.035, 0.03, 0.02], 6, 2, Color(1.4, 1.4, 1.6)); g.tube("white*glow", [Vector3(0.42, 1.47, 0), Vector3(0.42, 1.36, 0), Vector3(0.42, 1.14, 0)], [0.04, 0.15, 0.22], 6)
-		_: Wares.make(g, k)
+		_: if not Yard.mine(k): Wares.make(g, k)
 	var tints := {"glowstone": Color(0.5, 1.0, 0.9), "ward": Color(0.75, 0.95, 1.0), "glowjar": Color(0.5, 1.0, 0.9), "moonlamp": Color(0.75, 0.75, 1.0), "anglerlamp": Color(1.0, 0.82, 0.45), "sunjar": Color(1.0, 0.86, 0.4), "stormlamp": Color(0.8, 0.93, 1.0)}
 	tints.merge(Wares.SHINE)
 	if k in ["glowjar", "moonlamp", "anglerlamp", "sunjar", "stormlamp"] or Wares.SHINE.has(k): # only the shining part takes the tint
@@ -784,7 +791,7 @@ func add_thing(k: String, p: Vector3, rot: float) -> Dictionary:
 		var bc := CollisionShape3D.new()
 		bc.shape = BoxShape3D.new(); bc.shape.size = BACK[k][1]; bc.position = BACK[k][0]; b.add_child(bc)
 	if k == "trunk": t.box = {}; t.lid = dress_trunk(b)
-	elif not Craft.SPANS.has(k): 
+	elif not Craft.SPANS.has(k) and not Yard.LINES.has(k) and not k in Yard.SETS: 
 		if k == "wardrobe": t.box = {}
 		Kit.show_mesh(model(k), b)
 	if k == "jarshelf": t.box = {}
@@ -817,8 +824,9 @@ func chimney(t: Dictionary) -> void:
 func take_down(hit: Dictionary) -> void:
 	if hit.is_empty(): return
 	var o: Object = hit.collider
-	if o.has_meta("thing"):
-		var t: Dictionary = o.get_meta("thing")
+	var road: Dictionary = main.yard.path_at(hit.position) if not o.has_meta("thing") and not o.has_meta("piece") else {}
+	if o.has_meta("thing") or road:
+		var t: Dictionary = road if road else o.get_meta("thing")
 		for i in t.get("box", {}): main.give(i, t.box[i], false) # whatever was inside
 		if t.get("crop", "") != "": main.give(t.crop, Wares.CROPS[t.crop][2] if t.g >= 1.0 else 1, false)
 		if t.has("temp"): main.arts.fade_pot(main.arts.temps.filter(func(q): return q.kind == "pot")[0]); return
@@ -828,6 +836,7 @@ func take_down(hit: Dictionary) -> void:
 		elif Craft.STATIONS.has(t.kind):
 			for i in Craft.STATIONS[t.kind][1]: main.give(i, Craft.STATIONS[t.kind][1][i], false)
 		elif t.has("span"): main.give(t.kind, t.n, false)
+		elif t.has("yard"): main.give(t.kind, main.yard.worth(t), false)
 		else: main.give(t.kind, 1, false)
 	elif o.has_meta("piece"):
 		var p: Dictionary = o.get_meta("piece")
@@ -852,8 +861,9 @@ func refresh_windows() -> void:
 func pack_piece(p: Dictionary) -> Dictionary:
 	var q := {"kind": p.kind, "mat": p.mat, "a": p.a.duplicate(), "b": p.b.duplicate(), "tint": p.tint, "open": p.open, "room": p.room, "cost": p.cost, "node": null}
 	if main.net.on and p.has("nid"): q.nid = p.nid
+	for k in Yard.KEEP: if p.has(k): q[k] = p[k].duplicate() if p[k] is Dictionary else p[k]
 	return q
-func pack_thing(t: Dictionary) -> Array: return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else ({"art": t.art} if t.has("art") else {}))]
+func pack_thing(t: Dictionary) -> Array: return [t.kind, t.p, t.rot, t.get("box", {}).duplicate(), t.get("on", []), [t.crop, t.g, t.wet] if t.kind == "plot" else [], t.get("dye", ""), {"span": t.span, "n": t.n} if t.has("span") else ({"pic": t.pic} if t.has("pic") else ({"art": t.art} if t.has("art") else ({"yard": t.yard.duplicate(true)} if t.has("yard") else {})))]
 func pack() -> Dictionary:
 	if main.mode == "paint": main.painting.keep()
 	return {"pieces": pieces.map(pack_piece), "rooms": rooms.duplicate(true), "things": things.filter(func(t): return not t.has("temp")).map(pack_thing)}
@@ -869,6 +879,7 @@ func unpack_thing(t: Array) -> Dictionary:
 	if t.size() > 4 and t[4]: n.on = t[4]
 	if t.size() > 6 and t[6] != "": n.dye = t[6]; main.hobby.colour(n)
 	if t.size() > 7 and t[7].has("span"): n.span = t[7].span; n.n = t[7].n; n.up = true; main.craft.span(n)
+	if t.size() > 7 and t[7].has("yard"): n.yard = t[7].yard.duplicate(true); main.yard.dress(n)
 	if t.size() > 7 and t[7].has("art"): n.art = t[7].art; main.painting.dress(n)
 	if t.size() > 7 and t[7].has("pic"): n.pic = t[7].pic; n.up = true; main.photo.dress(n)
 	if t.size() > 5 and t[5]: n.crop = t[5][0]; n.g = t[5][1]; n.wet = t[5][2]; fill_plot(n)

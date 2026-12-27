@@ -18,7 +18,11 @@ const MORE := { # what comes out, how many, what goes in
 	"forge": [["charcoal", 2, {"wood": 3}], ["steel", 2, {"ironstone": 3, "charcoal": 2}], ["steelsword", 1, {"steel": 6, "wood": 2, "rope": 1}], ["steelhammer", 1, {"steel": 5, "wood": 2}], ["steelrake", 1, {"steel": 4, "wood": 2}], ["steelspan", 2, {"steel": 2}], ["steellamp", 1, {"steel": 2, "jar": 1, "torch": 1}], ["steelgate", 1, {"steel": 3}], ["steelchair", 1, {"steel": 2, "wood": 1}], ["shipbell", 1, {"steel": 3}]],
 	"camerabench": [["camera", 1, {"wood": 4, "jar": 1, "brick": 1}], ["film", 6, {"fiber": 2, "ash": 1}], ["lensglass", 2, {"jar": 1, "sand": 2}], ["frame", 2, {"wood": 2}],
 		["tapelens", 1, {"lensglass": 1, "ink": 1, "ribbon": 1}], ["flashlens", 1, {"lensglass": 1, "glowstone": 1}], ["reellens", 1, {"lensglass": 1, "nectar": 1}], ["fliplens", 1, {"lensglass": 1, "shell": 1}], ["greenlens", 1, {"lensglass": 1, "greenbean": 2}], ["instantlens", 1, {"lensglass": 1, "whitepaint": 1}], ["tinlens", 1, {"lensglass": 1, "ash": 2}],
-		["farglass", 1, {"lensglass": 2, "bone": 1}], ["softshutter", 1, {"lensglass": 1, "blackmane": 1}]]}
+		["farglass", 1, {"lensglass": 2, "bone": 1}], ["softshutter", 1, {"lensglass": 1, "blackmane": 1}]],
+	"stonecutter": [["pathstone", 8, {"stone": 2}], ["stonefence", 4, {"stone": 5}], ["checkfloor", 4, {"stone": 2, "ash": 1}], ["swirlfloor", 4, {"stone": 2, "clay": 1}]],
+	"hobbytable": [["hanglamp", 1, {"torch": 1, "stone": 1, "rope": 1}], ["lightstring", 3, {"rope": 2, "glowcap": 2}], ["ivycutting", 2, {"fiber": 3, "berry": 1}], ["herringfloor", 4, {"wood": 3}],
+		["leafpaper", 4, {"fiber": 3, "greendye": 1}], ["starpaper", 4, {"fiber": 3, "bluedye": 1}], ["stripepaper", 4, {"fiber": 3, "reddye": 1}],
+		["roseglass", 1, {"jar": 1, "redflower": 1, "blueflower": 1}], ["moonglass", 1, {"jar": 1, "moonbell": 1}], ["sunglass", 1, {"jar": 1, "yellowflower": 2}]]}
 const SPANS := {"woodspan": 8.0, "steelspan": 40.0} # how far each can reach
 const MODELS := ["woodbench", "stonecutter", "hobbytable", "camerabench", "forge", "swordrack", "steellamp", "steelgate", "steelchair", "bookshelf", "birdhouse", "wardrobe", "grandbed", "longtable", "throne"]
 const SWORDS := {"steelsword": 26.0, "embersword": 32.0, "frostsword": 24.0, "stormsword": 26.0, "tyranthorn": 40.0}
@@ -51,7 +55,7 @@ const LETTERS := {"w": "wood", "r": "rope", "f": "fiber", "s": "stone", "t": "st
 const PLANS := [ # what, how many, and how it lies in the grid
 	["frame", 4, ["ww", "ww"]], ["arrow", 4, ["s", "w", "f"]], ["arrow", 8, ["s", "w", "q"]], ["bow", 1, ["wr ", "w r", "wr "]], ["spear", 1, ["  s", " w ", "w  "]], ["woodspan", 4, ["r r", "www", "r r"]], ["swordrack", 1, ["w w", "www", "w w"]],
 	["bookshelf", 1, ["www", "fff", "www"]], ["birdhouse", 1, [" w ", "wfw", "www"]], ["wardrobe", 1, ["wwww", "w  w", "w  w", "wwww"]], ["grandbed", 1, ["wrrw", "wuuw", "wuuw", "wwww"]],
-	["longtable", 1, ["wwwww", "w w w", "w   w"]], ["throne", 1, ["w c w", "ww ww", "wuuuw", "wwwww", "w   w"]], ["glider", 1, ["  w  ", " www ", "wfwfw", "f r f", "  w  "]]]
+	["longtable", 1, ["wwwww", "w w w", "w   w"]], ["throne", 1, ["w c w", "ww ww", "wuuuw", "wwwww", "w   w"]], ["fence", 6, ["w w", "www"]], ["fencegate", 1, ["www", "www"]], ["glider", 1, ["  w  ", " www ", "wfwfw", "f r f", "  w  "]]]
 const GROW := {3: {"wood": 12, "rope": 2}, 4: {"wood": 24, "rope": 4, "trolltooth": 1}, 5: {"wood": 30, "steel": 4}}
 var side := 2 # how many squares across
 var cells := []
@@ -294,7 +298,9 @@ func draw(h: Hud, W: float, H: float) -> void:
 		h.meter(Rect2(x + 214, y - 7, 140, 14), float(main.count(k)) / r[2][k], Pages.GOOD if ok else Pages.BAD); h.text("%d of %d" % [mini(main.count(k), 999), r[2][k]], Vector2(x + 366, y), 16, Pages.GOOD if ok else Pages.BAD, false); y += 44
 	h.btn("h_do_1", Rect2(x - 2, b.end.y - 72, 254, 54), "Make" + (" %d" % r[1] if r[1] > 1 else ""), 23, "p_green" if can(r) else "p_dark"); h.btn("h_do_5", Rect2(x + 262, b.end.y - 72, 186, 54), "Make five" if r[1] == 1 else "Five times", 18, "capsule_hot" if can(r, 2) else "p_dark")
 	h.glass("h_close", b.position + Vector2(474, 14), 21, "red", "s_remove", "Done (E)")
-const ABOUT := {"woodspan": "A bridge, a piece at a time. Stand on one side and point at the other. Up to 8 steps across", "steelspan": "Steel bridge. It reaches up to 40 steps across", "steel": "Break boulders with a hammer to find ironstone. Cold places have the most",
+const ABOUT := {"fence": "Hold and drag. It follows the ground, up and down", "stonefence": "Hold and drag. Low, heavy and there for good", "fencegate": "Click a fence and it opens up to make room", "pathstone": "Hold and drag along the ground. You walk faster on it", "hanglamp": "Hangs from a ceiling, a wall or a branch. On the ground it gets a post", "lightstring": "Hold where it begins, let go where it ends", "ivycutting": "Plant it against the outside of a wall. It climbs by itself",
+	"checkfloor": "Goes on any floor you built. Right click peels it off", "swirlfloor": "Goes on any floor you built. Right click peels it off", "herringfloor": "Goes on any floor you built. Right click peels it off", "leafpaper": "One side of one wall. Right click peels it off", "starpaper": "One side of one wall. Right click peels it off", "stripepaper": "One side of one wall. Right click peels it off",
+	"roseglass": "Goes in a window. Watch the floor when the sun comes round", "moonglass": "Goes in a window. Watch the floor when the sun comes round", "sunglass": "Goes in a window. Watch the floor when the sun comes round", "woodspan": "A bridge, a piece at a time. Stand on one side and point at the other. Up to 8 steps across", "steelspan": "Steel bridge. It reaches up to 40 steps across", "steel": "Break boulders with a hammer to find ironstone. Cold places have the most",
 	"steelsword": "Hits everything in front of you. The cauldron can put more into it", "steelhammer": "Breaks a boulder in one hit, and finds more ironstone", "steelrake": "Twice as wide as a wooden one", "charcoal": "Burns hot enough for steel",
 	"camera": "Takes film. Every lens sees the world its own way", "film": "One picture each", "lensglass": "Ground by hand. Most lenses begin here", "tapelens": "Like an old video tape: lines, wobble and bleeding colour", "flashlens": "Hard white flash and a date in the corner. Beasts do not enjoy it", "reellens": "Like a small film reel: warm, scratched and never quite still",
 	"fliplens": "Tiny, blocky and too bright, like the phone in an old drawer", "greenlens": "Four greens and nothing else", "instantlens": "Soft and a little faded, with a white edge", "tinlens": "Silver and shadow, like very old portraits", "farglass": "Goes over any lens. See much farther", "softshutter": "Goes on any camera. Beasts do not hear it",
@@ -595,7 +601,7 @@ func settle(p: Vector3) -> void: # after something was taken away: whatever stoo
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	for t in main.build.things.duplicate():
-		if not is_instance_valid(t.node) or t.has("on") or t.has("span") or t.node.global_position.distance_to(p) > 24.0: continue
+		if not is_instance_valid(t.node) or t.has("on") or t.has("span") or Yard.line(t) or t.kind == "hanglamp" or t.node.global_position.distance_to(p) > 24.0: continue
 		var q: Vector3 = t.node.global_position
 		if t.kind == "frame": continue # photo.gd looks after those
 		if main.ray(q + Vector3(0, 0.12, 0), q - Vector3(0, 0.3, 0), 1 | 4): continue

@@ -311,3 +311,6 @@ JC's drawings are in drawings/ (lili.jpg, sporetail.jpg, teenster.jpg). JC: insp
 2, 8, 15, 16, 18, 19, 27, 28, 29, 31, 42, 47, 48, 49, 51, 63, 65, 79, 81, 84, 92 (JC: you get the heads of bosses you beat and can use them to decorate), 106, 114, 115, 116, 124, 125. This is the go-ahead for the five biomes, Medusa, the towns and the battle tower.
 JC: the old wave was bad. H now waves with a real arm.
 Order JC chose: livelier early game first, then install, then the picks.
+
+## Making a place your own (December 27, 2026)
+JC picked these from the ideas list: fences and gates that follow the ground, stone paths you walk faster on, stained glass that throws colored light, chimneys that smoke, lanterns and strings of lights, wallpaper and floor patterns, ivy that grows on old walls if you let it. All built. Names, patterns and the three window designs are SUGGESTED.

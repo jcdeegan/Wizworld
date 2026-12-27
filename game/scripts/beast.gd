@@ -326,6 +326,9 @@ func walk(to: Vector3, speed: float, dt: float) -> bool: # true when it got ther
 			detour = 0.7
 	var step := way * speed + push * Vector3(1, 0, 1)
 	var next := position + step * dt
+	if main.yard.fenced(position, next, minf(SIZE[kind] * 0.6, 0.7)):
+		if blocked > 0.15 or detour <= 0: think = 0.0
+		pace = lerpf(pace, 0.0, 1.0 - exp(-dt * 8)); settle(dt); return true
 	if not bad(next) or bad(position): position = next
 	pace = lerpf(pace, speed, 1.0 - exp(-dt * 6)); settle(dt); turn_to(way, dt)
 	return false

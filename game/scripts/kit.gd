@@ -44,7 +44,11 @@ const ITEMS := { # name, what it does when held
 	"cactusfruit": ["Cactus Fruit", "eat"], "cactuswater": ["Cactus Water", "eat"], "cactusjam": ["Cactus Jam", "eat"], "gold": ["Gold Coin", ""], "goldpot": ["Pot of Gold", "place"], "easel": ["Easel", "place"], "goldpaint": ["Gold Paint", "paint"],
 	# from the Mullet Eagle. SUGGESTED
 	"proudfeather": ["Proud Feather", ""], "mullet": ["Lock of Mullet", ""], "eaglestatue": ["Eagle Statue", "place"], "skytonic": ["Sky Tonic", "eat"],
-	"lilivine": ["Lili Vine", ""], "sporesac": ["Spore Sac", ""], "cleangel": ["Clean Gel", ""], "sporejar": ["Spore Jar", "throw"], "soapjar": ["Slippery Jar", "throw"], "lilytable": ["Lily Table", "place"]}
+	"lilivine": ["Lili Vine", ""], "sporesac": ["Spore Sac", ""], "cleangel": ["Clean Gel", ""], "sporejar": ["Spore Jar", "throw"], "soapjar": ["Slippery Jar", "throw"], "lilytable": ["Lily Table", "place"],
+	# making a place your own (yard.gd). SUGGESTED
+	"fence": ["Wooden Fence", "place"], "stonefence": ["Stone Fence", "place"], "fencegate": ["Fence Gate", "place"], "pathstone": ["Path Stones", "place"], "hanglamp": ["Hanging Lantern", "place"], "lightstring": ["String of Lights", "place"], "ivycutting": ["Ivy Cutting", "tool"],
+	"leafpaper": ["Leaf Wallpaper", "paint"], "starpaper": ["Star Wallpaper", "paint"], "stripepaper": ["Striped Wallpaper", "paint"], "checkfloor": ["Checkered Floor", "paint"], "swirlfloor": ["Swirl Floor", "paint"], "herringfloor": ["Woven Wood Floor", "paint"],
+	"roseglass": ["Rose Glass", "paint"], "moonglass": ["Moon Glass", "paint"], "sunglass": ["Sun Glass", "paint"]}
 const FOOD := { # health, boost, seconds, words
 	"skytonic": [20, "float", 300, "It tastes like a very long view. You weigh next to nothing"],
 	"cactusfruit": [9, "", 0, "Sweet, once you get past the outside"], "cactuswater": [22, "hard", 60, "Cold. Your skin toughens up"], "cactusjam": [26, "swift", 90, "Bright pink. Health, and quicker feet"],

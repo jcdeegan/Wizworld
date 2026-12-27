@@ -4,7 +4,7 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 3 # raise this whenever a message or the world changes shape
+const PROTO := 4 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
@@ -591,9 +591,9 @@ func in_use(box: Dictionary, cell := "") -> String: # is somebody else's hand in
 		for q in main.build.things: if q.has("box") and is_same(q.box, box): id = q.get("nid", "")
 	for f in friends.values(): if id != "" and f.store == id: return f.called
 	return ""
-func piece_hash(p: Dictionary) -> int: return hash([p.kind, p.mat, p.a, p.b, p.tint, p.open, p.room, p.cost])
+func piece_hash(p: Dictionary) -> int: return hash([p.kind, p.mat, p.a, p.b, p.tint, p.open, p.room, p.cost, p.get("skin", 0), p.get("glass", 0), snappedf(p.get("ivy", 0.0), 0.1), p.get("noivy", false)])
 func thing_hash(q: Dictionary) -> int:
-	return hash([q.kind, Vector3.ZERO if q.get("on") is Array else (q.p as Vector3).snapped(Vector3.ONE * 0.01), 0.0 if q.get("on") is Array else snappedf(q.rot, 0.01), q.get("box", 0), q.get("on", 0), [q.crop, int(q.g * 4), q.wet > 0] if q.kind == "plot" else 0, q.get("dye", ""), q.get("span", 0), q.get("pic", 0), hash(q.art) if q.has("art") else 0])
+	return hash([q.kind, Vector3.ZERO if q.get("on") is Array else (q.p as Vector3).snapped(Vector3.ONE * 0.01), 0.0 if q.get("on") is Array else snappedf(q.rot, 0.01), q.get("box", 0), q.get("on", 0), [q.crop, int(q.g * 4), q.wet > 0] if q.kind == "plot" else 0, q.get("dye", ""), q.get("span", 0), q.get("pic", 0), hash(q.art) if q.has("art") else 0, q.get("yard", 0)])
 func differ(l: Array, pre: String, h: Callable, first: bool) -> Array: # [what changed, who is gone]
 	var seen := {}
 	var out := []
@@ -653,8 +653,11 @@ func put_pieces(l: Dictionary, rooms: Variant) -> void:
 		var q: Dictionary = l[n]
 		if p and p.kind == q.kind:
 			var was: bool = p.open
-			var same: bool = hash([p.a, p.b, p.tint, p.mat]) == hash([q.a, q.b, q.tint, q.mat])
+			var same: bool = hash([p.a, p.b, p.tint, p.mat, Yard.KEEP.slice(0, 3).map(func(k): return p.get(k, 0))]) == hash([q.a, q.b, q.tint, q.mat, Yard.KEEP.slice(0, 3).map(func(k): return q.get(k, 0))])
 			for k in ["mat", "a", "b", "tint", "room", "cost"]: p[k] = q[k]
+			for k in Yard.KEEP:
+				if q.has(k): p[k] = q[k]
+				else: p.erase(k)
 			if same and was != q.open: b.toggle(p)
 			else: p.open = q.open; b.draw_piece(p)
 		else:
@@ -675,7 +678,7 @@ func put_things(l: Dictionary) -> void:
 		var a: Array = l[n][0]
 		if l[n].size() > 1 and l[n][1]: main.photo.foreign[l[n][1].i] = l[n][1]
 		if q and main.magic.held and is_same(main.magic.held.d, q): continue # it is in your air now
-		if q and q.kind == a[0] and hash([q.get("dye", ""), q.get("span", 0), q.get("pic", 0), q.get("art", 0)]) == hash([a[6], a[7].get("span", 0), a[7].get("pic", 0), a[7].get("art", 0)]):
+		if q and q.kind == a[0] and hash([q.get("dye", ""), q.get("span", 0), q.get("pic", 0), q.get("art", 0), q.get("yard", 0)]) == hash([a[6], a[7].get("span", 0), a[7].get("pic", 0), a[7].get("art", 0), a[7].get("yard", 0)]):
 			q.p = a[1]; q.rot = a[2]; q.node.position = q.p; q.node.rotation.y = q.rot
 			if a[4]: q.on = a[4]
 			else: q.erase("on")
