@@ -18,6 +18,9 @@ var house := false
 var fires := [] # [place, size]
 var pools := [] # lava with a rim round it: [place, half width]
 var guards := [] # [place, how many, half size of the room]
+var land := 0 # the biome it stands in
+var ways := [] # doors of a town, seen from its well
+var spins := [] # what the wind turns: [hub, speed, model]
 var plan := {} # how generated rooms were dealt
 
 func soft(f: Callable) -> void: # draw without making it solid
@@ -73,8 +76,7 @@ func steps(x: float, z: float, wide: float, m: String, col := Color.WHITE) -> vo
 		i += 1
 		var k := i
 		soft(func() -> void: box(m, Vector3(x, -k * 0.2 - 0.9, z + (k - 0.5) * 0.34), Vector3(wide, 1.8, 0.34), Vector3.ZERO, col))
-	if i == 0: return
-	i += 2 # the ramp you really walk on runs a little into the ground
+	i += 2 # even one small ledge would stop you, so there is always a ramp. the ramp you really walk on runs a little into the ground
 	var a := [Vector3(x - wide / 2, 0, z - 0.02), Vector3(x + wide / 2, 0, z - 0.02), Vector3(x + wide / 2, -i * 0.2, z + i * 0.34), Vector3(x - wide / 2, -i * 0.2, z + i * 0.34)]
 	for k in [0, 1, 2, 0, 2, 3]: g.skin.append(a[k])
 func gable(m: String, x0: float, x1: float, z0: float, z1: float, y: float, rise: float, over := 0.4, ends := "oldplanks", col := Color.WHITE, gap := 0.0) -> void: # ridge runs along z

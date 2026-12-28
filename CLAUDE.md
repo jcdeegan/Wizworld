@@ -89,7 +89,7 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - GUI (December 27, 2026): hud.gd draws what you see while playing and has the building blocks (pane, hole, veil, box_, tile, btn, pill, meter, keycap, hints, scroll). pages.gd draws the pages and the tabs. show.gd makes 3D views, small stills and the acted spell scenes. panel.gdshader draws all glass panels behind everything else, 16 at most. tools/gui.py paints buttons and cards: run it after textures.py. Things on show stand at y 4200, where solid.gdshader lights them like a studio. Do not read v_wp in corner_light: it runs before v_wp is set and breaks the ground. JC wants it to feel like Spore, with a little RuneScape and Wizard101, and everything obvious.
 
 ## Playing together (December 27, 2026)
-- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 4) whenever a message or the world changes shape.
+- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 5) whenever a message or the world changes shape.
 - Pieces and things are compared five times a second (scan) and only changes are sent, so building code does not have to announce anything. A new field on a thing must be added to Build.pack_thing AND Net.thing_hash. Plants, land, drops and deaths are told by small hooks (nature.told, land.told, new_drop, dead).
 - net.quiet is true while something from somebody else is put in: hooks must stay silent then.
 - Each beast is run by one computer (far = false there). Before you change a beast in any way, call main.net.take_over(beast). Everything the others must know about it goes in Beast.facts() and learn_facts(). Same idea for the Demon (take_demon).
@@ -119,6 +119,7 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 Vertices snap to screen dots, so two surfaces less than a few centimetres apart trade places. `Geo.sort_flat(arrays)` ranks them (UV2.x = layer, UV2.y = exact depth) and `solid.gdshader` does the rest. Call it on the arrays of anything big before `Geo.finish`; for a flat thing lying on another, `Kit.mat(name, {"plane": 1.0, "lift": 1.0})`. To check: parts `figa` to `figh` in tour.gd. For real fights only, run them in a throwaway copy whose solid.gdshader paints each triangle one flat colour (hash of `VERTEX_ID / 3`) and never discards.
 
 ## Fences, paths, lights, paper, glass, ivy (December 27, 2026)
+- oldtown.gd is the towns, pubs, mills, graveyards and lighthouses (keys cell + STEP * n, beside the structures of relics.gd). hoard.gd is torn maps, treasure and the light of a lit lighthouse.
 - yard.gd. LINES are drawn by dragging (main.act hands the mouse to yard while yard.k is set), SETS are put down with a click, PAPERS and GLASS go on a piece. yard.use() is asked before main.use_item does anything.
 - Anything that hangs or stands high needs `t.up = true`, or shaping the land nearby puts it on the ground.
 - Anything on legs must go through Beast.walk, or call main.yard.fenced() itself, or fences will not stop it.

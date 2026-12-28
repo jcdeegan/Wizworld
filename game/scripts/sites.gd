@@ -56,14 +56,18 @@ func start_plan(c: Vector2i) -> void:
 	if plans.has(c) or jobs.has(c): return
 	var bio := land.bio
 	var me: Array = bio.cell(c)
-	if not Relics.WHERE.has(me[1]): plans[c] = {}; return
+	var more := Oldtown.wants(bio, c) if absi(c.x) < Oldtown.STEP / 2 else ""
+	if not Relics.WHERE.has(me[1]) and more == "": plans[c] = {}; return
 	var near := bio.around(me[0].x, me[0].y)
-	var box := [{}]
+	var box := [{}, {}]
 	var sd := bio.sd
-	jobs[c] = [WorkerThreadPool.add_task(func() -> void: box[0] = Sites.plan(c, sd, me, near, bio)), box]
+	jobs[c] = [WorkerThreadPool.add_task(func() -> void: 
+		box[0] = Sites.plan(c, sd, me, near, bio)
+		if more != "": box[1] = Oldtown.plan(c, more, sd, me, near, bio, box[0])), box]
 func got_plan(c: Vector2i) -> void:
-	WorkerThreadPool.wait_for_task_completion(jobs[c][0]); plans[c] = jobs[c][1][0]; jobs.erase(c)
+	WorkerThreadPool.wait_for_task_completion(jobs[c][0]); plans[c] = jobs[c][1][0]; var more: Dictionary = jobs[c][1][1]; jobs.erase(c)
 	if plans[c]: clear_grass(plans[c])
+	for k in more: plans[k] = more[k]; clear_grass(more[k])
 func clear_grass(q: Dictionary) -> void: # only tiles that already had their grass
 	var r: float = q.half.length() + 26.0
 	for t in main.nature.tufts.keys():
@@ -114,11 +118,11 @@ func where(c: Vector2i) -> Vector3: return state[c].at[0] if state.has(c) and st
 func start_works(c: Vector2i) -> void:
 	if works.has(c) or up.has(c): return
 	var q: Dictionary = plans[c]
-	if not state.has(c):
-		state[c] = {}
+	if not state.has(c) or state[c].keys() == ["seen_town"]:
+		if not state.has(c): state[c] = {}
 		if not q.kind in BOATS and built_on(q): state[c].skip = true
 	if state[c].has("skip"): return
-	var r: float = q.half.length() + 10.0
+	var r: float = maxf(q.half.length() + 10.0, q.get("reach", 0.0))
 	var known := {}
 	var a := Land.tile_of(q.p.x - r, q.p.z - r)
 	var b := Land.tile_of(q.p.x + r, q.p.z + r)
@@ -171,7 +175,7 @@ static func make(q: Dictionary, known: Dictionary, home: PackedFloat32Array, bio
 	var ground := func(x: float, z: float) -> float:
 		var p: Vector2 = out.call(x, z)
 		return high.call(p.x, p.y) - base
-	var w := Relics.raise(q.kind, q.seed, ground)
+	var w := Relics.raise(q.kind, q.seed, ground, q)
 	box[1] = w.g.arrays(); Geo.sort_flat(box[1]); box[2] = base; box[0] = w
 func finish_works(c: Vector2i) -> void:
 	WorkerThreadPool.wait_for_task_completion(works[c][0])
@@ -232,6 +236,8 @@ func finish_works(c: Vector2i) -> void:
 		seal.collision_layer = 8; seal.collision_mask = 0; seal.position = o[0]; seal.rotation.y = o[1]
 		var ss := CollisionShape3D.new()
 		ss.shape = bs.shape; ss.position = bs.position; seal.add_child(ss); n.add_child(seal)
+	u.spins = []
+	for o in w.spins: var m := Kit.show_mesh(o[2].mesh(), n, o[0], 160.0); m.rotation.z = q.seed % 7; u.spins.append([m, o[1]])
 	for f in w.fires: var s := Kit.sprite("flame", f[1], 1.0); s.position = f[0]; s.visibility_range_end = 90.0; n.add_child(s)
 	for o in w.pools:
 		var sm := ShaderMaterial.new(); sm.shader = Ossify.POOL; sm.set_shader_parameter("hot", 1.0)
@@ -268,6 +274,7 @@ func one_bit() -> void:
 func step(p: Vector3) -> void:
 	var t0 := Time.get_ticks_usec()
 	if bit_by_bit: one_bit()
+	for u in up.values(): for s in u.get("spins", []): s[0].rotation.z += get_process_delta_time() * s[1] * clampf(main.living.gust - 0.35, 0.05, 1.6)
 	for c in jobs.keys():
 		if WorkerThreadPool.is_task_completed(jobs[c][0]): got_plan(c); break
 	for c in works.keys():
@@ -281,7 +288,13 @@ func step(p: Vector3) -> void:
 			if d < NEAR and works.is_empty(): start_works(c)
 			elif d > FAR and up.has(c) and c != riding: take_away(c)
 			if d < 5.0 and up.has(c) and main.mode == "play" and not state[c].has("found"):
-				state[c].found = true; main.fanfare("s_star", "gold", Relics.KINDS[plans[c].kind][0], "Whoever left this is long gone" if plans[c].kind != "tyranny" else "Somebody is home")
+				state[c].found = true
+				if plans[c].has("town"): # one town, however many houses
+					var sq: Vector2i = plans[c].town + Vector2i(Oldtown.STEP, 0)
+					if state.get(sq, {}).get("seen_town", false): continue
+					if not state.has(sq): state[sq] = {}
+					state[sq].seen_town = true; main.fanfare("s_star", "gold", Relics.KINDS.square[0], "Whoever left this is long gone"); continue
+				main.fanfare("s_star", "gold", Relics.KINDS[plans[c].kind][0], "Whoever left this is long gone" if plans[c].kind != "tyranny" else "Somebody is home")
 	worst = maxi(worst, Time.get_ticks_usec() - t0)
 
 # ---------- afloat ----------
@@ -428,7 +441,9 @@ func use(t: Dictionary) -> void:
 func face_way(d: Vector3) -> void: main.player.yaw = atan2(-d.x, -d.z)
 func loot(c: Vector2i, i: int) -> Dictionary: # copied into the save the first time you look
 	if not state[c].has("trunks"): state[c].trunks = {}
-	if not state[c].trunks.has(i): state[c].trunks[i] = up[c].w.trunks[i][2].duplicate()
+	if not state[c].trunks.has(i):
+		state[c].trunks[i] = up[c].w.trunks[i][2].duplicate()
+		if plans[c].kind != "tyranny" and absi(hash([land.bio.sd, c, i, 12])) % 100 < 42: state[c].trunks[i].mapscrap = state[c].trunks[i].get("mapscrap", 0) + 1 # a torn piece of a map
 	return state[c].trunks[i]
 func pack() -> Dictionary: return state
 func unpack(s: Dictionary) -> void:

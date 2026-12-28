@@ -36,6 +36,7 @@ const NOWHERE := Vector2i(-99999, -99999)
 const LAVA := 7.0 # anything lower than this in Hell is under it
 const FLOOR := 11.0 # what the castle stands on
 var hell := NOWHERE # its middle patch
+var first_town := NOWHERE # the nearest one (oldtown.gd)
 var hell_from := 1000.0 # no nearer than this
 var used := [] # places somebody knows, in an older world: Hell keeps well away from them
 var pit := Vector2.INF # the very middle
@@ -51,7 +52,7 @@ func find_hell() -> void:
 	if hell == NOWHERE: hell = Vector2i(ceili((hell_from if used.is_empty() else used.map(func(p): return p.length()).max() + 800.0) / CELL) + 1, 0)
 	place_hell()
 func place_hell() -> void:
-	pit = middle(hell); pit_yaw = PI / 2 - (-pit).angle(); cells.clear()
+	pit = middle(hell); pit_yaw = PI / 2 - (-pit).angle(); cells.clear(); first_town = NOWHERE
 func hellish(c: Vector2i) -> bool: return hell != NOWHERE and absi(c.x - hell.x) + absi(c.y - hell.y) <= 1
 func road(p: Vector2) -> bool: # nothing grows on it
 	if hell == NOWHERE or p.distance_squared_to(pit) > 130000.0: return false

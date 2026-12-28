@@ -79,7 +79,7 @@ static func slab(g: Geo, p: Vector3, size: float, sd: int, y: Callable) -> void:
 		g.quad("rock", a, b, b - Vector3(0, 0.16, 0), a - Vector3(0, 0.16, 0), p, Vector2(0.3, 0.1), c * 0.6)
 static func lamp_model(g: Geo, o: Vector3) -> void: # hangs from o
 	g.tube("iron", [o, o - Vector3(0, 0.22, 0)], [0.012, 0.012], 4, 1, Color(1.4, 1.3, 1.2)); g.tube("iron", [o - Vector3(0, 0.2, 0), o - Vector3(0, 0.32, 0)], [0.02, 0.17], 6, 0.4, Color(1.5, 1.3, 1.1)); g.tube("iron", [o - Vector3(0, 0.66, 0), o - Vector3(0, 0.71, 0)], [0.15, 0.13], 6, 0.3, Color(1.4, 1.2, 1.0))
-	g.cap("iron", o - Vector3(0, 0.71, 0), 0.13, 6, o); g.ball("flame_core*glow", o - Vector3(0, 0.49, 0), Vector3(0.125, 0.165, 0.125), 4, 6)
+	g.cap("iron", o - Vector3(0, 0.71, 0), 0.13, 6, o); g.ball("white*glow", o - Vector3(0, 0.49, 0), Vector3(0.125, 0.165, 0.125), 4, 6, 0, 1, 1, Color(1.5, 1.0, 0.45))
 	for i in 4: var a := TAU * (i + 0.5) / 4; var d := Vector3(cos(a), 0, sin(a)); g.tube("iron", [o + d * 0.15 - Vector3(0, 0.32, 0), o + d * 0.14 - Vector3(0, 0.67, 0)], [0.014, 0.014], 3, 1, Color(1.5, 1.3, 1.1))
 static func hang(a: Vector3, b: Vector3, sag: float, f: float) -> Vector3: return a.lerp(b, f) - Vector3(0, sin(f * PI) * sag, 0)
 static func bulbs(g: Geo, a: Vector3, b: Vector3, sag: float) -> void:

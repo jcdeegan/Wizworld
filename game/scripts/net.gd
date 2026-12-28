@@ -4,7 +4,7 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 4 # raise this whenever a message or the world changes shape
+const PROTO := 5 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
@@ -634,7 +634,7 @@ func scan(first := false) -> void:
 		s.erase("found")
 		if c == main.sites.riding or friends.values().any(func(f): return f.boat and f.boat[0] == c): s.erase("at")
 		if s.is_empty(): continue
-		var h := hash([s.get("trunks", 0), s.get("bits", 0), s.get("skip", 0), [(s.at[0] as Vector3).snapped(Vector3.ONE * 0.1), snappedf(s.at[1], 0.05)] if s.has("at") else 0])
+		var h := hash([s.get("trunks", 0), s.get("bits", 0), s.get("skip", 0), s.get("lit", 0), s.get("dug", 0), s.get("gone", 0), [(s.at[0] as Vector3).snapped(Vector3.ONE * 0.1), snappedf(s.at[1], 0.05)] if s.has("at") else 0])
 		if known.get("s:" + str(c)) != h:
 			known["s:" + str(c)] = h
 			if not first: tell(["site", c, s])
@@ -746,8 +746,10 @@ func put_site(c: Vector2i, s: Dictionary) -> void:
 		mine.bits = s.bits
 		if si.up.has(c): for i in s.bits: if si.up[c].bits.has(i): si.up[c].bits[i].queue_free(); si.up[c].bits.erase(i)
 	if s.has("skip"): mine.skip = s.skip
+	for k in ["lit", "p", "gone"]: if s.has(k): mine[k] = s[k]
+	if s.has("dug"): mine.dug = maxi(s.dug, mine.get("dug", 0)) # two can dig at once
 	if s.has("at") and c != si.riding: mine.at = s.at; si.start_plan(c)
-	known["s:" + str(c)] = hash([mine.get("trunks", 0), mine.get("bits", 0), mine.get("skip", 0), [(mine.at[0] as Vector3).snapped(Vector3.ONE * 0.1), snappedf(mine.at[1], 0.05)] if mine.has("at") else 0])
+	known["s:" + str(c)] = hash([mine.get("trunks", 0), mine.get("bits", 0), mine.get("skip", 0), mine.get("lit", 0), mine.get("dug", 0), mine.get("gone", 0), [(mine.at[0] as Vector3).snapped(Vector3.ONE * 0.1), snappedf(mine.at[1], 0.05)] if mine.has("at") else 0])
 func find_drop(n: String) -> Dictionary:
 	for d in main.drops: if d.get("nid", "") == n: return d
 	return {}

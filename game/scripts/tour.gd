@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["old1", "old2", "old3", "old4", "old5", "old6", "old7", "old8", "old9", "flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -1880,6 +1880,12 @@ func duo_world(first: bool, ground0: float) -> void:
 	await meet("yard1"); await wait(1.0); ok("a fence, a gate and paper for both", things_of("fence").size() == 1 and things_of("fencegate").size() == 1 and b.pieces.any(func(q): return q.get("skin", {}).get("a", "") == "starpaper"))
 	if not first and things_of("fencegate"): main.yard.turn_gate(things_of("fencegate")[0])
 	await meet("yard2"); await wait(1.0); ok("a gate opens for both", things_of("fencegate").size() == 1 and things_of("fencegate")[0].yard.open)
+	# a treasure for two
+	if first: main.hoard.bury()
+	await meet("dig0"); await wait(1.0); var tk: Vector2i = main.hoard.open_one(); ok("the same treasure for both", tk != Sites.NONE)
+	if tk != Sites.NONE:
+		if not first: for i in 5: main.sites.state[tk].dug += 1; await wait(0.3)
+		await meet("dig1"); await wait(1.2); ok("dug up for both", main.sites.state[tk].dug == 5 and main.sites.state[tk].trunks[0].has("gold"))
 	# one thing on the ground, two pairs of hands
 	var n0: int = main.count("glim") if Kit.ITEMS.has("glim") else 0
 	if first: main.drop("mushroom", c + Vector3(0, 1, 0))
@@ -2435,3 +2441,122 @@ func part_yard5() -> void: # do fences hold animals in, and does the ground unde
 		if i % 6 == 0: for q in l: q.think = 0; q.home = o + Vector3(randf_range(-16, 16), 0, randf_range(-16, 16))
 		for q in l: far = maxf(far, Vector2(q.position.x - o.x, q.position.z - o.z).length())
 	await shot("540_pen"); print("farthest %.1f of 5" % far); ok("animals stay in a pen", far < 5.0)
+# ---------- old places ----------
+const OLD := {"cottage": [[Vector3(6, 3.2, 11), Vector3(0, 1.4, 0)], [Vector3(1.2, 1.7, 2.0), Vector3(-1, 0.8, -2)]], "pub": [[Vector3(8, 4, 13), Vector3(0, 2, 0)], [Vector3(4.2, 1.8, 3.2), Vector3(-2.5, 0.9, -2)], [Vector3(-4.6, 1.8, 2.9), Vector3(4.6, 0.8, -1.4)], [Vector3(1.0, 4.8, -0.6), Vector3(-3, 3.4, -2)]],
+	"mill": [[Vector3(11, 5, 17), Vector3(0, 6, 0)], [Vector3(1.4, 1.8, 2.0), Vector3(-1, 0.9, -0.6)], [Vector3(1.7, 6.2, 1.6), Vector3(-1, 5.6, -0.8)]], "graveyard": [[Vector3(5, 5, 15), Vector3(0, 0.5, 0)], [Vector3(-3, 1.8, 6.4), Vector3(2, 0.4, -3)]],
+	"square": [[Vector3(5, 3.6, 9), Vector3(0, 1, 0)], [Vector3(-3.4, 1.9, 0.2), Vector3(-3.9, 1.3, -2.4)]], "lighthouse": [[Vector3(14, 6, 20), Vector3(0, 8.5, 0)], [Vector3(1.0, 1.8, 2.2), Vector3(-1.5, 0.8, -1)], [Vector3(2.4, 16.0, 1.6), Vector3(0, 15.3, 0)]]}
+func find_old(kind: String) -> Vector2i:
+	var s: Sites = main.sites; var bio: Biomes = main.land.bio
+	for ring in 22:
+		for i in range(-ring, ring + 1):
+			for j in range(-ring, ring + 1):
+				if maxi(absi(i), absi(j)) != ring: continue
+				var q := Vector2i(i, j); var w := Oldtown.wants(bio, q)
+				if w != kind and not (w == "town" and kind in ["square", "cottage"]): continue
+				s.start_plan(q); if s.jobs.has(q): s.got_plan(q)
+				for k in s.plans: if s.plans[k] and s.plans[k].kind == kind and posmod(k.x + Oldtown.STEP / 2, Oldtown.STEP) - Oldtown.STEP / 2 == i and k.y == j and k.x > Oldtown.STEP / 2: return k
+	return Sites.NONE
+func old_look(kinds: Array) -> void:
+	for kind in kinds:
+		main.clock = 0.45; main.hud.visible = false; var q := find_old(kind); ok("there is a %s" % kind, q != Sites.NONE)
+		if q == Sites.NONE: continue
+		var pl: Dictionary = main.sites.plans[q]; var t0 := Time.get_ticks_msec(); main.land_at(pl.p + Vector3(0, 30, 0)); var u: Dictionary = main.sites.up.get(q, {}); ok("it stands", not u.is_empty())
+		if not u: continue
+		print("%s: %d m away in %s, %d triangles, %d trunks, arrival %d ms" % [kind, pl.p.length(), Biomes.NAMES[pl.land], u.w.g.skin.size() / 3, u.w.trunks.size(), Time.get_ticks_msec() - t0])
+		for i in 90: await get_tree().process_frame; if main.roam.todo.is_empty(): break
+		var n := 0
+		for v in OLD[kind]:
+			var a: Vector3 = u.xf * v[0]; if n == 0: a.y = maxf(a.y, main.land.y(a.x, a.z) + 1.2)
+			look_from(a, u.xf * v[1]); await wait(0.15); await shot("60_%s%d" % [kind, n]); n += 1
+	main.hud.visible = true
+func part_old1() -> void: await old_look(["cottage", "square"])
+func part_old2() -> void: await old_look(["pub", "mill"])
+func part_old3() -> void: await old_look(["graveyard", "lighthouse"])
+func part_old4() -> void: # how many there are, and one town from above
+	var bio: Biomes = main.land.bio; var n := {}; var l := []
+	for i in range(-15, 16): for j in range(-15, 16): var w := Oldtown.wants(bio, Vector2i(i, j)); n[w] = n.get(w, 0) + 1; if w == "town": l.append(bio.middle(Vector2i(i, j)))
+	print("in 7.4 km square: ", n); l.sort_custom(func(a, b_): return a.length() < b_.length()); print("nearest towns ", l.slice(0, 4).map(func(q): return int(q.length())))
+	var c_ := find_old("square"); ok("a town", c_ != Sites.NONE); var p0: Vector3 = main.sites.plans[c_].p; main.land_at(p0 + Vector3(0, 30, 0)); var t: Array = main.sites.plans.values().filter(func(q): return q and q.get("town", Sites.NONE) == main.sites.plans[c_].town); print("town: ", t.map(func(q): return "%s %d" % [q.kind, q.p.distance_to(p0)]))
+	ok("a town of six or more", t.size() >= 6); var hit := 0
+	for a in t: for z in t: if a.cell != z.cell and a.p.distance_to(z.p) < 5.0: hit += 1
+	ok("no house in another", hit == 0); main.hud.visible = false
+	for q in t: main.sites.start_works(q.cell); if main.sites.works.has(q.cell): main.sites.finish_works(q.cell)
+	for i in 160: await get_tree().process_frame; if main.roam.todo.is_empty(): break
+	var y: float = main.sites.up[c_].xf.origin.y
+	look_from(p0 + Vector3(26, y + 20, 34), p0 + Vector3(0, y, 0)); await wait(0.3); await shot("61_town"); look_from(p0 + Vector3(-30, y + 9, 16), p0 + Vector3(0, y + 1, 0)); await wait(0.2); await shot("61_town2"); main.clock = 0.92; await wait(0.3); await shot("61_town3")
+	var f := 0; var t0 := Time.get_ticks_usec(); while Time.get_ticks_usec() - t0 < 2000000: await get_tree().process_frame; f += 1
+	print("%d frames a second in town" % (f / 2))
+
+func climb_up(q: Vector2i, i: int) -> void: # up one of its ladders, the way a player does
+	var u: Dictionary = main.sites.up[q]; var l: Array = u.w.ladders[i]; var p: Player = main.player
+	p.position = u.xf * (l[0] - l[2] * 0.3 + Vector3(0, 0.1, 0)); face(u.xf * (l[0] + l[2] * 3 + Vector3(0, 1.6, 0))); await wait(0.25); main.seek(); if main.target.get("what", "") != "ladder": print("no ladder: ", main.target.get("say", "nothing")); return
+	main.interact(); main.robot_go = Vector2(0, -1); for k in 60: await wait(0.1); if not p.climb: break
+	main.robot_go = Vector2.ZERO; await wait(0.4)
+func part_old5() -> void: # climb the lighthouse, light it, see it from afar
+	var q := find_old("lighthouse"); var pl: Dictionary = main.sites.plans[q]; main.clock = 0.45; main.land_at(pl.p + Vector3(0, 30, 0)); var u: Dictionary = main.sites.up[q]; var p: Player = main.player; clear_beasts()
+	p.position = u.xf * Vector3(0, 0.2, 4.6); face(u.xf * Vector3(0, 1.4, 0)); await wait(0.4); main.seek(); ok("the door opens", main.target.get("what", "") == "gate"); main.interact(); await wait(0.6); main.robot_go = Vector2(0, -1); await wait(1.5); main.robot_go = Vector2.ZERO; print(u.xf.affine_inverse() * p.position); ok("you walk in", (u.xf.affine_inverse() * p.position).length() < 3.0)
+	for i in 3: await climb_up(q, i); var v: Vector3 = u.xf.affine_inverse() * p.position; ok("floor %d (you stand at %.1f)" % [i + 1, v.y], absf(v.y - [5.0, 10.0, 14.0][i]) < 0.3)
+	face(u.xf * Oldtown.LENS); await wait(0.2); main.seek(); print(main.target.get("say", "")); ok("the lamp can be reached", main.target.get("what", "") == "beacon"); main.bag.erase("torch"); main.bag.erase("crystal"); main.interact(); ok("not without a torch and a crystal", not main.sites.state[q].get("lit"))
+	main.bag["torch"] = 1; main.bag["crystal"] = 1; main.interact(); await wait(0.3); ok("it burns", main.sites.state[q].get("lit") and main.count("torch") == 0); main.clock = 0.93; await wait(0.5); await shot("620_lens")
+	var way := Vector3.ZERO; for i in 16: var w := Vector3(cos(i * TAU / 16), 0, sin(i * TAU / 16)); if main.land.y(pl.p.x + w.x * 60, pl.p.z + w.z * 60) < 6 : way = w
+	var a: Vector3 = pl.p + way * 48; a.y = maxf(main.land.y(a.x, a.z), 0) + 4; main.hud.visible = false; look_from(a, u.xf * Vector3(0, 11, 0)); await wait(1.2); await shot("621_night"); await wait(1.0); await shot("621_night2")
+	var far: Vector3 = pl.p + way * 330; main.land_at(Vector3(far.x, maxf(main.land.y(far.x, far.z), 0) + 6, far.z)); a = Vector3(far.x, maxf(main.land.y(far.x, far.z), 0) + 14, far.z); look_from(a, pl.p + Vector3(0, 14, 0)); await wait(1.4); await shot("622_afar"); await wait(1.2); await shot("622_afar2"); main.hud.visible = true
+	main.save(); main.start(-1); await wait(0.8); ok("still lit after loading", main.sites.state[q].get("lit") is Vector3)
+	# the pub and the mill
+	for w in [["pub", 3.18], ["mill", 4.4]]: q = find_old(w[0]); main.land_at(main.sites.plans[q].p + Vector3(0, 30, 0)); await climb_up(q, 0); var v: Vector3 = main.sites.up[q].xf.affine_inverse() * main.player.position; ok("up in the %s (%.2f)" % [w[0], v.y], absf(v.y - w[1]) < 0.3); await shot("623_" + w[0])
+	var n := 0; var got := 0
+	for c_ in main.sites.up: for i in main.sites.up[c_].w.trunks.size(): n += 1; got += main.sites.loot(c_, i).get("mapscrap", 0)
+	print("%d trunks here, %d map pieces" % [n, got])
+func part_old6() -> void: # torn map, cross, chest
+	var h: Hoard = main.hoard; var p: Player = main.player; clear_beasts(); main.clock = 0.45; await calm_field(); clear_beasts()
+	main.give("mapscrap", 2); main.hand = "mapscrap"; main.sel = -1; main.act(true, false); ok("two pieces are not enough", h.open_one() == Sites.NONE and main.count("mapscrap") == 2); main.give("mapscrap", 1); main.hand = "mapscrap"; await wait(0.5); main.act(true, false); await wait(0.2)
+	var k := h.open_one(); ok("three make a map", k != Sites.NONE and main.count("treasuremap") == 1 and main.count("mapscrap") == 0 and main.mode == "treasure"); if k == Sites.NONE: return
+	var t0 := Time.get_ticks_msec(); while not h.pic and Time.get_ticks_msec() - t0 < 9000: await wait(0.1)
+	print("map drawn in %d ms" % (Time.get_ticks_msec() - t0)); await wait(0.2); await shot("630_map"); main.play(); var s: Dictionary = main.sites.state[k]; print("treasure %d m away: " % s.p.distance_to(p.position), s.trunks)
+	main.land_at(Vector3(s.p.x + 9, main.land.y(s.p.x + 9, s.p.z + 6) + 0.2, s.p.z + 6)); await wait(1.0); clear_beasts(); ok("the cross is on the ground", h.marks.has(k)); face(Vector3(s.p.x, main.land.y(s.p.x, s.p.z), s.p.z)); await wait(0.2); await shot("631_cross"); main.hand = "treasuremap"; main.act(true, false); await wait(0.3); await shot("632_near"); main.play(); main.hand = ""
+	p.position = Vector3(s.p.x, main.land.y(s.p.x, s.p.z + 1.7) + 0.1, s.p.z + 1.7)
+	for i in Hoard.DIGS:
+		face(Vector3(s.p.x, main.land.y(s.p.x, s.p.z) + 0.2, s.p.z)); await wait(0.15); main.seek(); if main.target.get("what", "") != "dig": print("cannot dig: ", main.target.get("say", "nothing")); break
+		main.interact(); await wait(0.45); if i == 2: await shot("633_hole")
+	await wait(0.8); ok("the chest is up", s.dug == Hoard.DIGS and h.marks[k].has("lid")); ok("the map is used up", main.count("treasuremap") == 0); face(Vector3(s.p.x, main.land.y(s.p.x, s.p.z) + 0.3, s.p.z)); await wait(0.2); await shot("634_chest"); main.seek(); print(main.target.get("say", "")); main.interact(); await wait(0.3); await shot("635_open"); ok("it opens", main.mode == "store")
+	main.save(); main.play(); main.start(-1); await wait(1.0); s = main.sites.state[k]; ok("saved", s.dug == Hoard.DIGS and s.trunks[0].has("gold")); s.trunks[0].clear(); main.land_at(main.player.position + Vector3(30, 5, 0)); await wait(1.0); ok("an empty chest goes away once you leave", s.get("gone", false) and not main.hoard.marks.has(k))
+	main.give("mapscrap", 3); main.hand = "mapscrap"; main.act(true, false); await wait(0.2); ok("another map leads somewhere else", main.hoard.open_one() != Sites.NONE and main.hoard.open_one() != k)
+
+func walk_in(kinds: Array) -> void: # through the front door of a few of each, on whatever land they got
+	for kind in kinds:
+		var seen := 0; find_old(kind)
+		for q in main.sites.plans.keys():
+			var pl: Dictionary = main.sites.plans[q]
+			if not pl or pl.kind != kind or seen >= 3: continue
+			seen += 1; main.clock = 0.45; main.land_at(pl.p + Vector3(0, 30, 0)); clear_beasts()
+			if not main.sites.up.has(q): ok("%s stands" % kind, false); continue
+			var u: Dictionary = main.sites.up[q]; var inv: Transform3D = u.xf.affine_inverse(); var g: Array = u.w.gates[0]; var at: Vector3 = g[0] + Vector3(cos(g[1]), 0, -sin(g[1])) * g[2] / 2; at.y = 0; var out := 3.2; var s := Vector3(at.x, 0, at.z + out)
+			var wp: Vector3 = u.xf * s; wp.y = main.land.y(wp.x, wp.z) + 0.15; main.player.position = wp; await wait(0.3)
+			for go in 12:
+				face(u.xf * (at + Vector3(0, 1.3, -0.5))); main.seek()
+				if main.target.get("what", "") == "gate" and main.target.get("say", "").begins_with("Open"): main.interact(); await wait(0.5)
+				main.robot_go = Vector2(0, -1); await wait(0.2); main.robot_go = Vector2.ZERO
+				if (inv * main.player.position).z < at.z - 0.6: break
+			if (inv * main.player.position).z > at.z - 0.5: for i in main.player.get_slide_collision_count(): var k: KinematicCollision3D = main.player.get_slide_collision(i); print("  against ", k.get_collider(), " gate ", k.get_collider().has_meta("gate"), " at ", inv * k.get_position(), " facing ", inv.basis * k.get_normal())
+			var v: Vector3 = inv * main.player.position; ok("into the %s on %s (door z %.1f, you %.1f, %.1f)" % [kind, Biomes.NAMES[pl.land], at.z, v.z, v.y], v.z < at.z - 0.5)
+func part_old7() -> void: await walk_in(["cottage", "pub"])
+func part_old8() -> void: await walk_in(["mill", "graveyard", "lighthouse"])
+
+func part_old9() -> void: # a town somewhere green, for looking at
+	var bio: Biomes = main.land.bio; var got := Sites.NONE; main.clock = 0.42; main.hud.visible = false
+	for ring in 16:
+		for i in range(-ring, ring + 1):
+			for j in range(-ring, ring + 1):
+				var q := Vector2i(i, j)
+				if got != Sites.NONE or maxi(absi(i), absi(j)) != ring or bio.cell(q)[1] != Biomes.FIELDS or Oldtown.wants(bio, q) != "town": continue
+				main.sites.start_plan(q); if main.sites.jobs.has(q): main.sites.got_plan(q)
+				if main.sites.plans.get(q + Vector2i(Oldtown.STEP, 0), {}): got = q + Vector2i(Oldtown.STEP, 0)
+	ok("a green town", got != Sites.NONE); if got == Sites.NONE: return
+	var p0: Vector3 = main.sites.plans[got].p; main.land_at(p0 + Vector3(0, 30, 0)); var t: Array = main.sites.plans.values().filter(func(q): return q and q.get("town", Sites.NONE) == main.sites.plans[got].town); print(t.map(func(q): return q.kind))
+	for q in t: main.sites.start_works(q.cell); if main.sites.works.has(q.cell): main.sites.finish_works(q.cell)
+	for i in 160: await get_tree().process_frame; if main.roam.todo.is_empty(): break
+	var y: float = main.sites.up[got].xf.origin.y; var n := 0
+	for a in [Vector3(22, 13, 26), Vector3(-26, 10, 20), Vector3(9, 3, 9)]: look_from(p0 + a + Vector3(0, y, 0), p0 + Vector3(0, y + 1, 0)); await wait(0.3); await shot("70_town%d" % n); n += 1
+	for q in t: if q.kind in ["cottage", "pub", "mill"]: var u: Dictionary = main.sites.up[q.cell]; var a: Vector3 = u.xf * Vector3(5, 0, 11 if q.kind != "mill" else 16); a.y = main.land.y(a.x, a.z) + 2.2; look_from(a, u.xf * Vector3(0, 1.8 if q.kind != "mill" else 5.5, 0)); await wait(0.2); await shot("71_%s%d" % [q.kind, n]); n += 1
+	main.clock = 0.9; look_from(p0 + Vector3(9, y + 3, 9), p0 + Vector3(0, y + 1, 0)); await wait(2.0); await shot("72_night")
+	var sq: Dictionary = main.sites.up[got]; print("lit lamps: ", sq.w.lamps.size()); if sq.w.lamps: var l: Vector3 = sq.xf * sq.w.lamps[0][0]; var c: Vector3 = sq.xf.origin; main.player.position = l + (c - l).normalized() * 5.0; look_from(l + (l - c).normalized() * 6.0 + Vector3(2, 0.4, 0), l.lerp(c, 0.4)); await wait(1.0); await shot("72_night2")

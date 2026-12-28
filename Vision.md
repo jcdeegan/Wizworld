@@ -314,3 +314,12 @@ Order JC chose: livelier early game first, then install, then the picks.
 
 ## Making a place your own (December 27, 2026)
 JC picked these from the ideas list: fences and gates that follow the ground, stone paths you walk faster on, stained glass that throws colored light, chimneys that smoke, lanterns and strings of lights, wallpaper and floor patterns, ivy that grows on old walls if you let it. All built. Names, patterns and the three window designs are SUGGESTED.
+
+## Old places (built December 27, 2026)
+
+JC picked: abandoned towns, pubs, mills and graveyards, buried treasure from torn map pieces, and a lighthouse you can light again. His rule for towns: well spaced out, mostly wilderness, and you can make a home in any building you find. Everything below is SUGGESTED:
+
+- A town is a well, streets, a pub, a windmill, a graveyard and up to six houses, some without a roof. Lone pubs, mills and graveyards stand here and there.
+- The fire in the pub never went out, some street lamps are still lit, and there are candles in the graveyard. Nobody knows why.
+- Notices and gravestones are in letters nobody can read.
+- Three map pieces make a map. A lighthouse needs one torch and one crystal.

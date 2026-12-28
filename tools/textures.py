@@ -896,5 +896,8 @@ for _n, _t in (('leafpaper', 'paper_leaf'), ('starpaper', 'paper_star'), ('strip
 for _n, _t in (('checkfloor', 'tile_check'), ('swirlfloor', 'tile_swirl'), ('herringfloor', 'tile_herring')): _slab(_n, _t)
 for _n, _t in (('roseglass', 'glass_rose'), ('moonglass', 'glass_moon'), ('sunglass', 'glass_sun')): _slab(_n, _t, True)
 print('yard ok')
+# old places, 2026-12-27
+item('mapscrap', lambda d: (P(d, [(5, 6), (19, 4), (27, 9), (24, 16), (28, 24), (17, 28), (12, 25), (4, 27), (7, 16)], '#dcc48c'), L(d, [(8, 12), (13, 15), (17, 12), (23, 13)], '#7a4e34', 1.6), L(d, [(9, 21), (14, 20), (19, 23)], '#7a4e34', 1.6), L(d, [(15, 17), (19, 21)], '#c83c30', 2), L(d, [(19, 17), (15, 21)], '#c83c30', 2)))
+item('treasuremap', lambda d: (P(d, [(5, 7), (27, 5), (28, 26), (6, 28)], '#e4cc94'), P(d, [(3, 5), (6, 4), (8, 28), (4, 29)], '#b89860'), P(d, [(26, 3), (30, 4), (30, 27), (27, 28)], '#b89860'), L(d, [(9, 22), (12, 18), (11, 13), (16, 11)], '#7a4e34', 1.6), L(d, [(17, 13), (23, 20)], '#c83c30', 2.6), L(d, [(23, 13), (17, 20)], '#c83c30', 2.6)))
 import subprocess, sys # gui.py redraws the buttons and glass balls on top of the old ones above, so it always goes last
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gui.py')], check=True)

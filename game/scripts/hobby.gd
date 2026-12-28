@@ -1,7 +1,7 @@
 class_name Hobby extends Node3D
 # What a wizard does with the time: fishing, flowers and dyes, stars, old hand tools, runes on a sash, and drawing beasts.
 # Every name and sentence in here is SUGGESTED. JC has not looked at them yet.
-const MODES := ["stars", "carve", "sketch", "craft", "album", "camera", "paint"] # the last four belong to craft.gd, photo.gd and painting.gd
+const MODES := ["stars", "carve", "sketch", "craft", "album", "camera", "paint", "treasure"] # the last four belong to craft.gd, photo.gd and painting.gd
 var main: Node
 var gear := Node3D.new() # the tool in your hand
 var gear_kind := ""
@@ -761,6 +761,7 @@ func draw_mode(h: Hud, W: float, H: float) -> void:
 		"album": main.photo.draw_album(h, W, H)
 		"camera": main.photo.draw_bench(h, W, H)
 		"paint": main.painting.draw(h, W, H)
+		"treasure": main.hoard.draw(h, W, H)
 func press(id: String, m: Vector2) -> bool:
 	if id == "h_close": Kit.sfx("click"); main.play(); return true
 	if main.mode == "craft": main.craft.press(id, m); return true

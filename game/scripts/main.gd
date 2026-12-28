@@ -87,6 +87,7 @@ var arts: Arts
 var hobby: Hobby
 var painting: Painting
 var yard: Yard
+var hoard: Hoard
 var craft: Craft
 var photo: Photo
 var living: Living
@@ -195,9 +196,9 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	world = Node3D.new(); view.add_child(world)
 	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; ideas = []; idea_t = 0.0; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
 	notes.pages = {}; notes.spread = 0; notes.caret = {}
-	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; yard = Yard.new(); yard.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
+	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; yard = Yard.new(); yard.main = self; hoard = Hoard.new(); hoard.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
 	nature.told = net.prop; land.told = net.corner; nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
-	for n in [land, nature, build, yard, magic, arts, demon, ossify, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
+	for n in [land, nature, build, yard, hoard, magic, arts, demon, ossify, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
 	salon = Salon.new(); salon.main = self; salon.visible = false; world.add_child(salon)
 	cine.far = 700; cine.fov = 60
 	var ball := SphereMesh.new()
@@ -650,7 +651,7 @@ func tidy_pot() -> void:
 # ---------- using what you hold ----------
 func use_item(alt: bool) -> void:
 	if hand == "camera": photo.use(alt); return
-	if yard.use(alt): return
+	if yard.use(alt) or hoard.use(hand, alt): return
 	if alt and hand in Craft.BOWS: craft.next_ammo(); return
 	if alt: hand = ""; sel = -1; return
 	var k := hand
@@ -965,6 +966,8 @@ func interact() -> void:
 		"gold": lucky.take()
 		"touch": hobby.touch(target.d)
 		"yard": yard.touch(target.d)
+		"dig", "hoard": hoard.use_it(target)
+		"beacon": hoard.light(target.d)
 		"friend": net.use(target.d)
 		"station": craft.open_at(target.d)
 		"photo": photo.open_album(target.d.pic)
@@ -995,7 +998,11 @@ func seek() -> void: # what would E do right now?
 	if h and h.collider.has_meta("thing") and h.collider.get_meta("thing").has("box") and sites.riding == Sites.NONE: target = {"what": "box", "d": h.collider.get_meta("thing"), "say": "Open " + Kit.ITEMS[h.collider.get_meta("thing").kind][0].to_lower()}; return
 	target = ossify.seek(c, f)
 	if target: return
+	target = hoard.seek_light()
+	if target: return
 	target = sites.seek(c, f, h)
+	if target: return
+	target = hoard.seek()
 	if target: return
 	target = yard.seek(h)
 	if target: return
@@ -1045,7 +1052,7 @@ func _process(dt: float) -> void:
 			time_on(minf(left, dt * 0.14))
 			if left <= dt * 0.14: skip = -1.0
 	if view.get_camera_3d():
-		roam.step(player.position if mode != "title" else Vector3.ZERO); sites.step(player.position if mode != "title" else Vector3.ZERO)
+		roam.step(player.position if mode != "title" else Vector3.ZERO); sites.step(player.position if mode != "title" else Vector3.ZERO); hoard.step(dt)
 	light(dt)
 	if mode == "title":
 		var a := Time.get_ticks_msec() / 24000.0
@@ -1265,7 +1272,7 @@ func light(dt: float) -> void:
 	for z in herd.all:
 		if z is Wild and z.visible and z.alive and z.lamp(): ls.append(z.lamp())
 	if demon.alive: ls.append([demon.global_position - demon.global_basis.z * 1.2 + Vector3(0, 0.6, 0), Color(0.75, 0.10, 0.05), 5.5])
-	ls += ossify.lamps(); ls += yard.lamps()
+	ls += ossify.lamps(); ls += yard.lamps() + hoard.lamps()
 	ls.sort_custom(func(x, y): return x[0].distance_squared_to(eye) < y[0].distance_squared_to(eye))
 	for k in 6:
 		var l: Array = ls[k] if k < ls.size() else [Vector3(0, -999, 0), Color.BLACK, 1.0]
