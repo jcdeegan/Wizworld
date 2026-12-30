@@ -63,14 +63,21 @@ var limbs: Array[Node3D] = []
 var nid := "" # what every computer calls it
 var owner_ := 0 # whose computer runs it
 var ver := 0
+var stall := Vector3.INF # its place in a stable
+var steps := [] # on the way in or out
+var leaving := false
+var rested := 0.0
+var lost := 0.0
+var hurry := 1.0 # kin.gd makes it run
 var far := false # run by somebody else: only a puppet here
 var who := "" # whose it is, when it is tame. "": the host's
 func facts() -> Array:
 	var a := [kind, v, home, alive, tame, called, stay, trust, roundi(hp), mood, who, gone_day, still > 0, iced]
 	if self is Wild: var w: Wild = self; a.append_array([w.id, w.chore, w.sack.duplicate(), w.loot, w.much, w.owed > 0, w.able, w.kept, w.ring, w.off, w.depth, w.hide_ > 0])
-	return a
+	a.append(stall); return a
 func learn_facts(a: Array) -> void:
 	var was := alive
+	if a[-1] is Vector3: stall = a[-1]
 	home = a[2]; tame = a[4]; called = a[5]; stay = a[6]; trust = a[7]
 	if a[8] < hp - 0.6: flash = 0.25
 	hp = a[8]; mood = a[9]; who = a[10]; gone_day = a[11]; iced = a[13]; still = maxf(still, 1.0) if a[12] else 0.0
@@ -231,7 +238,7 @@ func shapes() -> void:
 
 # ---------- being hit ----------
 func hit_by(cam: Camera3D, far: float) -> bool:
-	if not alive or tame: return false
+	if not alive or tame or stall != Vector3.INF: return false
 	var to := mid() - cam.global_position
 	var along := to.dot(-cam.global_basis.z)
 	return along > 0 and along < far + SIZE[kind] and (to + cam.global_basis.z * along).length() < SIZE[kind] + 0.12 + along * 0.03
@@ -240,7 +247,7 @@ func go_limp() -> void: # it falls the way you hit it
 	Limp.drop(main, self, away.normalized() * (3.2 if SIZE[kind] < 0.9 else 1.9) + push * 0.55 + Vector3(0, 2.6 if SIZE[kind] < 0.9 else 1.4, 0))
 func shove(w: Vector3) -> void: main.net.take_over(self); push = w * (0.35 if kind == "bigfoot" else 1.0)
 func hurt(n: float) -> void:
-	if not alive or tame: return
+	if not alive or tame or stall != Vector3.INF: return
 	main.net.take_over(self)
 	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0); hp -= n; flash = 0.25; mood = "angry"; mood_t = 12.0; think = 0.0
 	if still > 0 and not iced: still = 0.0 # that woke it
@@ -279,6 +286,7 @@ func _process(dt: float) -> void:
 	if mood == "calm": hp = minf(hp + dt * 2, HP[kind])
 	if mood == "angry" and (main.safe or main.feel("shade") or main.mode == "dead"): mood = "calm"
 	push = push.lerp(Vector3.ZERO, 1.0 - exp(-dt * 3))
+	if stall != Vector3.INF: main.stable.tend(self, dt, p, d); return
 	if still > 0 and not tame:
 		still -= dt; pace = 0.0
 		if grounded(): settle(dt); body.rotation.z = lerpf(body.rotation.z, 0.0 if iced else sin(t * 1.5) * 0.06, 1.0 - exp(-dt * 6))
@@ -324,13 +332,13 @@ func walk(to: Vector3, speed: float, dt: float) -> bool: # true when it got ther
 		if main.ray(mid(), mid() + way * (1.0 + r), 2 | 4) or bad(position + way * (0.8 + r)):
 			if detour > 0: think = 0; pace = 0.0; detour = 0; settle(dt); return true # boxed in: choose somewhere else
 			detour = 0.7
-	var step := way * speed + push * Vector3(1, 0, 1)
+	var step := way * speed * hurry + push * Vector3(1, 0, 1)
 	var next := position + step * dt
 	if main.yard.fenced(position, next, minf(SIZE[kind] * 0.6, 0.7)):
 		if blocked > 0.15 or detour <= 0: think = 0.0
 		pace = lerpf(pace, 0.0, 1.0 - exp(-dt * 8)); settle(dt); return true
 	if not bad(next) or bad(position): position = next
-	pace = lerpf(pace, speed, 1.0 - exp(-dt * 6)); settle(dt); turn_to(way, dt)
+	pace = lerpf(pace, speed * hurry, 1.0 - exp(-dt * 6)); settle(dt); turn_to(way, dt)
 	return false
 func settle(dt: float) -> void: position.y = lerpf(position.y, main.land.y(position.x, position.z), 1.0 - exp(-dt * 14))
 func stroll(r: float) -> void: # somewhere new near home
@@ -466,6 +474,7 @@ func feed() -> void:
 	await get_tree().create_timer(2.0).timeout
 	if is_inside_tree() and main.mode == "play": main.name_beast(self)
 func order() -> void: # E on your own Goohawk
+	if stall != Vector3.INF: main.stable.out(self); return
 	stay = not stay
 	if stay:
 		say("stay"); home = position

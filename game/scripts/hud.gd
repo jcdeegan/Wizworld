@@ -327,6 +327,7 @@ func bar(W: float, H: float) -> void:
 		if main.tool == 6 and main.station > 0: var st: String = Craft.ORDER[main.station]; name_ = Craft.STATIONS[st][0]; sub = "Left: set it down. Right: another kind. Wheel: turn"
 	elif main.slot_spell() != "": name_ = Kit.SPELLS[main.slot_spell()][0]; sub = Kit.SPELLS[main.slot_spell()][3] if main.slot_spell() != "beside" else main.net.where_to()
 	else: name_ = "Staff"; sub = "Left: whack"
+	if main.broom.riding and main.hand == "broom": sub = "Left: burst of speed. Right: change how it looks"
 	if main.building and main.tool == 0 and main.hand == "" and main.build.loose(): sub = "Start on a glowing end to carry on from there"
 	if main.build.drawing:
 		var mt: String = main.build.mats[main.build.pick]
@@ -353,7 +354,7 @@ func building_now(W: float, H: float) -> void: # stations to choose from, and ho
 		if t: draw_texture_rect(t, Rect2(r.position + Vector2(23, 0), Vector2(66, 66)), false, Color.WHITE if main.craft.has_for(k) else Color(0.6, 0.6, 0.7))
 		text(Craft.about(k)[0], r.position + Vector2(56, 72), 13); pages.money(Craft.about(k)[1], r.position + Vector2(56, 94), 28 if Craft.about(k)[1].size() > 3 else 36, true, 10)
 
-const HOW := {"mapscrap": "Left: lay three of them together", "treasuremap": "Left: look at it", "fence": "Hold left and drag. Let go to finish", "stonefence": "Hold left and drag. Let go to finish", "pathstone": "Hold left and drag. Let go to finish", "lightstring": "Hold left at one end, let go at the other", "fencegate": "Left: on a fence, or on the ground", "hanglamp": "Left: on a ceiling, wall, branch or the ground", "ivycutting": "Left: plant it against a wall outside", "leafpaper": "Left: put it up. Right: peel it off", "starpaper": "Left: put it up. Right: peel it off", "stripepaper": "Left: put it up. Right: peel it off", "checkfloor": "Left: lay it. Right: peel it off", "swirlfloor": "Left: lay it. Right: peel it off", "herringfloor": "Left: lay it. Right: peel it off", "roseglass": "Left: on a window. Right: take it out", "moonglass": "Left: on a window. Right: take it out", "sunglass": "Left: on a window. Right: take it out", "tyranthorn": "Left: swing. Jump and swing for a ring of fire", "bow": "Hold left to draw, let go to shoot. Right: another arrow", "fairybow": "Hold left to draw, let go. Most arrows cost nothing", "spear": "Hold left, let go to throw. Walk over it to get it back", "homespear": "Hold left, let go to throw. It comes back to you", "sharkspear": "Hold left, let go to throw. Three teeth", "glider": "Hold it and jump from somewhere high", "greedhammer": "Left: breaks stone, and gets three times as much", "vinerake": "Left: gather. Half of it grows straight back", "camera": "Right: look through it. Left: take a picture. P: album", "frame": "Left: hang your photograph on a wall. P: pick another", "steelsword": "Left: swing. Hits everything in front of you", "embersword": "Left: swing. What you hit goes on burning", "frostsword": "Left: swing. What you hit freezes for a moment", "stormsword": "Left: swing. Lightning follows, now and then", "steelhammer": "Left: break a boulder in one hit", "steelrake": "Left: gather everything in a wide circle", "woodspan": "Stand where it starts and point at where it ends. Left: build", "steelspan": "Stand where it starts and point at where it ends. Left: build", "rod": "Left: cast at open water", "brightrod": "Left: cast at open water. Fish cannot leave it alone", "rake": "Left: gather everything around the spot. Garden beds too", "rainrake": "Left: gather, and water garden beds", "fairyrake": "Left: gather twice as much", "hammer": "Left: break stone fast, or hit something", "stormhammer": "Left: hit it, and the sky hits it too", "quakehammer": "Left: break every stone around the spot", "wrench": "Left: turn furniture a little", "moonwrench": "Left: furniture comes back to you from afar", "sketchbook": "Left: draw the beast in front of you, or open the book"}
+const HOW := {"stable": "Left: build it here. Wheel: turn", "broom": "Left: get on. Right: change how it looks", "inkmap": "Left: open it, or press M", "mapscrap": "Left: lay three of them together", "treasuremap": "Left: look at it", "fence": "Hold left and drag. Let go to finish", "stonefence": "Hold left and drag. Let go to finish", "pathstone": "Hold left and drag. Let go to finish", "lightstring": "Hold left at one end, let go at the other", "fencegate": "Left: on a fence, or on the ground", "hanglamp": "Left: on a ceiling, wall, branch or the ground", "ivycutting": "Left: plant it against a wall outside", "leafpaper": "Left: put it up. Right: peel it off", "starpaper": "Left: put it up. Right: peel it off", "stripepaper": "Left: put it up. Right: peel it off", "checkfloor": "Left: lay it. Right: peel it off", "swirlfloor": "Left: lay it. Right: peel it off", "herringfloor": "Left: lay it. Right: peel it off", "roseglass": "Left: on a window. Right: take it out", "moonglass": "Left: on a window. Right: take it out", "sunglass": "Left: on a window. Right: take it out", "tyranthorn": "Left: swing. Jump and swing for a ring of fire", "bow": "Hold left to draw, let go to shoot. Right: another arrow", "fairybow": "Hold left to draw, let go. Most arrows cost nothing", "spear": "Hold left, let go to throw. Walk over it to get it back", "homespear": "Hold left, let go to throw. It comes back to you", "sharkspear": "Hold left, let go to throw. Three teeth", "glider": "Hold it and jump from somewhere high", "greedhammer": "Left: breaks stone, and gets three times as much", "vinerake": "Left: gather. Half of it grows straight back", "camera": "Right: look through it. Left: take a picture. P: album", "frame": "Left: hang your photograph on a wall. P: pick another", "steelsword": "Left: swing. Hits everything in front of you", "embersword": "Left: swing. What you hit goes on burning", "frostsword": "Left: swing. What you hit freezes for a moment", "stormsword": "Left: swing. Lightning follows, now and then", "steelhammer": "Left: break a boulder in one hit", "steelrake": "Left: gather everything in a wide circle", "woodspan": "Stand where it starts and point at where it ends. Left: build", "steelspan": "Stand where it starts and point at where it ends. Left: build", "rod": "Left: cast at open water", "brightrod": "Left: cast at open water. Fish cannot leave it alone", "rake": "Left: gather everything around the spot. Garden beds too", "rainrake": "Left: gather, and water garden beds", "fairyrake": "Left: gather twice as much", "hammer": "Left: break stone fast, or hit something", "stormhammer": "Left: hit it, and the sky hits it too", "quakehammer": "Left: break every stone around the spot", "wrench": "Left: turn furniture a little", "moonwrench": "Left: furniture comes back to you from afar", "sketchbook": "Left: draw the beast in front of you, or open the book"}
 const FEEL := {"poison": "s_sporecloud", "clean": "s_clean", "party": "s_party", "backfire": "s_backfire", "decoy": "s_decoy", "runes": "s_runeflare", "eclipse": "s_eclipse", "swift": "s_gust", "float": "s_moonstep", "owl": "s_glow", "shade": "s_ink", "gills": "s_gills", "mend": "s_mend", "strong": "s_ember", "hard": "s_shell", "fin": "s_rush", "quick": "s_turnsun", "shine": "s_flare", "thorns": "s_thorns", "stride": "s_stride", "wing": "s_wing", "wind": "s_wind"}
 func feelings(H: float) -> void: # what is on you, and for how long
 	var l := []
@@ -446,7 +447,9 @@ func wrap_text(t: String, wide: float, px: int) -> Array:
 		if font.get_string_size(next, 0, -1, px).x > wide and out[-1] != "": out.append(w)
 		else: out[-1] = next
 	return out
-func wheel(m: Vector2, by: int) -> void: roll[1 if main.mode in ["store", "cauldron"] and m.x > size.x / 2 else 0] += by
+func wheel(m: Vector2, by: int) -> void:
+	if main.mode == "notes": main.notes.flip(by); return
+	roll[1 if main.mode in ["store", "cauldron"] and m.x > size.x / 2 else 0] += by
 
 func search(b: Rect2) -> void:
 	box_(b, Color(0.01, 0.02, 0.08, 0.75), Color(1, 0.92, 0.55) if typing else Color(0.5, 0.62, 0.95, 0.6), int(b.size.y / 2)); hots.append(["hunt", b, 0])
@@ -454,7 +457,7 @@ func search(b: Rect2) -> void:
 
 func note_tools(W: float, H: float) -> void:
 	var b: Rect2 = main.notes.book()
-	pages.ribbon(W)
+	pages.ribbon(W); search(Rect2(b.position.x - 128, b.position.y + 24, 140, 36))
 	var x := minf(b.end.x + 48, W - 46)
 	pane(Rect2(x - 44, b.position.y + 14, 90, 392), 1, 26)
 	var y := b.position.y + 52
@@ -463,7 +466,7 @@ func note_tools(W: float, H: float) -> void:
 	y += 2
 	for i in 4:
 		glass("ink_%d" % i, Vector2(x, y), 14, ["dark", "red", "blue", "green"][i], "", "", main.notes.ink == i); y += 33
-	glass("prev", Vector2(b.position.x - 34, b.get_center().y), 25, "teal", "s_left"); glass("next", Vector2(b.end.x + 34 if b.end.x + 34 < W - 26 else W - 30, b.end.y - 150), 25, "teal", "s_right")
+	glass("prev", Vector2(b.position.x - 34, b.end.y - 60), 25, "teal", "s_left"); glass("next", Vector2(b.end.x + 34 if b.end.x + 34 < W - 26 else W - 30, b.end.y - 150), 25, "teal", "s_right")
 	press_("close", Rect2(x - 40, b.end.y - 76, 80, 40), true, "p_green"); text("Done", Vector2(x, b.end.y - 56), 16)
 	if hover_say != "":
 		var w := font.get_string_size(hover_say, 0, -1, 15).x + 36
@@ -498,6 +501,7 @@ func assign(i: int) -> void:
 	main.slots[i] = what; Kit.sfx("click")
 func right(m: Vector2) -> void:
 	if main.mode == "paint": main.painting.suck(m); return
+	if main.mode == "map": main.inkmap.right(m); return
 	var id := find(m)
 	if id.begins_with("slot") and main.mode in ["panel", "spells"]: main.slots[int(id.right(1))] = ""; Kit.sfx("click")
 	elif id.begins_with("put_"): main.stow(id.trim_prefix("put_"), 1, true)

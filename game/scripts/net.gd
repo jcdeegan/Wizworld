@@ -4,12 +4,12 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 5 # raise this whenever a message or the world changes shape
+const PROTO := 6 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
 const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-const OWN := ["hp", "bag", "slots", "sel", "found", "home", "tips", "pos", "yaw", "notes", "known", "deeds", "mixes", "home_on", "tried", "stolen", "hobby", "photo", "craft", "look", "robe", "seen"] # what is yours, not the world's
+const OWN := ["hp", "bag", "slots", "sel", "found", "home", "tips", "pos", "yaw", "notes", "known", "deeds", "mixes", "home_on", "tried", "stolen", "hobby", "photo", "craft", "look", "robe", "seen", "map"] # what is yours, not the world's
 const LOUD := ["cast", "ember", "thunder", "shatter", "quill", "zap", "splash", "mold", "whack", "fall", "door", "wall", "teleport", "flush", "rain", "shriek", "laugh", "roar", "growl", "squeal", "squawk", "twinkle", "squelch", "spew", "squirt", "puff", "teen", "wheeze", "creak", "crackle", "clack", "squeak", "chime", "bubble"]
 const DUEL := 0.5 # how much of a spell's strength another wizard feels. SUGGESTED
 var main: Node
@@ -351,7 +351,7 @@ func arrive(w: Dictionary) -> void:
 	var mine: Dictionary = w.mine
 	var new_here: bool = mine.is_empty()
 	var beside: Vector3 = w.host[2] + Vector3(1.4, 0.3, 0.8)
-	var s := {"hp": 100.0, "bag": {}, "slots": ["", "", "", "", "", "", "", "", ""], "sel": -1, "found": [], "home": Vector3.INF, "tips": {}, "pos": beside, "yaw": 0.0, "notes": {}, "known": {}, "deeds": {}, "mixes": {}}
+	var s := {"hp": 100.0, "bag": {}, "slots": ["", "", "", "", "", "", "", "", ""], "sel": -1, "found": [], "home": Vector3.INF, "tips": {}, "pos": beside, "yaw": 0.0, "notes": {}, "known": {}, "deeds": {}, "mixes": {}, "map": {}}
 	s.merge(mine, true); s.merge(w, true)
 	if new_here: # you look the way you do at home
 		var f: String = main.newest()
@@ -571,7 +571,7 @@ func tell_me() -> void:
 	var p: Player = main.player
 	var a: Arts = main.arts
 	var gone_: bool = main.mode == "dead"
-	var fl := int(p.duck) | int(p.wet) << 1 | int(gone_) << 2 | int(main.mode != "play" and not gone_) << 3 | int(fight) << 4 | int(rest) << 5 | int(a.guard > 0 or a.feel("backfire")) << 6 | int(a.feel("decoy")) << 7 | int(a.feel("wing") or p.gliding()) << 8 | int(main.magic.orbs.any(func(o): return not o.stay)) << 9 | int(p.is_on_floor()) << 10 | int(root > 0) << 11
+	var fl := int(main.broom.riding) << 12 | int(p.duck) | int(p.wet) << 1 | int(gone_) << 2 | int(main.mode != "play" and not gone_) << 3 | int(fight) << 4 | int(rest) << 5 | int(a.guard > 0 or a.feel("backfire")) << 6 | int(a.feel("decoy")) << 7 | int(a.feel("wing") or p.gliding()) << 8 | int(main.magic.orbs.any(func(o): return not o.stay)) << 9 | int(p.is_on_floor()) << 10 | int(root > 0) << 11
 	var held := []
 	if main.magic.held: held = [key_of(main.magic.held), main.magic.held.n.global_position, main.magic.held.n.rotation.y]
 	for b in main.magic.bolts: if b.has("prop"): held = [key_of(b.prop), b.n.global_position, b.n.rotation.y]

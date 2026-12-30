@@ -1,6 +1,7 @@
 // The PS1 look: corners jump to whole pixels, textures swim a little, light is per corner. Lamps are per pixel so big walls catch them.
 global uniform vec4 fog_color : source_color;
 global uniform vec2 fog_range;
+global uniform vec4 mist; // how high it reaches, how thick, how soft its top is, and time
 global uniform vec3 sun_dir;
 global uniform vec4 sun_color : source_color;
 global uniform vec4 sky_light : source_color;
@@ -27,4 +28,11 @@ vec3 lamp(vec4 l, vec3 c, vec3 wp, vec3 n) {
 vec3 lamps(vec3 wp, vec3 n) {
 	return lamp(lamp0, lampc0, wp, n) + lamp(lamp1, lampc1, wp, n) + lamp(lamp2, lampc2, wp, n) + lamp(lamp3, lampc3, wp, n) + lamp(lamp4, lampc4, wp, n) + lamp(lamp5, lampc5, wp, n);
 }
-vec3 fogged(vec3 c, float d) { return mix(c, fog_color.rgb, smoothstep(fog_range.x, fog_range.y, d)); }
+vec3 fogged(vec3 c, float d) {
+	if (mist.y > 0.001) { // morning fog lies low, and its top rolls like slow water
+		float top = mist.x + sin(v_wp.x * 0.061 + mist.w * 0.13) * 1.1 + sin(v_wp.z * 0.083 - mist.w * 0.17 + v_wp.x * 0.02) * 0.9;
+		float m = clamp((top - v_wp.y) / mist.z, 0.0, 1.0) * smoothstep(1.5, 34.0, d) * mist.y;
+		c = mix(c, mix(fog_color.rgb, vec3(0.93, 0.95, 0.98) * clamp(dot(sky_light.rgb, vec3(0.5)) + 0.25, 0.25, 1.0), 0.55), m * 0.94);
+	}
+	return mix(c, fog_color.rgb, smoothstep(fog_range.x, fog_range.y, d));
+}

@@ -25,7 +25,7 @@ static func roll(keep: Dictionary) -> Dictionary:
 	if randf() < 0.55: l.beard = 0
 	if randf() < 0.6: l.glasses = 0
 	l.skin = SKIN[randi() % (7 if randf() < 0.8 else 12)]; l.hairc = HAIR.pick_random(); l.iris = EYE.pick_random(); l.robe = CLOTH.pick_random(); l.trim = CLOTH.pick_random(); l.hatc = l.robe if randf() < 0.6 else CLOTH.pick_random()
-	l.name = keep.name; l.staff = keep.staff
+	l.name = keep.name; l.staff = keep.staff; if keep.has("broom"): l.broom = keep.broom
 	return l
 
 func put(g: Geo, tint: String, opts := {}) -> void:

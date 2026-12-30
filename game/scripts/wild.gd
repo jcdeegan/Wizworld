@@ -47,6 +47,7 @@ var door_t := 0.0
 var shown: MeshInstance3D
 # elks
 var rise := 0.0
+var fresh := 0.0 # slept well in a stable
 var aloft := false
 
 func shapes() -> void: Looks.dress(self)
@@ -96,7 +97,7 @@ func strike(n: float, force: float, up := 3.0) -> void:
 # ---------- being hit ----------
 func shove(w: Vector3) -> void: push = w * {"elk": 0.3, "troll": 0.15, "yeti": 0.35, "wiztrap": 0.0, "shark": 0.4, "squid": 0.3}.get(kind, 1.0)
 func hurt(n: float) -> void:
-	if not alive or tame: return
+	if not alive or tame or stall != Vector3.INF: return
 	main.net.take_over(self)
 	if kind == "crab" and hide_ > 0: n *= 0.3; Kit.sfx("clack", 0, 0.8, position, main.player.position)
 	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0)
@@ -123,7 +124,7 @@ func fall() -> void:
 func _process(dt: float) -> void:
 	if far and main: main.net.puppet(self, dt); return
 	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
-	sight -= dt; stun -= dt; slow -= dt; hide_ -= dt; fright -= dt; wind -= dt; rest -= dt; prank -= dt; door_t -= dt
+	fresh -= dt; sight -= dt; stun -= dt; slow -= dt; hide_ -= dt; fright -= dt; wind -= dt; rest -= dt; prank -= dt; door_t -= dt
 	if alive and main.mount == self: # you have the reins. player.gd moves it
 		t += dt; flash -= dt; gait(dt); return
 	if tame or kept:
@@ -134,7 +135,7 @@ func _process(dt: float) -> void:
 			return
 		if owed > 0: pay()
 	super._process(dt)
-	if alive and grounded() and visible: make_way(dt)
+	if alive and grounded() and visible and stall == Vector3.INF: make_way(dt)
 func make_way(dt: float) -> void: # never stands inside you
 	var p: Player = main.player
 	if absf(p.position.y - position.y) > 2.0 or main.grab.get("by") == self or kind == "wiztrap": return
@@ -147,6 +148,7 @@ func make_way(dt: float) -> void: # never stands inside you
 # ---------- E ----------
 func prompt() -> String:
 	if not alive or main.mount == self: return ""
+	if stall != Vector3.INF: return "Let %s out" % Stable.called(self)
 	if kind == "elk": return "Climb on" if mood == "calm" else ""
 	if kind == "teenster": return "Hold out your hands" if mood == "calm" else ""
 	if not kind in LOVES: return ""
@@ -158,6 +160,7 @@ func prompt() -> String:
 	if main.hand != "" and Kit.ITEMS[main.hand][1] == "eat": return "Offer " + Kit.ITEMS[main.hand][0].to_lower()
 	return "Look at the " + NAMES[kind].to_lower()
 func use() -> void:
+	if stall != Vector3.INF: main.stable.out(self); return
 	if kind == "elk": main.climb_on(self); return
 	if kind == "teenster":
 		pump_t = 0.5; turn_to(main.player.position - position, 1.0)
@@ -254,7 +257,7 @@ func gait(_dt: float) -> void:
 func saddle() -> Vector3: return position + basis * Vector3(0, 1.15 + body.position.y, 0.02)
 func ridden(dt: float, go: Vector2, run: bool, space: bool) -> void: # in step with the player's own physics
 	var p: Player = main.player
-	var speed := (10.5 if run else 6.2) * (1.2 if main.feel("swift") else 1.0) * (0.55 if main.land.y(position.x, position.z) < -0.25 and not aloft else 1.0)
+	var speed := (10.5 if run else 6.2) * (1.2 if main.feel("swift") else 1.0) * (1.18 if fresh > 0 else 1.0) * (0.55 if main.land.y(position.x, position.z) < -0.25 and not aloft else 1.0)
 	var want := (Basis(Vector3.UP, p.yaw) * Vector3(go.x, 0, go.y)) * speed
 	vel.x = lerpf(vel.x, want.x, 1.0 - exp(-dt * (5.0 if not aloft else 1.2))); vel.z = lerpf(vel.z, want.z, 1.0 - exp(-dt * (5.0 if not aloft else 1.2)))
 	var flat := Vector3(vel.x, 0, vel.z) + push * Vector3(1, 0, 1)

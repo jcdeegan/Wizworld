@@ -1,7 +1,7 @@
 class_name Hobby extends Node3D
 # What a wizard does with the time: fishing, flowers and dyes, stars, old hand tools, runes on a sash, and drawing beasts.
 # Every name and sentence in here is SUGGESTED. JC has not looked at them yet.
-const MODES := ["stars", "carve", "sketch", "craft", "album", "camera", "paint", "treasure"] # the last four belong to craft.gd, photo.gd and painting.gd
+const MODES := ["stars", "carve", "sketch", "craft", "album", "camera", "paint", "treasure", "map", "broom"] # the last four belong to craft.gd, photo.gd and painting.gd
 var main: Node
 var gear := Node3D.new() # the tool in your hand
 var gear_kind := ""
@@ -63,6 +63,7 @@ func tool_model(k: String) -> Array: # the thing itself, and where its far end i
 			g.tube("white", [Vector3(0.0, 0.0, 0.07), Vector3(0.09, 0.2, 0.09)], [0.004, 0.014], 5, 1, Color(0.9, 0.66, 0.25))
 		"steelsword", "embersword", "frostsword", "stormsword", "tyranthorn", "steelhammer", "steelrake", "bow", "fairybow", "spear", "homespear", "sharkspear", "glider": tip = main.craft.tool(g, k)
 		"camera": tip = main.photo.hold(g)
+		"broom": Broom.model(g, Broom.of(main.look), Broom.in_hand())
 		"frame": Photo.frame_model(g); tip = Vector3(0, 0.36, 0)
 		"woodspan", "steelspan":
 			for i in 4: g.box("planks" if k == "woodspan" else "wall_steel", Vector3(0.02 * (i % 2), 0.02 + i * 0.05, -0.1), Vector3(0.42, 0.035, 0.12), Vector3(0, 0.1 * (i % 3 - 1), 0), Color.WHITE)
@@ -113,6 +114,8 @@ func use(k: String) -> void:
 	match k:
 		"rod", "brightrod": fish(); return
 		"sketchbook": draw_beast(); return
+		"inkmap": main.inkmap.open(); return
+		"broom": main.broom.hop(); cool = 0.3; return
 		"bow", "fairybow", "spear", "homespear", "sharkspear":
 			if k in Craft.BOWS and main.craft.ammo() == "": main.say("You have no arrows. The Woodbench makes them"); cool = 0.5; return
 			if main.count(k) < 1: main.say("It is still out there"); cool = 0.5; return
@@ -762,8 +765,12 @@ func draw_mode(h: Hud, W: float, H: float) -> void:
 		"camera": main.photo.draw_bench(h, W, H)
 		"paint": main.painting.draw(h, W, H)
 		"treasure": main.hoard.draw(h, W, H)
+		"map": main.inkmap.draw(h, W, H)
+		"broom": main.broom.draw(h, W, H)
 func press(id: String, m: Vector2) -> bool:
 	if id == "h_close": Kit.sfx("click"); main.play(); return true
+	if main.mode == "map": main.inkmap.press(id, m); return true
+	if main.mode == "broom": main.broom.press(id); return true
 	if main.mode == "craft": main.craft.press(id, m); return true
 	if main.mode in ["album", "camera"]: main.photo.press(id); return true
 	if main.mode == "paint": main.painting.press(id, m); return true
@@ -786,6 +793,7 @@ func press(id: String, m: Vector2) -> bool:
 		from_ = []; drag_ = true
 	return true
 func release(m: Vector2) -> void:
+	if main.mode == "map": main.inkmap.release(m)
 	main.painting.up()
 	main.craft.brush = 0
 	drag_ = false
@@ -795,12 +803,14 @@ func release(m: Vector2) -> void:
 		if s and s != from_: join(from_, s); from_ = []
 func motion(m: Vector2, d: Vector2) -> void:
 	if main.mode == "paint": main.painting.move(m)
+	if main.mode == "map": main.inkmap.motion(d)
 	if main.mode == "craft" and main.craft.brush: main.craft.touch(main.craft.cell_at(m))
 	if main.mode == "carve" and cutting: carve_at(m)
 	if main.mode == "stars" and drag_: pan(d * Vector2(1, 1) * wide / (glass_r(main.hud) * 2))
 func pan(d: Vector2) -> void: aim_ = Vector2(aim_.x + d.x / maxf(cos(deg_to_rad(aim_.y)), 0.25), clampf(aim_.y + d.y, 12, 84))
 func wheel(up: bool) -> void:
 	if main.mode == "paint": main.painting.wheel(up)
+	elif main.mode == "map": main.inkmap.wheel(up)
 	elif main.mode == "stars": wide = clampf(wide * (0.88 if up else 1.14), 34.0 - lens * 7.0 - 8.0, 48.0)
 	elif main.mode == "craft" and main.craft.kind == "woodbench":
 		if main.hud.get_local_mouse_position().x < main.hud.size.x / 2: main.craft.stock += -1 if up else 1
@@ -811,7 +821,7 @@ func wheel(up: bool) -> void:
 func key(k: int) -> void:
 	if main.mode == "album" and main.photo.open_ and k == KEY_ESCAPE: main.photo.open_ = 0; return
 	if main.mode == "paint" and k == KEY_Z: main.painting.back(); return
-	if k in [KEY_ESCAPE, KEY_E, KEY_G, KEY_TAB, KEY_P]: main.play()
+	if k in [KEY_ESCAPE, KEY_E, KEY_G, KEY_TAB, KEY_P] or k == KEY_M and main.mode == "map": main.play()
 	elif main.mode == "craft" and k in [KEY_ENTER, KEY_SPACE]:
 		if main.craft.kind == "woodbench": main.craft.build_it()
 		else: main.craft.make(main.craft.pick)
@@ -822,7 +832,7 @@ func key(k: int) -> void:
 # ---------- over the game ----------
 func draw_play(h: Hud, W: float, H: float) -> void:
 	if main.photo.up: main.photo.draw_finder(h, W, H); return
-	main.craft.draw_play(h, W, H)
+	main.craft.draw_play(h, W, H); main.inkmap.draw_pin(h, W, H)
 	if phase == "reel":
 		var c := Vector2(W / 2, H * 0.66)
 		var hard := strain > 0.7
@@ -859,7 +869,7 @@ func _process(dt: float) -> void:
 	now += dt; tick -= dt; cool = maxf(cool - dt, 0); done_t -= dt
 	if done_t <= 0 and cut.size() == RUNES[carving][1].size(): cut.clear()
 	if main.mode == "play":
-		hold_gear(main.hand if main.hand != "" and Kit.ITEMS[main.hand][1] == "tool" and not main.building and main.mount == null else "")
+		hold_gear(main.hand if main.hand != "" and Kit.ITEMS[main.hand][1] == "tool" and not main.building and main.mount == null and not (main.broom.riding and main.hand == "broom") else "")
 		gear.position = main.player.staff.position; gear.rotation = main.player.staff.rotation + Vector3(-0.1, 0, 0)
 		hands(dt)
 	elif main.mode == "wizard": hold_gear("")

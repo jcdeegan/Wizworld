@@ -424,7 +424,7 @@ func worlds(W: float, H: float) -> void: # eight places on a shelf, with whoever
 	h.btn("w_back", Rect2(r.position.x + 24, r.end.y - 56, 170, 42), "Back", 18, "p_dark")
 	if main.free_slot() >= 0: h.btn("new", Rect2(r.end.x - 214, r.end.y - 56, 190, 42), "New world", 18, "p_green")
 	else: h.text("All eight are in use. Throw one away first", Vector2(r.end.x - 200, r.end.y - 34), 15, Color(1, 0.8, 0.6))
-const KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump, swim up"], ["X", "Sit low"], ["E", "Use what you look at"], ["1 to 9", "Your bar"], ["F", "Hold: pick a spell"], ["Tab", "Satchel"], ["V", "Spells"], ["B", "Build"], ["N", "Field notes"], ["C", "Wizard and staff"], ["G", "Carve runes"], ["P", "Photo album"], ["Q", "Empty your hands"], ["Z", "Undo a wall"]]
+const KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump, swim up"], ["X", "Sit low"], ["E", "Use what you look at"], ["1 to 9", "Your bar"], ["F", "Hold: pick a spell"], ["Tab", "Satchel"], ["V", "Spells"], ["B", "Build"], ["N", "Field notes"], ["M", "Your map"], ["C", "Wizard and staff"], ["G", "Carve runes"], ["P", "Photo album"], ["Q", "Empty your hands"], ["Z", "Undo a wall"]]
 func menu(W: float, H: float) -> void:
 	h.veil(Color(0.02, 0.02, 0.09, 0.6)); ribbon(W)
 	var a := Rect2(W / 2 - 540, 92, 480, H - 240)
@@ -443,5 +443,5 @@ func menu(W: float, H: float) -> void:
 	h.btn("n_open", Rect2(a.position + Vector2(30, a.size.y - 184), Vector2(420, 48)), "Play together" if not main.net.on else "Friends", 19, "capsule_hot"); h.btn("to_title", Rect2(a.position + Vector2(30, a.size.y - 126), Vector2(420, 48)), "Save and change world", 19); h.btn("leave", Rect2(a.position + Vector2(30, a.size.y - 68), Vector2(420, 48)), "Save and quit", 19, "p_red")
 	h.text("Keys", b.position + Vector2(26, 36), 27, TITLE, false)
 	for i in KEYS.size():
-		var p := b.position + Vector2(24 + (i / 8) * 280, 82 + (i % 8) * (b.size.y - 104) / 8.0)
+		var p := b.position + Vector2(24 + (i / 9) * 280, 80 + (i % 9) * (b.size.y - 100) / 9.0)
 		var w := h.keycap(KEYS[i][0], p + Vector2(38, 0), 13); h.text(KEYS[i][1], p + Vector2(maxf(88, 48 + w / 2), 0), 15, SOFT, false)

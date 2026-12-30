@@ -55,6 +55,10 @@ sun_color={
 "type": "color",
 "value": Color(1, 0.9, 0.75, 1)
 }
+mist={
+"type": "vec4",
+"value": Vector4(0, 0, 4, 0)
+}
 sky_light={
 "type": "color",
 "value": Color(0.6, 0.65, 0.7, 1)

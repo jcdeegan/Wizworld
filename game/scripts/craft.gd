@@ -22,7 +22,7 @@ const MORE := { # what comes out, how many, what goes in
 	"stonecutter": [["pathstone", 8, {"stone": 2}], ["stonefence", 4, {"stone": 5}], ["checkfloor", 4, {"stone": 2, "ash": 1}], ["swirlfloor", 4, {"stone": 2, "clay": 1}]],
 	"hobbytable": [["hanglamp", 1, {"torch": 1, "stone": 1, "rope": 1}], ["lightstring", 3, {"rope": 2, "glowcap": 2}], ["ivycutting", 2, {"fiber": 3, "berry": 1}], ["herringfloor", 4, {"wood": 3}],
 		["leafpaper", 4, {"fiber": 3, "greendye": 1}], ["starpaper", 4, {"fiber": 3, "bluedye": 1}], ["stripepaper", 4, {"fiber": 3, "reddye": 1}],
-		["roseglass", 1, {"jar": 1, "redflower": 1, "blueflower": 1}], ["moonglass", 1, {"jar": 1, "moonbell": 1}], ["sunglass", 1, {"jar": 1, "yellowflower": 2}]]}
+		["roseglass", 1, {"jar": 1, "redflower": 1, "blueflower": 1}], ["moonglass", 1, {"jar": 1, "moonbell": 1}], ["sunglass", 1, {"jar": 1, "yellowflower": 2}], ["inkmap", 1, {"fiber": 4, "berry": 3}], ["broom", 1, {"wood": 4, "fiber": 6, "rope": 1, "crystal": 1}]]}
 const SPANS := {"woodspan": 8.0, "steelspan": 40.0} # how far each can reach
 const MODELS := ["woodbench", "stonecutter", "hobbytable", "camerabench", "forge", "swordrack", "steellamp", "steelgate", "steelchair", "bookshelf", "birdhouse", "wardrobe", "grandbed", "longtable", "throne"]
 const SWORDS := {"steelsword": 26.0, "embersword": 32.0, "frostsword": 24.0, "stormsword": 26.0, "tyranthorn": 40.0}
@@ -55,7 +55,7 @@ const LETTERS := {"w": "wood", "r": "rope", "f": "fiber", "s": "stone", "t": "st
 const PLANS := [ # what, how many, and how it lies in the grid
 	["frame", 4, ["ww", "ww"]], ["arrow", 4, ["s", "w", "f"]], ["arrow", 8, ["s", "w", "q"]], ["bow", 1, ["wr ", "w r", "wr "]], ["spear", 1, ["  s", " w ", "w  "]], ["woodspan", 4, ["r r", "www", "r r"]], ["swordrack", 1, ["w w", "www", "w w"]],
 	["bookshelf", 1, ["www", "fff", "www"]], ["birdhouse", 1, [" w ", "wfw", "www"]], ["wardrobe", 1, ["wwww", "w  w", "w  w", "wwww"]], ["grandbed", 1, ["wrrw", "wuuw", "wuuw", "wwww"]],
-	["longtable", 1, ["wwwww", "w w w", "w   w"]], ["throne", 1, ["w c w", "ww ww", "wuuuw", "wwwww", "w   w"]], ["fence", 6, ["w w", "www"]], ["fencegate", 1, ["www", "www"]], ["glider", 1, ["  w  ", " www ", "wfwfw", "f r f", "  w  "]]]
+	["longtable", 1, ["wwwww", "w w w", "w   w"]], ["throne", 1, ["w c w", "ww ww", "wuuuw", "wwwww", "w   w"]], ["fence", 6, ["w w", "www"]], ["stable", 1, ["wwwww", "wrwrw", "wfffw"]], ["fencegate", 1, ["www", "www"]], ["glider", 1, ["  w  ", " www ", "wfwfw", "f r f", "  w  "]]]
 const GROW := {3: {"wood": 12, "rope": 2}, 4: {"wood": 24, "rope": 4, "trolltooth": 1}, 5: {"wood": 30, "steel": 4}}
 var side := 2 # how many squares across
 var cells := []
@@ -116,9 +116,8 @@ func build_it(times := 1) -> bool:
 		var d := needs([cells])
 		if not d.keys().all(func(k): return main.count(k) >= d[k]): break
 		for k in d: main.give(k, -d[k], false)
-		main.give(r[0], r[1], false); n += 1
+		main.give(r[0], r[1], false); n += 1; wrote(r[0], d)
 		if r[2] >= 0 and not main.found.has(r[2]):
-			if main.found.size() > 0 and main.found.size() % Notes.PER == 0: main.notes.make_room(main.found.size() / Notes.PER)
 			main.found.append(r[2])
 	for i in 25: # you cannot lay out what you no longer have
 		if cells[i] != "" and laid(cells[i]) > main.count(cells[i]): cells[i] = ""
@@ -126,6 +125,7 @@ func build_it(times := 1) -> bool:
 	Kit.sfx("saw", -2)
 	if is_instance_valid(at_.get("node")): main.magic.burst(at_.node.global_position + Vector3(0, 1.1, 0), Color(0.9, 0.75, 0.5), 14, 3)
 	return true
+func wrote(k: String, d: Dictionary) -> void: main.notes.learn("made:" + k, "%s, at the %s" % [", ".join(d.keys().map(func(q): return "%d %s" % [d[q], str(Kit.ITEMS[q][0]).to_lower()])), str(STATIONS[kind][0]).to_lower()]) # into the field notes
 func grow_grid() -> void:
 	var d: Dictionary = GROW[side + 1]
 	if not d.keys().all(func(k): return main.count(k) >= d[k]): Kit.sfx("nope", -6); return
@@ -244,10 +244,10 @@ func make(i: int, times := 1) -> bool:
 	while n < times and can(r):
 		for k in r[2]: main.give(k, -r[2][k], false)
 		main.give(r[0], r[1], false); n += 1
+	wrote(r[0], r[2])
 	Kit.sfx({"woodbench": "saw", "stonecutter": "carve", "forge": "clang", "hobbytable": "scribble", "camerabench": "shutter"}[kind], -2)
 	if is_instance_valid(at_.get("node")): main.magic.burst(at_.node.global_position + Vector3(0, 1.1, 0), Color(1, 0.7, 0.3) if kind == "forge" else Color(0.9, 0.8, 0.6), 14, 3)
 	if r[3] >= 0 and not main.found.has(r[3]):
-		if main.found.size() > 0 and main.found.size() % Notes.PER == 0: main.notes.make_room(main.found.size() / Notes.PER)
 		main.found.append(r[3])
 	if r[0] == "steel": main.tip("steel", "Steel. Walls and roofs can be made of it too")
 	if r[0] == "camera": main.tip("camera", "Hold it. Right click looks through it, left click takes the picture. P opens the album")
@@ -298,7 +298,7 @@ func draw(h: Hud, W: float, H: float) -> void:
 		h.meter(Rect2(x + 214, y - 7, 140, 14), float(main.count(k)) / r[2][k], Pages.GOOD if ok else Pages.BAD); h.text("%d of %d" % [mini(main.count(k), 999), r[2][k]], Vector2(x + 366, y), 16, Pages.GOOD if ok else Pages.BAD, false); y += 44
 	h.btn("h_do_1", Rect2(x - 2, b.end.y - 72, 254, 54), "Make" + (" %d" % r[1] if r[1] > 1 else ""), 23, "p_green" if can(r) else "p_dark"); h.btn("h_do_5", Rect2(x + 262, b.end.y - 72, 186, 54), "Make five" if r[1] == 1 else "Five times", 18, "capsule_hot" if can(r, 2) else "p_dark")
 	h.glass("h_close", b.position + Vector2(474, 14), 21, "red", "s_remove", "Done (E)")
-const ABOUT := {"mapscrap": "Somebody tore it up. Three pieces make a map", "treasuremap": "There is a cross on it. Go there and dig", "fence": "Hold and drag. It follows the ground, up and down", "stonefence": "Hold and drag. Low, heavy and there for good", "fencegate": "Click a fence and it opens up to make room", "pathstone": "Hold and drag along the ground. You walk faster on it", "hanglamp": "Hangs from a ceiling, a wall or a branch. On the ground it gets a post", "lightstring": "Hold where it begins, let go where it ends", "ivycutting": "Plant it against the outside of a wall. It climbs by itself",
+const ABOUT := {"stable": "Three stalls. Nothing can hurt a beast in there", "broom": "It flies. Right click makes it look the way you like", "inkmap": "Draws itself as you walk. Press M", "mapscrap": "Somebody tore it up. Three pieces make a map", "treasuremap": "There is a cross on it. Go there and dig", "fence": "Hold and drag. It follows the ground, up and down", "stonefence": "Hold and drag. Low, heavy and there for good", "fencegate": "Click a fence and it opens up to make room", "pathstone": "Hold and drag along the ground. You walk faster on it", "hanglamp": "Hangs from a ceiling, a wall or a branch. On the ground it gets a post", "lightstring": "Hold where it begins, let go where it ends", "ivycutting": "Plant it against the outside of a wall. It climbs by itself",
 	"checkfloor": "Goes on any floor you built. Right click peels it off", "swirlfloor": "Goes on any floor you built. Right click peels it off", "herringfloor": "Goes on any floor you built. Right click peels it off", "leafpaper": "One side of one wall. Right click peels it off", "starpaper": "One side of one wall. Right click peels it off", "stripepaper": "One side of one wall. Right click peels it off",
 	"roseglass": "Goes in a window. Watch the floor when the sun comes round", "moonglass": "Goes in a window. Watch the floor when the sun comes round", "sunglass": "Goes in a window. Watch the floor when the sun comes round", "woodspan": "A bridge, a piece at a time. Stand on one side and point at the other. Up to 8 steps across", "steelspan": "Steel bridge. It reaches up to 40 steps across", "steel": "Break boulders with a hammer to find ironstone. Cold places have the most",
 	"steelsword": "Hits everything in front of you. The cauldron can put more into it", "steelhammer": "Breaks a boulder in one hit, and finds more ironstone", "steelrake": "Twice as wide as a wooden one", "charcoal": "Burns hot enough for steel",
@@ -601,7 +601,7 @@ func settle(p: Vector3) -> void: # after something was taken away: whatever stoo
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	for t in main.build.things.duplicate():
-		if not is_instance_valid(t.node) or t.has("on") or t.has("span") or Yard.line(t) or t.kind == "hanglamp" or t.node.global_position.distance_to(p) > 24.0: continue
+		if not is_instance_valid(t.node) or t.has("on") or t.has("span") or Yard.line(t) or t.kind in ["hanglamp", "stable"] or t.node.global_position.distance_to(p) > 24.0: continue
 		var q: Vector3 = t.node.global_position
 		if t.kind == "frame": continue # photo.gd looks after those
 		if main.ray(q + Vector3(0, 0.12, 0), q - Vector3(0, 0.3, 0), 1 | 4): continue

@@ -323,3 +323,8 @@ JC picked: abandoned towns, pubs, mills and graveyards, buried treasure from tor
 - The fire in the pub never went out, some street lamps are still lit, and there are candles in the graveyard. Nobody knows why.
 - Notices and gravestones are in letters nobody can read.
 - Three map pieces make a map. A lighthouse needs one torch and one crystal.
+
+## Notes, map, broom, stables, beast reactions and fog (built December 29, 2026, not reviewed by JC)
+- JC: "forget trophy wall for now and do 2 and 3". Pick 92 is set aside, not scrapped.
+- SUGGESTED, all of it: the chapters of the notes, the eight map marks, that M opens the map, the broom's parts, colours, speed and height, three stalls, the rested elk, who fights and who plays, that nobody is really hurt, and which lands have fog.
+- OPEN: Thig stables. Thigs cannot be tamed yet. OPEN: JC's own name for the Sporetail.

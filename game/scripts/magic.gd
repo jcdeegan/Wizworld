@@ -173,7 +173,7 @@ func pick_up(hit: Dictionary) -> void:
 		var d: Dictionary = o.get_meta("prop")
 		if not d.k in Flora.STONY and rank("lift") < 3: main.say("Trees are too heavy until Lift reaches rank 3"); return
 		held = {"kind": "prop", "d": d, "n": d.node, "fire": false}; d.busy = true
-	elif o and o.has_meta("thing") and Yard.line(o.get_meta("thing")): main.say("It is fixed to the ground. Take it down instead"); return
+	elif o and o.has_meta("thing") and (Yard.line(o.get_meta("thing")) or o.get_meta("thing").kind == "stable"): main.say("It is fixed to the ground. Take it down instead"); return
 	elif o and o.has_meta("thing"): held = {"kind": "thing", "d": o.get_meta("thing"), "n": o, "fire": false}
 	else: main.say("Aim at a boulder or something you placed"); return
 	held.layer = held.n.collision_layer; held.n.collision_layer = 0; held.p = held.n.global_position

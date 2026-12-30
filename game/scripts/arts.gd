@@ -95,7 +95,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 	var c: Camera3D = pl.cam
 	var d := -c.global_basis.z
 	var pw: int = main.magic.power(id)
-	if id in MOVERS and (main.mount or main.sites.riding != Sites.NONE or pl.climb): main.say("Not while you are holding on to something"); return false
+	if id in MOVERS and (main.mount or main.broom.riding or main.sites.riding != Sites.NONE or pl.climb): main.say("Not while you are holding on to something"); return false
 	if id in ["storm", "flush", "starfall"]: # beasts are not solid, so what you point at counts, not the hill behind it
 		var who: Node3D = main.struck(26.0)
 		if who: at = who.global_position; hit = {}
@@ -386,7 +386,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 		"switch":
 			var who: Node3D = main.struck(22.0)
 			if not who or who is Demon: main.say("Point at a beast or a wizard"); return false
-			if main.mount or main.sites.riding != Sites.NONE or main.grab: main.say("Not while you are holding on to something"); return false
+			if main.mount or main.broom.riding or main.sites.riding != Sites.NONE or main.grab: main.say("Not while you are holding on to something"); return false
 			var there: Vector3 = who.global_position
 			if not room(there + Vector3(0, 0.1, 0)) or there.y < main.land.y(there.x, there.z) - 0.2: main.say("You would not fit there"); return false
 			if who is Friend: main.net.tell(["swap", pl.position], true, who.id)

@@ -89,7 +89,7 @@ JC and Nate each have their own Claude. **Read updates/README.md before changing
 - GUI (December 27, 2026): hud.gd draws what you see while playing and has the building blocks (pane, hole, veil, box_, tile, btn, pill, meter, keycap, hints, scroll). pages.gd draws the pages and the tabs. show.gd makes 3D views, small stills and the acted spell scenes. panel.gdshader draws all glass panels behind everything else, 16 at most. tools/gui.py paints buttons and cards: run it after textures.py. Things on show stand at y 4200, where solid.gdshader lights them like a studio. Do not read v_wp in corner_light: it runs before v_wp is set and breaks the ground. JC wants it to feel like Spore, with a little RuneScape and Wizard101, and everything obvious.
 
 ## Playing together (December 27, 2026)
-- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 5) whenever a message or the world changes shape.
+- net.gd is all of it, friend.gd is the other wizard, together.gd the screens. Alone, Net.on is false and none of it runs. ENet packets, no Godot RPC: `net.tell([kind, ...])` sends, `got()` receives. Raise Net.PROTO (now 6) whenever a message or the world changes shape.
 - Pieces and things are compared five times a second (scan) and only changes are sent, so building code does not have to announce anything. A new field on a thing must be added to Build.pack_thing AND Net.thing_hash. Plants, land, drops and deaths are told by small hooks (nature.told, land.told, new_drop, dead).
 - net.quiet is true while something from somebody else is put in: hooks must stay silent then.
 - Each beast is run by one computer (far = false there). Before you change a beast in any way, call main.net.take_over(beast). Everything the others must know about it goes in Beast.facts() and learn_facts(). Same idea for the Demon (take_demon).
@@ -124,3 +124,10 @@ Vertices snap to screen dots, so two surfaces less than a few centimetres apart 
 - Anything that hangs or stands high needs `t.up = true`, or shaping the land nearby puts it on the ground.
 - Anything on legs must go through Beast.walk, or call main.yard.fenced() itself, or fences will not stop it.
 - Tests: tools/test.sh folder yard1 yard2 yard3 yard4 yard5.
+
+## Notes, map, broom, stables, kin, fog (December 29, 2026)
+- notes.gd, inkmap.gd, broom.gd, stable.gd, kin.gd. What each does is in updates/2026-12-29-jc-notes-map-broom-stables.md.
+- Anything that asks `main.mount` should ask `main.broom.riding` too.
+- Anything that moves or hurts beasts must leave those with `stall != Vector3.INF` alone.
+- A shader that calls fogged() must set v_wp, or it will not link.
+- Tests: tools/test.sh folder way1 to way7, and duo7 with duo8 together. nests1, yard1 and the duos can fail when the computer is very busy: run them again on their own first.

@@ -107,7 +107,7 @@ func populate(sd: int, s := {}) -> void:
 	gone = s.get("gone", {}).duplicate()
 	for k in s.get("kept", []):
 		var w: Wild = add(k.kind, k.v, k.home)
-		w.position = k.p; w.id = k.id; w.called = k.name; w.tame = k.tame; w.trust = k.trust; w.stay = k.stay; w.chore = k.chore; w.sack = k.sack.duplicate(); w.kept = true; w.able = k.able; w.goal = k.p; w.owed = k.get("owed", 0.0); w.who = k.get("who", ""); w.carry_look()
+		w.position = k.p; w.id = k.id; w.called = k.name; w.tame = k.tame; w.trust = k.trust; w.stay = k.stay; w.chore = k.chore; w.sack = k.sack.duplicate(); w.kept = true; w.able = k.able; w.goal = k.p; w.owed = k.get("owed", 0.0); w.who = k.get("who", ""); w.stall = k.get("stall", Vector3.INF); w.carry_look()
 	var r := RandomNumberGenerator.new()
 	r.seed = sd + 2500
 	today = main.days
@@ -131,7 +131,7 @@ func populate(sd: int, s := {}) -> void:
 	if s.has("hawks"):
 		for h in s.hawks:
 			var b := add("goohawk", h.v, h.home)
-			b.tame = h.tame; b.trust = h.trust; b.called = h.name; b.stay = h.stay; b.who = h.get("who", ""); b.position = h.p; b.perched = h.p
+			b.tame = h.tame; b.trust = h.trust; b.called = h.name; b.stay = h.stay; b.who = h.get("who", ""); b.stall = h.get("stall", Vector3.INF); b.position = h.p; b.perched = h.p
 	else:
 		for i in 8:
 			var h: Vector3 = pick.call("blueapple", 12.0, 60.0 if i < 3 else 150.0, 14.0)
@@ -149,8 +149,8 @@ func populate(sd: int, s := {}) -> void:
 		var h: Vector3 = at.call(44.0, 72.0)
 		if h != Vector3.INF: var w: Wild = add("teenster", 0, h); w.id = "first,teen"
 func pack() -> Dictionary:
-	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
-		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed, "who": b.who})}
+	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "stall": b.stall, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
+		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed, "who": b.who, "stall": b.stall})}
 
 func startle(p: Vector3, r: float) -> void: # whatever they sat on broke, moved or shook
 	for b in all:

@@ -50,7 +50,9 @@ const ITEMS := { # name, what it does when held
 	"leafpaper": ["Leaf Wallpaper", "paint"], "starpaper": ["Star Wallpaper", "paint"], "stripepaper": ["Striped Wallpaper", "paint"], "checkfloor": ["Checkered Floor", "paint"], "swirlfloor": ["Swirl Floor", "paint"], "herringfloor": ["Woven Wood Floor", "paint"],
 	"roseglass": ["Rose Glass", "paint"], "moonglass": ["Moon Glass", "paint"], "sunglass": ["Sun Glass", "paint"],
 	# old places. SUGGESTED
-	"mapscrap": ["Torn Map Piece", "tool"], "treasuremap": ["Treasure Map", "tool"]}
+	"mapscrap": ["Torn Map Piece", "tool"], "treasuremap": ["Treasure Map", "tool"],
+	# finding your way, 2026-12-28. SUGGESTED
+	"inkmap": ["Ink Map", "tool"], "broom": ["Flying Broom", "tool"], "stable": ["Stable", "place"]}
 const FOOD := { # health, boost, seconds, words
 	"skytonic": [20, "float", 300, "It tastes like a very long view. You weigh next to nothing"],
 	"cactusfruit": [9, "", 0, "Sweet, once you get past the outside"], "cactuswater": [22, "hard", 60, "Cold. Your skin toughens up"], "cactusjam": [26, "swift", 90, "Bright pink. Health, and quicker feet"],

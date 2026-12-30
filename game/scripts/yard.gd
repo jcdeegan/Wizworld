@@ -3,7 +3,7 @@ class_name Yard extends Node3D
 # Fences, paths and lights are things (build.gd) with a "yard" part, which is saved and sent like the rest. Paper, glass and ivy belong to a wall or window.
 # Every name and sentence is SUGGESTED, JC has not looked at them yet.
 const LINES := {"fence": 2.0, "stonefence": 2.0, "pathstone": 1.0, "lightstring": 6.0} # drawn by dragging. How many steps one piece covers
-const SETS := ["fencegate", "hanglamp"] # put down with a click, in their own way
+const SETS := ["fencegate", "hanglamp", "stable"] # put down with a click, in their own way
 const PAPERS := {"leafpaper": "paper_leaf", "starpaper": "paper_star", "stripepaper": "paper_stripe", "checkfloor": "tile_check", "swirlfloor": "tile_swirl", "herringfloor": "tile_herring"}
 const FLOORS := ["checkfloor", "swirlfloor", "herringfloor"]
 const GLASS := {"roseglass": "glass_rose", "moonglass": "glass_moon", "sunglass": "glass_sun"}
@@ -33,6 +33,7 @@ static func model(g: Geo, q: String) -> bool:
 		"fencegate": gate_posts(g); leaf(g, Vector3(-0.62, 0, 0))
 		"pathstone": for i in 5: slab(g, [Vector3(-0.35, 0.03, -0.2), Vector3(0.3, 0.03, -0.3), Vector3(0.05, 0.03, 0.25), Vector3(-0.5, 0.03, 0.4), Vector3(0.6, 0.03, 0.3)][i], 0.27, i * 7 + 3, Callable())
 		"hanglamp": lamp_model(g, Vector3.ZERO)
+		"stable": Stable.model(g)
 		"lightstring": bulbs(g, Vector3(-0.8, 0.9, 0), Vector3(0.8, 0.9, 0), 0.35)
 		_: return false
 	return true
@@ -101,6 +102,7 @@ func use(alt: bool) -> bool: # main asks before anything else. True: it was ours
 	if q == "ivycutting": cutting(); return true
 	if q == "fencegate": put_gate(); return true
 	if q == "hanglamp": put_lamp(); return true
+	if q == "stable": main.stable.put(); return true
 	start(q); return true
 func spot(q: String) -> Dictionary: # where a line may go
 	var h: Dictionary = main.aim(REACH if q != "lightstring" else 14.0, 1 | 4 if q != "lightstring" else 1 | 2 | 4)
@@ -196,6 +198,7 @@ func dress(t: Dictionary) -> void: # after placing, loading or a change in the g
 		for f in t.node.get_children(): if f is MeshInstance3D and f.mesh is QuadMesh: f.visible = not y.get("out", false)
 		return
 	for q in t.node.get_children(): q.queue_free()
+	if t.kind == "stable": main.stable.dress(t); return
 	if t.kind == "fencegate":
 		gate_posts(g); Kit.show_mesh(g.mesh(), t.node); var l := Geo.new(); leaf(l, Vector3.ZERO); t.leaf = Kit.show_mesh(l.mesh(), t.node, Vector3(-0.62, 0, 0))
 		for x in [-0.7, 0.7]: solid(t, Vector3(x, 0.6, 0), Vector3(0.18, 1.3, 0.18), Vector3.ZERO)
@@ -440,6 +443,7 @@ func look_after() -> void: # the ground moved, or what it hung from is gone
 		if not t.has("yard") or t.node.position.distance_to(main.player.position) > 38.0 or main.magic.held and is_same(main.magic.held.d, t): continue
 		if t.kind in ["fence", "stonefence", "pathstone"]:
 			if absf(sum(t.posts) - t.sum) > 0.04: dress(t)
+		elif t.kind == "stable": main.stable.keep_level(t)
 		elif t.kind == "fencegate" and not t.get("up", false):
 			var y := ground(t.p.x, t.p.z); if absf(y - t.p.y) > 0.04 and absf(y - t.p.y) < 3.0: t.p.y = y; t.node.position.y = y
 		elif t.kind in ["hanglamp", "lightstring"]:
@@ -477,12 +481,15 @@ func puffs(dt: float) -> void:
 
 # ---------- E, taking down ----------
 func seek(h: Dictionary) -> Dictionary:
+	if not h and main.stable.barns.any(func(t): return is_instance_valid(t.node) and t.node.global_position.distance_to(main.player.position) < 8.0): h = main.aim(6.4, 1 | 2 | 4); if h and not (h.collider.has_meta("thing") and h.collider.get_meta("thing").kind == "stable"): h = {}
 	if not h or not h.collider.has_meta("thing"): return {}
 	var t: Dictionary = h.collider.get_meta("thing")
+	if t.kind == "stable": return main.stable.seek(t, h.position)
 	if t.kind == "fencegate": return {"what": "yard", "d": t, "say": "Close" if t.yard.open else "Open"}
 	if t.kind == "hearth": return {"what": "yard", "d": t, "say": "Put out the fire" if lit(t) else "Light the fire"}
 	return {}
-func touch(t: Dictionary) -> void:
-	if t.kind == "fencegate": turn_gate(t)
+func touch(t: Dictionary, on := {}) -> void:
+	if t.kind == "stable": main.stable.touch(t, on)
+	elif t.kind == "fencegate": turn_gate(t)
 	elif t.kind == "hearth": turn_hearth(t)
 func worth(t: Dictionary) -> int: return t.yard.get("n", 1)

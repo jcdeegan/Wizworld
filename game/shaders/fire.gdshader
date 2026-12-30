@@ -11,7 +11,7 @@ float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
 void vertex() {
 	vec4 o = MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float s = length(MODEL_MATRIX[1].xyz);
-	vec4 vp = VIEW_MATRIX * o; vp.xy += VERTEX.xy * s; v_far = length(vp.xyz); v_id = dot(o.xz, vec2(3.7, 1.9));
+	vec4 vp = VIEW_MATRIX * o; vp.xy += VERTEX.xy * s; v_far = length(vp.xyz); v_wp = o.xyz + vec3(0.0, VERTEX.y * s, 0.0); v_id = dot(o.xz, vec2(3.7, 1.9));
 	vec4 clip = snap(PROJECTION_MATRIX * vp, VIEWPORT_SIZE); clip.z = mix(clip.z, clip.w, front); POSITION = clip;
 }
 void fragment() {

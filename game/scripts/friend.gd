@@ -29,6 +29,7 @@ var held := []
 var store := ""
 var hand := ""
 var mount := ""
+var broom: Node3D
 var boat := []
 var seat: Beast
 var goal := Vector3.ZERO
@@ -78,7 +79,7 @@ func dress(l: Dictionary, r: PackedByteArray) -> void:
 	look = Wizard.blank(); look.merge(l, true); Staffs.tidy(look.staff); robe = r
 	called = str(look.name).strip_edges().left(18)
 	if called == "": called = "The other wizard"
-	body.wear(look, paint()); tool_of = ""
+	body.wear(look, paint()); tool_of = ""; if is_instance_valid(broom): broom.queue_free()
 func heard(m: Array) -> void: # twenty times a second
 	since = 0.0
 	goal = m[1]; yaw = m[2]; pitch = m[3]; speed = m[4]; hp = m[6]; hand = m[7]; held = m[8]; mount = m[9]; boat = m[10]; store = m[11]
@@ -138,9 +139,13 @@ func _process(dt: float) -> void:
 	if mount != "" and is_instance_valid(seat) and seat.nid == mount: position = seat.saddle() if seat is Wild else position
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-dt * 14.0))
 	var v := Vector2(position.x - was.x, position.z - was.z).length() / maxf(dt, 0.001)
-	var walking := v > 0.6 and mount == "" and not boat and fl & 1024
+	var flying: bool = fl & 4096
+	if flying and not is_instance_valid(broom): var g := Geo.new(); Broom.model(g, Broom.of(look)); broom = Kit.show_mesh(g.mesh(), self, Vector3(0, 0.72, 0))
+	elif not flying and is_instance_valid(broom): broom.queue_free()
+	if flying and is_instance_valid(broom): broom.rotation = Vector3(clampf(pitch * 0.7, -0.6, 0.6), 0, 0); broom.position.y = 0.72 + sin(Time.get_ticks_msec() * 0.0023) * 0.03
+	var walking := not flying and v > 0.6 and mount == "" and not boat and fl & 1024
 	bob = bob + dt * minf(v, 9.0) * 1.75 if walking else lerpf(bob, roundf(bob / PI) * PI, 1.0 - exp(-dt * 6))
-	var low := 1.0 if duck else (0.55 if mount != "" or boat else 0.0)
+	var low := 1.0 if duck else (0.55 if mount != "" or boat or flying else 0.0)
 	var k := 1.0 - exp(-dt * 10.0)
 	body.scale = body.scale.lerp(Vector3(1.0 + low * 0.1, 1.0 - low * 0.32, 1.0 + low * 0.1) * (1.0 + flash * 0.25), k)
 	body.position.y = lerpf(body.position.y, absf(sin(bob)) * 0.07 if walking else (0.0 if mount == "" else 0.1), k)
@@ -156,7 +161,7 @@ func carry() -> void: # what is in their hand instead of the staff
 	tool_of = hand
 	if is_instance_valid(tool_): tool_.queue_free()
 	tool_ = null
-	var has: bool = hand != "" and Kit.ITEMS.has(hand)
+	var has: bool = hand != "" and not (hand == "broom" and fl & 4096) and Kit.ITEMS.has(hand)
 	if is_instance_valid(body.staff): body.staff.visible = not has
 	if not has: return
 	tool_ = Node3D.new(); body.add_child(tool_); tool_.position = body.hand_at + Vector3(0, 0.02, -0.05)

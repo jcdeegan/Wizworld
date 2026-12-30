@@ -88,7 +88,7 @@ func _physics_process(dt: float) -> void:
 	var space: bool = (Input.is_key_pressed(KEY_SPACE) and not main.robot or main.up_key) and main.mode == "play"
 	var held_on: bool = main.sites.riding != Sites.NONE
 	var ctrl: bool = Input.is_key_pressed(KEY_CTRL) and not main.robot and main.mode == "play"
-	if ctrl and not duck and not wet: sit_low(true); set_meta("ctrl", true)
+	if ctrl and not duck and not wet and not main.broom.riding: sit_low(true); set_meta("ctrl", true)
 	elif not ctrl and has_meta("ctrl"):
 		sit_low(false)
 		if not duck: remove_meta("ctrl")
@@ -110,6 +110,8 @@ func _physics_process(dt: float) -> void:
 	if main.grab and is_instance_valid(main.grab.by): position = position.lerp(main.grab.by.hold_at(), 1.0 - exp(-dt * 14)); velocity = Vector3.ZERO; fall = 0; carry(dt); return
 	if main.mount: # sitting down, so your eyes are lower
 		main.mount.ridden(dt, go, run, space); position = main.mount.saddle(); velocity = Vector3.ZERO; wet = false; fall = 0; carry(dt); return
+	if main.broom.riding:
+		main.broom.fly(dt, go, run, space); carry(dt); return
 	if climb: hang(dt, go, space); carry(dt); return
 	main.sites.steer = go if held_on else Vector2.ZERO
 	if held_on: position = main.sites.seat(); velocity = Vector3.ZERO; wet = false; fall = 0; carry(dt); return

@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["old1", "old2", "old3", "old4", "old5", "old6", "old7", "old8", "old9", "flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["old1", "old2", "old3", "old4", "old5", "old6", "old7", "old8", "old9", "way1", "way2", "way3", "way4", "way5", "way6", "way7", "flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -192,8 +192,8 @@ func part_pot() -> void:
 	var before: int = main.count("wood"); main.bag["rope"] = 2; main.toss("rope"); main.toss("wood"); main.brew = 0.02; await wait(0.1); ok("plain work is sent to a station", main.count("wood") == before and main.brew_note.contains("Woodbench")); main.leave_pot()
 	main.hud.fans.clear()
 	# notebook, driven with real mouse events
-	main.notes.pages = {2: {"ink": [[0, PackedVector2Array([Vector2(1, 1), Vector2(9, 9)])]], "text": []}}; main.notes.make_room(1); ok("your own pages move along when discoveries fill up", main.notes.pages.has(4) and not main.notes.pages.has(2)); main.notes.pages = {}
-	main.open("notes"); main.notes.spread = 0; await wait(0.1)
+	main.notes.pages = {}
+	main.open("notes"); main.notes.go("mine"); await wait(0.1)
 	var a := main.notes.area(1) as Rect2
 	for s in 3: mouse(a.position + Vector2(80 + s * 60, 200), a.position + Vector2(140 + s * 60, 120 + s * 60))
 	main.notes.tool = "text"; click(a.position + Vector2(50, 340))
@@ -1806,7 +1806,7 @@ func part_gui2() -> void:
 # ---------- two games at once: run duo1 with duo2 (the world) and duo3 with duo4 (dueling, sleeping, coming back) ----------
 func meet(n: String, secs := 25.0) -> void: # both wait here for the other
 	var mine := "%s/duo_%s_%s" % [dir, part, n]
-	var other := "%s/duo_%s_%s" % [dir, {"duo1": "duo2", "duo2": "duo1", "duo3": "duo4", "duo4": "duo3", "duo5": "duo6", "duo6": "duo5"}[part], n]
+	var other := "%s/duo_%s_%s" % [dir, {"duo1": "duo2", "duo2": "duo1", "duo3": "duo4", "duo4": "duo3", "duo5": "duo6", "duo6": "duo5", "duo7": "duo8", "duo8": "duo7"}[part], n]
 	FileAccess.open(mine, FileAccess.WRITE).store_string("x")
 	while not FileAccess.file_exists(other) and secs > 0: await wait(0.05); secs -= 0.05
 	if secs <= 0: ok("the other one got to " + n, false)
@@ -1814,7 +1814,7 @@ func meet(n: String, secs := 25.0) -> void: # both wait here for the other
 func leave_(n: String, s: String) -> void: # in its own function, so the file is closed
 	var f := FileAccess.open(dir + "/duo_" + n, FileAccess.WRITE)
 	f.store_string(s); f.close()
-func pair_() -> int: return 0 if part in ["duo1", "duo2"] else (2 if part in ["duo3", "duo4"] else 4)
+func pair_() -> int: return 0 if part in ["duo1", "duo2"] else (2 if part in ["duo3", "duo4"] else (6 if part in ["duo7", "duo8"] else 4))
 func pair() -> String: return str(pair_())
 func pal() -> Friend: return main.net.friends.values()[0] if main.net.friends else null
 func beside(k: String) -> Dictionary:
@@ -1849,7 +1849,7 @@ func duo(first: bool) -> void:
 	main.look.name = "Bo" if first else "Pim"
 	if not first: main.look.robe = Wizard.CLOTH[7]; main.look.hatc = Wizard.CLOTH[7]; main.look.beard = 2; main.made = true; if main.mode == "wizard": main.finish_wizard(false)
 	await meet("in"); b = main.build; m = main.magic; p = main.player
-	var sum := [b.things.size(), b.pieces.size(), main.herd.all.size(), main.nature.all.filter(func(d): return d.gone >= 0).size(), main.sd]
+	var sum := [b.things.size(), b.pieces.size(), main.herd.all.size(), main.nature.all.filter(func(d): return d.gone >= 0 and not d.i is Vector3i).size(), main.sd]
 	FileAccess.open("%s/duo_sum_%s" % [dir, part], FileAccess.WRITE).store_string(str(sum)); await meet("sum")
 	ok("same world on both sides", FileAccess.get_file_as_string(dir + "/duo_sum_duo" + str(1 + pair_()) + "") == FileAccess.get_file_as_string(dir + "/duo_sum_duo" + str(2 + pair_()) + "")); print(sum)
 	c = Vector3(-14, main.land.y(-14, 16), 16)
@@ -1859,6 +1859,7 @@ func duo(first: bool) -> void:
 	var ground0: float = main.land.y(c.x + 6, c.z + 6)
 	if pair_() == 0: await duo_world(first, ground0)
 	elif pair_() == 4: await duo_hell(first)
+	elif pair_() == 6: await duo_way(first)
 	else: await duo_fight(first)
 func duo_world(first: bool, ground0: float) -> void:
 	var net: Net = main.net
@@ -2560,3 +2561,131 @@ func part_old9() -> void: # a town somewhere green, for looking at
 	for q in t: if q.kind in ["cottage", "pub", "mill"]: var u: Dictionary = main.sites.up[q.cell]; var a: Vector3 = u.xf * Vector3(5, 0, 11 if q.kind != "mill" else 16); a.y = main.land.y(a.x, a.z) + 2.2; look_from(a, u.xf * Vector3(0, 1.8 if q.kind != "mill" else 5.5, 0)); await wait(0.2); await shot("71_%s%d" % [q.kind, n]); n += 1
 	main.clock = 0.9; look_from(p0 + Vector3(9, y + 3, 9), p0 + Vector3(0, y + 1, 0)); await wait(2.0); await shot("72_night")
 	var sq: Dictionary = main.sites.up[got]; print("lit lamps: ", sq.w.lamps.size()); if sq.w.lamps: var l: Vector3 = sq.xf * sq.w.lamps[0][0]; var c: Vector3 = sq.xf.origin; main.player.position = l + (c - l).normalized() * 5.0; look_from(l + (l - c).normalized() * 6.0 + Vector3(2, 0.4, 0), l.lerp(c, 0.4)); await wait(1.0); await shot("72_night2")
+
+# ---------- finding your way, the broom, stables, beasts among themselves, morning fog (2026-12-28) ----------
+func part_way1() -> void: # field notes that write themselves
+	var n: Notes = main.notes; n.pages = {}; main.found = [0, 3, 5, 7]; main.seen = {4: 0, 5: 1, 15: 2}; main.days = 2; main.hobby.caught = {"fish": 3}
+	for k in ["ember", "lift", "wing"]: main.magic.known[k] = true
+	main.craft.kind = "hobbytable"; for k in ["fiber", "berry"]: main.give(k, 20, false)
+	var i: int = main.craft.list("hobbytable").find_custom(func(r): return r[0] == "inkmap"); ok("the hobby table makes a map", main.craft.make(i) and main.count("inkmap") == 1)
+	n.look_round(); ok("brews are written down", n.lines("brew").size() == 4); ok("spells", n.lines("spell").size() >= 3); ok("lands", n.lines("land").size() == 4); ok("things made", n.lines("made").size() == 1); ok("a catch", n.lines("water").size() == 1)
+	clear_beasts(); main.player.yaw = 0; var at: Vector3 = main.player.position + Vector3(0, 0, -5); at.y = main.land.y(at.x, at.z); main.herd.add("crab", 0, at); main.player.pitch = -0.3; await wait(1.5); ok("a beast you looked at", n.lines("beast").size() >= 1)
+	main.open("notes"); await wait(0.4); await shot("701_contents")
+	for c in ["brew", "spell", "beast", "land"]: n.go(c); await wait(0.2); await shot("702_" + c)
+	click(n.area(1).position + Vector2(40, 200)); n.tool = "text"; click(n.area(1).position + Vector2(60, 330)); await wait(0.1); ok("you can write on any page", not n.caret.is_empty())
+	for ch in "A blue one": main.key(typed_(ch))
+	n.drop_caret(); main.hud.press(Vector2(n.book().position.x - 60, n.book().position.y + 42)); ok("the search box listens", main.hud.typing)
+	for ch in "blue": main.key(typed_(ch))
+	await wait(0.2); ok("it finds your own words too", n.hits().any(func(e): return e[5] == "own")); await shot("703_search")
+	n.find_line(n.hits()[-1]); ok("and goes there", n.chapter == "land" and not n.searching())
+	n.go("mine"); n.page(1).ink.append([1, PackedVector2Array([Vector2(3, 3), Vector2(90, 40)])]); n.go("water"); n.flip(1); ok("pages turn into the next chapter", n.chapter == "mine"); await wait(0.2); await shot("704_mine")
+	main.play(); main.save(); var f: String = main.file; main.start(-1); await wait(0.6); ok("it is all kept", main.notes.page(1).ink.size() == 1 and main.notes.lines("brew").size() == 4 and main.file == f)
+	main.notes.pages = {}; main.notes.start(true); ok("an older notebook fills itself in, without days", main.notes.lines("brew").size() == 4 and main.notes.lines("brew")[0][3] == -1)
+func typed_(c: String) -> InputEventKey: var e := InputEventKey.new(); e.pressed = true; e.unicode = c.unicode_at(0); e.keycode = c.to_upper().unicode_at(0) as Key; return e
+func part_way2() -> void: # the ink map
+	var q: InkMap = main.inkmap; await tap(KEY_M); ok("no map yet", main.mode == "play"); main.give("inkmap", 1, false)
+	var t0 := Time.get_ticks_msec()
+	for p in [Vector2(0, 0), Vector2(90, 40), Vector2(170, 90), Vector2(250, 150), Vector2(320, 230), Vector2(390, 300), Vector2(-90, -60), Vector2(-180, -90), Vector2(-270, -60), Vector2(-360, 0), Vector2(-420, 90), Vector2(60, -120), Vector2(120, -220), Vector2(200, -320), Vector2(330, -360)]: q.see(p, 110.0)
+	main.notes.learn("place:(9, 9)", ["Old Mill", Vector3(180, 0, 60)]); main.home = Vector3(20, 0, 12)
+	await tap(KEY_M); ok("M opens it", main.mode == "map")
+	while not q.todo.is_empty() or q.job >= 0: await get_tree().process_frame
+	print("tiles ", q.seen.size(), " in ", Time.get_ticks_msec() - t0, " ms"); await wait(0.2); await shot("710_map")
+	var W: float = main.hud.size.x; var H: float = main.hud.size.y; var c := q.whole(W, H).get_center()
+	press_at(c + Vector2(120, 60)); ok("a click puts a mark there", q.marks.size() == 1 and q.naming)
+	for ch in "Good fish": main.key(typed_(ch))
+	main.key(keyed(KEY_ENTER)); ok("with a name", q.marks[0].n == "Good fish" and not q.naming); await wait(0.1); main.hud.press_id("h_lead"); ok("it leads you there", q.lead == 0)
+	press_at(c + Vector2(-160, -90)); main.key(keyed(KEY_ENTER)); main.hud.press_id("h_mark_4"); ok("a mark can change", q.marks[1].k == 4); await wait(0.2); await shot("711_marks")
+	main.hud.press(c); q.motion(Vector2(50, 0)); q.release(c + Vector2(50, 0)); ok("dragging moves the map, and marks nothing", q.marks.size() == 2)
+	q.wheel(true); q.wheel(true); await wait(0.2); await shot("712_near"); for i in 14: q.wheel(false)
+	await wait(0.2); await shot("713_far"); q.z = 1.4; q.mid = Vector2.ZERO
+	q.right((q.marks[1].p - q.mid) * q.z + c); ok("right click rubs it out", q.marks.size() == 1 and q.lead == 0)
+	main.hud.press_id("h_pin"); await wait(0.2); ok("pinning asks where", q.placing and q.pin.on); var r := q.pinned(W, H); main.hud.press(r.get_center()); q.motion(Vector2(-700, 300)); q.release(r.get_center()); var r2 := q.pinned(W, H); ok("it goes where you drag it", r2.position.x < r.position.x - 500 and r2.position.y > r.position.y + 200)
+	main.hud.press(q.corner(W, H)); q.motion(Vector2(90, 60)); q.release(Vector2.ZERO); ok("any size", q.pinned(W, H).size.x > r2.size.x + 60); await shot("714_placing"); main.hud.press_id("h_here"); await wait(0.3); await shot("715_pinned"); ok("back in the game", main.mode == "play")
+	main.save(); main.start(-1); await wait(0.6); q = main.inkmap; ok("map, marks and pin are kept", q.marks.size() == 1 and q.marks[0].n == "Good fish" and q.pin.on and q.seen.size() > 60 and q.lead == 0)
+	main.give("inkmap", -1, false); await wait(0.3); ok("no map, no pin", not q.have())
+func press_at(p: Vector2) -> void: main.hud.press(p); main.hud.release(p)
+
+func part_way3() -> void: # the broom
+	var b: Broom = main.broom; calm_field(); clear_beasts(); main.give("broom", 1, false); main.hand = "broom"; await wait(0.5); await shot("720_held")
+	main.act(true, true); await wait(0.6); ok("right click opens its page", main.mode == "broom"); await shot("721_page")
+	for id in ["h_stick_2", "h_brush_1", "h_charm_2", "h_bow_2", "h_wood_5", "h_straw_7", "h_cloth_4"]: main.hud.press_id(id)
+	await wait(0.5); await shot("722_mine"); ok("it changed", Broom.of(main.look).charm == 2 and Broom.of(main.look).straw == 7); main.play()
+	main.act(true, false); await wait(0.6); ok("you are on it", b.riding); var y0: float = main.player.position.y; main.up_key = true; await wait(2.5); main.up_key = false; ok("Space goes up", main.player.position.y > y0 + 8); print("up ", main.player.position.y - y0)
+	main.robot_go = Vector2(0, -1); main.player.pitch = 0.0; var p0: Vector3 = main.player.position; await wait(2.0); await shot("723_flying"); print("speed ", p0.distance_to(main.player.position) / 2.0); ok("it flies where you look", p0.distance_to(main.player.position) > 12)
+	main.player.pitch = -0.5; await wait(0.8); await shot("724_down"); main.robot_go = Vector2.ZERO; main.player.pitch = 0; await wait(1.5); var h0: float = main.player.position.y; await wait(1.0); ok("it stays up when you let go", absf(main.player.position.y - h0) < 0.8)
+	var hp0: float = main.hp; main.seek(); ok("E lands", main.target.what == "offbroom"); main.interact(); for i in 80: if b.riding: await wait(0.1)
+	await wait(0.6); ok("down, and in one piece", not b.riding and main.hp >= hp0 - 0.1); ok("on the ground", main.player.position.y - main.land.y(main.player.position.x, main.player.position.z) < 1.6 or main.player.is_on_floor())
+	main.act(true, false); await wait(0.4); main.set_meta("sink", true); await wait(2.0); ok("it never digs into the ground", main.player.position.y > main.land.y(main.player.position.x, main.player.position.z) + 0.15); main.set_meta("sink", false)
+	var f := Friend.make(main, 7, main.look, PackedByteArray()); f.goal = main.player.position + Vector3(0, 1.5, -4); f.position = f.goal; f.fl = 4096; f.alive = true; f.yaw = 1.2; look_from(f.goal + Vector3(0.5, 1.0, 3.2), f.goal + Vector3(0, 0.7, 0)); await wait(0.6); await shot("725_friend"); f.queue_free(); main.player.cam.current = true
+	main.damage(200.0); await wait(0.3); ok("no flying when you are down", not b.riding or main.mode != "dead")
+
+func put_beast(k: String, at: Vector3, v := 0) -> Beast: at.y = main.land.y(at.x, at.z) + (1.4 if k == "fairy" else 0.0); var b: Beast = main.herd.add(k, v, at); b.position = at; b.home = at; b.goal = at; return b
+func part_way4() -> void: # a stable
+	calm_field(); clear_beasts(); var st: Stable = main.stable; var p: Player = main.player; var c := p.position
+	for r in 40: # somewhere flat and open
+		var q := c + Vector3(cos(r * 2.4), 0, sin(r * 2.4)) * r * 2.5; main.land_at(q); p.yaw = 0; p.pitch = -0.35; main.give("stable", 1, false) if main.count("stable") < 1 else null; main.hand = "stable"; await wait(0.15); var h: Dictionary = main.aim(9.0, 1)
+		if h and st.place(h).no == "": break
+	await wait(0.3); await shot("730_ghost"); main.act(true, false); await wait(0.3); var l: Array = main.build.things.filter(func(t): return t.kind == "stable"); ok("it stands", l.size() == 1); if l.is_empty(): return
+	main.hand = ""; var t: Dictionary = l[0]; var o: Vector3 = t.node.global_position; var b: Basis = t.node.global_basis
+	await wait(0.8); ok("an empty stall is open", absf(t.gates[1].rotation.y) > 1.5 and t.bars[1].disabled)
+	var elk: Wild = put_beast("elk", o + b * Vector3(3, 0, 5)); elk.kept = true; var gn: Wild = put_beast("gnome", o + b * Vector3(-3, 0, 6)); gn.tame = true; gn.kept = true; gn.called = "Biscuit"; var hw := put_beast("goohawk", o + b * Vector3(-1, 0, 6), 1); hw.tame = true
+	p.position = o + b * Vector3(0.4, 0.3, 4.2); face(o + b * Vector3(0, 1.0, -1.6)); await wait(0.4); main.seek(); print("says: ", main.target.get("say", "")); ok("E leads one in", str(main.target.get("say", "")).begins_with("Lead"))
+	for i in 3:
+		main.seek()
+		if main.target.get("what", "") == "yard" and main.target.has("i"): main.interact()
+		else: st.lead(st.waiting(t), t, i)
+		await wait(0.2)
+	ok("each has its own stall", range(3).all(func(i): return st.who(t, i) != null)); await wait(6.0); for z in [elk, gn, hw]: print(z.kind, " ", z.position - o, " steps ", z.steps.size())
+	ok("all in their places", [elk, gn, hw].all(func(z): return z.steps.is_empty() and Vector2(z.position.x - z.stall.x, z.position.z - z.stall.z).length() < 2.0)); ok("the gates are shut", range(3).all(func(i): return absf(t.gates[i].rotation.y) < 0.1 and not t.bars[i].disabled))
+	look_from(o + b * Vector3(4.5, 3.0, 8.5), o + b * Vector3(0, 1.4, 0)); await wait(0.3); await shot("731_stable"); look_from(o + b * Vector3(0.6, 1.9, 5.0), o + b * Vector3(0, 1.2, 0)); await wait(0.2); await shot("732_front"); look_from(o + b * Vector3(-6.5, 3.5, -6.5), o + b * Vector3(0, 1.4, 0)); await wait(0.2); await shot("733_back"); p.cam.current = true; for n in p.cam.get_children(): n.visible = true
+	var hp0: float = elk.hp; elk.hurt(50); ok("nothing hurts it", elk.hp == hp0)
+	main.save(); main.start(-1); await wait(1.5); l = main.build.things.filter(func(q): return q.kind == "stable"); t = l[0]; ok("all still there after loading", main.herd.all.filter(func(z): return z.stall != Vector3.INF).size() == 3 and range(3).all(func(i): return main.stable.who(t, i) != null)); st = main.stable
+	var z: Beast = main.herd.all.filter(func(q): return q.kind == "elk" and q.stall != Vector3.INF)[0]; z.rested = 100.0; st.out(z); await wait(4.0); print("out ", z.position - o); ok("it walks out", z.stall == Vector3.INF and z.position.distance_to(o) > 2.8 and z.fresh > 0)
+	main.build.take_down({"collider": t.node, "position": o}); await wait(4.5); ok("no stable, no stalls", main.herd.all.all(func(q): return q.stall == Vector3.INF)); ok("you have it back", main.count("stable") == 1)
+func part_way5() -> void: await kin_test([["elk", "elk", "spar"], ["lion", "thig", "hunt"], ["thig", "thig", "tag"], ["gnome", "shroomie", "tag"], ["fairy", "elk", "ring"]], 0)
+func part_way6() -> void:
+	await kin_test([["teenster", "thig", "wash"], ["goblin", "porcubean", "spar"], ["lion", "porcubean", "sting"], ["troll", "yeti", "spar"]], 5)
+	var k: Kin = main.kin; var spot: Vector3 = get_meta("spot"); clear_beasts(); k.often = 1.0; k.tired = {}; for j in 4: put_beast("thig", spot + Vector3(j * 2 - 3, 0, 0), j)
+	for j in 60: if k.acts.is_empty(): await wait(0.1)
+	ok("they start by themselves", not k.acts.is_empty()); var mine: Beast = put_beast("elk", spot); (mine as Wild).kept = true; ok("yours are left alone", not k.can(mine))
+func kin_test(who: Array, i: int) -> void: # beasts among themselves
+	calm_field(); clear_beasts(); var c: Vector3 = main.player.position; var k: Kin = main.kin; k.often = 0.0
+	var spot := Vector3.INF
+	for r in 60: var q := c + Vector3(cos(r * 2.4), 0, sin(r * 2.4)) * (18 + r * 1.2); if main.land.y(q.x, q.z) > 1.2 and main.land.slope(q.x, q.z) > 0.9 and main.nature.near(q, 7.0).filter(func(d): return d.gone < 0 and Nature.big(d.k)).is_empty(): spot = q; break
+	if spot == Vector3.INF: spot = c + Vector3(20, 0, 0)
+	main.land_at(spot + Vector3(0, 0, 13)); face(spot); main.arts.auras["shade"] = 9999.0; set_meta("spot", spot); await wait(0.5)
+	for w in who:
+		clear_beasts(); var a := put_beast(w[0], spot + Vector3(-3.5, 0, 0)); var b := put_beast(w[1], spot + Vector3(3.5, 0, 0), 1); await wait(0.3); var hp := [a.hp, b.hp]; var began := k.start(a, b); var met := false; var far := 0.0; var shots_ := 0; var kind_: String = k.acts[0].k if k.acts else "?"
+		var after := 0
+		for s in 130:
+			if met: after += 1
+			if k.acts.is_empty() or after > 14: break
+			await wait(0.1); var d := a.position.distance_to(b.position); far = maxf(far, a.position.distance_to(spot))
+			if a.flash > 0 or b.flash > 0 or d < Beast.ROOM[w[0]] + Beast.ROOM[w[1]] + 0.9 or w[2] == "ring" and d < 3.5:
+				if not met: met = true; look_from((a.position + b.position) / 2.0 + Vector3(1.5, 2.2, 5.5), (a.position + b.position) / 2.0 + Vector3(0, 0.8, 0)); await shot("74%d_%s_%s" % [i, w[0], w[1]]); main.player.cam.current = true
+		print(w, " ", kind_, " met ", met, " far ", snappedf(far, 0.1)); ok("%s and %s: %s" % w, began and kind_ == w[2] and met); ok("nobody is hurt", a.alive and b.alive and a.hp >= hp[0] - 0.1 and b.hp >= hp[1] - 0.1); i += 1; for q in k.acts.duplicate(): k.stop(q)
+func part_way7() -> void: # morning fog
+	calm_field(); clear_beasts(); main.kin.often = 0.0
+	var f := 0; while main.thick_today() < 0.8 and f < 60: main.days += 1; f += 1
+	var lake := Vector3.INF
+	for r in 200: var q := Vector3(cos(r * 2.4), 0, sin(r * 2.4)) * (20 + r * 0.9); if main.land.y(q.x, q.z) < -0.6: lake = q; break
+	var stand_ := lake
+	for r in 40: var q := lake.lerp(Vector3.ZERO, r / 40.0); if main.land.y(q.x, q.z) > 3.0: stand_ = q; break
+	main.land_at(stand_); face(lake + Vector3(0, 1, 0)); main.player.pitch = -0.08
+	for q in [0.15, 0.19, 0.22, 0.27, 0.34, 0.45]: main.clock = q; await wait(3.0); main.clock = q; print("fog at ", q, ": ", snappedf(main.foggy, 0.01)); await shot("75_fog_%d" % int(q * 100))
+	ok("it is gone by late morning", main.foggy < 0.02)
+func part_duo7() -> void: await duo(true)
+func part_duo8() -> void: await duo(false)
+func duo_way(first: bool) -> void:
+	# a stable, a broom and the fog are the same for both
+	var q_ := c + Vector3(9, 0, -9); q_.y = main.land.y(q_.x, q_.z)
+	if first:
+		var t: Dictionary = main.build.add_thing("stable", q_ + Vector3(0, 0.4, 0), 0.0); t.yard = {"n": 1}; main.yard.dress(t); await wait(0.8)
+		var e: Wild = put_beast("elk", q_ + Vector3(1, 0, 6)); e.kept = true; await wait(1.0); main.stable.lead(e, t, 1)
+	await meet("st1"); await wait(4.5); var elks: Array = main.herd.all.filter(func(e): return e.kind == "elk" and e.alive and e.stall != Vector3.INF); ok("the elk is in the stable for both", elks.size() == 1 and main.build.things.any(func(t): return t.kind == "stable" and t.has("gates") and main.stable.who(t, 1) == elks[0]))
+	await meet("st2"); if not first and elks: main.stable.out(elks[0])
+	await wait(4.0); await meet("st3"); ok("the other one can let it out", elks.size() == 1 and elks[0].stall == Vector3.INF); if first: main.give("broom", 1, false); main.look.broom = {"straw": 3, "brush": 1}; main.hand = "broom"; main.broom.hop()
+	await wait(1.0); await meet("br1"); if not first: ok("you see them ride", is_instance_valid(pal().broom)); face(pal().mid()); await wait(0.2); await shot("duo_broom")
+	await meet("br2"); if first: main.broom.off(); main.hand = ""
+	leave_("fog_" + part, str(main.thick_today())); await meet("br3"); ok("the same fog", FileAccess.get_file_as_string(dir + "/duo_fog_duo7") == FileAccess.get_file_as_string(dir + "/duo_fog_duo8"))
+	await meet("end")

@@ -88,6 +88,11 @@ var hobby: Hobby
 var painting: Painting
 var yard: Yard
 var hoard: Hoard
+var inkmap: InkMap
+var broom: Broom
+var stable: Stable
+var kin: Kin
+var foggy := 0.0 # morning fog, how much of it there is right now
 var craft: Craft
 var photo: Photo
 var living: Living
@@ -195,10 +200,10 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	if world: world.free()
 	world = Node3D.new(); view.add_child(world)
 	sd = new_seed; clock = 0.30; days = 0; hp = 100; bag = {}; slots = ["", "", "", "", "", "", "", "", ""]; sel = -1; hand = ""; building = false; ideas = []; idea_t = 0.0; tool = 0; boost = ""; boost_t = 0; found = []; tried = {}; home = Vector3.INF; safe = false; fighting = 0; drops = []; grab = {}; mount = null; target = {}; preview = null; preview_kind = ""; pot = []; brew = 0; tips = {}; near_demon = 999; falling = false; store = {}; home_on = []; fresh = {}; made = false; stolen = {}; skip = -1.0; seed_ = ""; last_got = ""; last_kind = ""; wheel_on = false; look = Wizard.blank(); robe = Image.create_empty(160, 96, false, Image.FORMAT_RGBA8)
-	notes.pages = {}; notes.spread = 0; notes.caret = {}
-	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; yard = Yard.new(); yard.main = self; hoard = Hoard.new(); hoard.main = self; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
+	notes.pages = {}; notes.start(false)
+	land = Land.new(); nature = Nature.new(); build = Build.new(); magic = Magic.new(); arts = Arts.new(); arts.main = self; hobby = Hobby.new(); hobby.main = self; craft = Craft.new(); craft.main = self; yard = Yard.new(); yard.main = self; hoard = Hoard.new(); hoard.main = self; inkmap = InkMap.new(); inkmap.main = self; stable = Stable.new(); stable.main = self; kin = Kin.new(); kin.main = self; broom = Broom.new(); broom.main = self; broom.visible = false; photo = Photo.new(); photo.main = self; painting = Painting.new(); painting.main = self; living = Living.new(); living.main = self; blaze = Blaze.new(); blaze.main = self; critters = Critters.new(); critters.main = self; lucky = Lucky.new(); lucky.main = self; passing.stop(); passing.main = self; Limp.all = []; demon = Demon.new(); ossify = Ossify.new(); ossify.main = self; herd = Herd.new(); sites = Sites.new(); roam = Roam.new(); player = Player.new(); cine = Camera3D.new()
 	nature.told = net.prop; land.told = net.corner; nature.land = land; roam.land = land; roam.nature = nature; roam.sites = sites; nature.sites = sites; sites.main = self; sites.land = land; build.main = self; build.land = land; magic.main = self; demon.main = self; herd.main = self; player.main = self
-	for n in [land, nature, build, yard, hoard, magic, arts, demon, ossify, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
+	for n in [land, nature, build, yard, hoard, stable, kin, inkmap, broom, magic, arts, demon, ossify, herd, sites, roam, cine, blaze, critters]: world.add_child(n)
 	salon = Salon.new(); salon.main = self; salon.visible = false; world.add_child(salon)
 	cine.far = 700; cine.fov = 60
 	var ball := SphereMesh.new()
@@ -234,7 +239,7 @@ func start(new_seed: int, title := false, given := {}) -> void: # given: a world
 	hud.show_.ahead()
 	if not given: herd.populate(sd, s.get("beasts", {})); net.guests = s.get("guests", {})
 	else: herd.today = days
-	was_night = is_night()
+	was_night = is_night(); inkmap.unpack(s.get("map", {})); notes.start(not s.is_empty())
 	if title: mode = "title"; cine.current = true
 	else: play()
 
@@ -267,7 +272,7 @@ func everything() -> Dictionary: # the world and you
 	var kept := bag
 	bag = bag.duplicate(); craft.call_home() # arrows still lying about are saved as if you had picked them up
 	var all := {"seed": sd, "seen": seen, "clock": clock, "days": days, "hp": maxf(hp, 20), "bag": bag, "slots": slots, "sel": sel, "found": found, "home": home, "tips": tips, "pos": player.position, "yaw": player.yaw, "notes": notes.pages,
-		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry, "hell": land.bio.hell}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}).merged({"guests": net.guests} if net.guests else {}).merged({"foreign": photo.foreign} if photo.foreign else {})
+		"known": magic.known, "deeds": magic.deeds, "mixes": magic.mixes, "land": land.pack(), "nature": nature.pack(days), "build": build.pack(), "beasts": herd.pack(), "sites": sites.pack(), "home_on": home_on, "tried": tried, "stolen": herd.sacks(), "hobby": hobby.pack(), "photo": photo.pack(), "craft": craft.pack(), "map": inkmap.pack()}.merged({"wide": true} if land.bio.open else {}).merged({"dry": land.bio.dry, "hell": land.bio.hell}).merged({"look": look, "robe": robe.save_png_to_buffer()} if made else {}).merged({"guests": net.guests} if net.guests else {}).merged({"foreign": photo.foreign} if photo.foreign else {})
 	bag = kept
 	return all
 func stopped() -> bool: return mode == "title" or mode in ["menu", "wizard"] and not net.on # nobody can stop a world with two in it
@@ -310,7 +315,7 @@ func open(what: String) -> void:
 	if build.drawing: build.end_wall()
 	if build.knob: build.let_go()
 	if build.roofing: build.end_roof()
-	mode = what; wheel_on = false; hud.typing = false; hud.wrong = ""; hud.roll = [0, 0]; notes.visible = what == "notes"; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	mode = what; wheel_on = false; hud.typing = false; hud.hunt = "" if what == "notes" else hud.hunt; hud.wrong = ""; hud.roll = [0, 0]; notes.visible = what == "notes"; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Kit.sfx("page" if what == "notes" else "click")
 
 # ---------- helpers ----------
@@ -431,6 +436,7 @@ func held_tight(dt: float) -> void:
 	if grab.bite <= 0: grab.bite = 1.0; damage(7 if grab.by.kind == "wiztrap" else 6)
 func climb_on(b: Wild) -> void:
 	if mount or grab or sites.riding != Sites.NONE: return
+	broom.off()
 	for f in net.friends.values(): if f.mount == b.nid: say("%s is riding that one" % f.called); return
 	net.take_over(b)
 	if magic.held: magic.set_down(false)
@@ -638,7 +644,6 @@ func finish_brew() -> void:
 	brew_note = "%s x%d" % [Kit.ITEMS[r[2]][0], r[3]]
 	brewer.card = {"k": r[2], "n": r[3], "first": first}
 	if first:
-		if found.size() > 0 and found.size() % Notes.PER == 0: notes.make_room(found.size() / Notes.PER)
 		found.append(i)
 func leave_pot() -> void: play()
 func tidy_pot() -> void:
@@ -652,6 +657,7 @@ func tidy_pot() -> void:
 func use_item(alt: bool) -> void:
 	if hand == "camera": photo.use(alt); return
 	if yard.use(alt) or hoard.use(hand, alt): return
+	if hand == "broom" and alt: broom.hop(true); return
 	if alt and hand in Craft.BOWS: craft.next_ammo(); return
 	if alt: hand = ""; sel = -1; return
 	var k := hand
@@ -797,7 +803,7 @@ func mouse(e: InputEventMouseButton) -> void:
 				if mode == "wizard": salon.let_go()
 				if mode == "notes": notes.press(e.position, false)
 		elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed: hud.right(e.position)
-		elif mode in ["panel", "store", "cauldron", "spells"] and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hud.wheel(e.position, -1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif mode in ["panel", "store", "cauldron", "spells", "notes"] and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hud.wheel(e.position, -1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		elif mode in Hobby.MODES and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: hobby.wheel(e.button_index == MOUSE_BUTTON_WHEEL_UP)
 		elif mode == "wizard" and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: salon.wheel(e.button_index == MOUSE_BUTTON_WHEEL_UP)
 		return
@@ -871,13 +877,14 @@ func key(e: InputEventKey) -> void:
 		if e.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]: passing.wake()
 		return
 	if mode == "notes" and notes.key(e): return
+	if mode == "map" and inkmap.key(e): return
 	if mode == "wizard": salon.key(e); return
 	if mode == "name":
 		if e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]: done_naming()
 		elif e.keycode == KEY_BACKSPACE: typed = typed.left(-1)
 		elif e.unicode >= 32 and typed.length() < 18: typed += char(e.unicode)
 		return
-	if mode in ["panel", "cauldron"] and hud.typing:
+	if mode in ["panel", "cauldron", "notes"] and hud.typing:
 		if mode == "cauldron" and e.keycode in [KEY_ENTER, KEY_KP_ENTER] and hud.shelf_list: toss(hud.shelf_list[0]); hud.hunt = ""; hud.typing = false
 		elif e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_TAB]: hud.typing = false
 		elif e.keycode == KEY_BACKSPACE: hud.hunt = hud.hunt.left(-1)
@@ -921,7 +928,7 @@ func key(e: InputEventKey) -> void:
 	if k >= KEY_1 and k <= KEY_9: choose(k - KEY_1); return
 	match k:
 		KEY_H: wave()
-		KEY_X: player.sit_low(not player.duck)
+		KEY_X: if not broom.riding: player.sit_low(not player.duck)
 		KEY_F:
 			if building: say("Put the building tools away first (B)")
 			elif magic.known.is_empty(): say("You know no spells yet")
@@ -933,6 +940,9 @@ func key(e: InputEventKey) -> void:
 		KEY_TAB, KEY_I: open("plans" if building else "panel")
 		KEY_V: open("spells")
 		KEY_N: open("notes")
+		KEY_M:
+			if inkmap.have(): inkmap.open()
+			else: say("You have no map yet. The Hobby Table makes one, from reeds and berries")
 		KEY_C: open_wizard()
 		KEY_G: open("carve")
 		KEY_P: photo.open_album()
@@ -963,9 +973,10 @@ func interact() -> void:
 			if target.d.kind != "elk": net.take_over(target.d)
 			target.d.use()
 		"down": climb_down()
+		"offbroom": broom.land()
 		"gold": lucky.take()
 		"touch": hobby.touch(target.d)
-		"yard": yard.touch(target.d)
+		"yard": yard.touch(target.d, target)
 		"dig", "hoard": hoard.use_it(target)
 		"beacon": hoard.light(target.d)
 		"friend": net.use(target.d)
@@ -989,6 +1000,7 @@ func seek() -> void: # what would E do right now?
 	target = {}
 	if player.climb or grab: return
 	if mount: target = {"what": "down", "say": "Climb down"}; return
+	if broom.riding: target = {"what": "offbroom", "say": "Keep flying" if broom.landing else "Land"}; return
 	if lucky.close(): target = {"what": "gold", "say": "Take the gold"}; return
 	var c := player.cam.global_position
 	var f := -player.cam.global_basis.z
@@ -1186,6 +1198,16 @@ const MEMORY := [Color(1.05, 1.0, 0.9), Color(1.08, 1.0, 0.86), Color(0.95, 1.0,
 const HAZE := [0.8, 1.0, 0.9, 0.8, 1.0, 0.75, 0.9, 0.85, 1.0, 1.0, 0.85, 0.9, 0.85, 0.8, 1.0, 1.0, 0.5]
 var hot := 0.0 # how much of the light is Hell's own
 var past := [Color.WHITE, 0.0, 0.0] # colour, how much day, how much dread
+const DAMP := [1.0, 0.7, 1.0, 1.0, 0.9, 1.0, 1.0, 0.8, 0.8, 0.7, 1.0, 1.0, 1.0, 0.6, 0.5, 0.0, 0.0] # which lands wake up in fog. SUGGESTED
+func thick_today() -> float: # some mornings none, some mornings a lot. The same on every computer
+	var r := RandomNumberGenerator.new(); r.seed = hash([days, land.bio.sd, "fog"]); var f := r.randf(); return 0.0 if f < 0.25 else remap(f, 0.25, 1.0, 0.5, 1.0)
+func mist(dt: float, at: int) -> void: # it lies on the water first, comes up over the land, and lifts when the sun has some strength
+	var come := smoothstep(0.165, 0.275, clock); var lift := smoothstep(0.31, 0.40, clock); var much: float = smoothstep(0.165, 0.205, clock) * (1.0 - lift) * thick_today() * DAMP[at] * clampf(living.look[2] + 0.3, 0.3, 1.0)
+	var p := player.position
+	if mode in ["title", "wizard"] or hot > 0.05 or player.under or p.y < land.y(p.x, p.z) - 1.5: much = 0.0
+	elif build.room_at(p) >= 0 or sites.inside(p): much *= 0.3 # it stays outside
+	foggy = move_toward(foggy, much, dt * 0.35) if absf(foggy - much) < 0.9 or mode == "play" else much
+	RenderingServer.global_shader_parameter_set("mist", Vector4(lerpf(0.4, 8.5, come) + lift * 7.0, foggy, 4.5 + lift * 5.0, fposmod(Time.get_ticks_msec() * 0.001, 6283.0)))
 func mood(dt: float, at: int, night: bool) -> void:
 	var fear := 0.0
 	if night:
@@ -1235,7 +1257,7 @@ func light(dt: float) -> void:
 	rs.global_shader_parameter_set("sky_light", (a[4].lerp(b[4], f) * owl).lerp(Color(0.56, 0.36, 0.34), hot)); rs.global_shader_parameter_set("ground_light", (a[5].lerp(b[5], f) * owl).lerp(Color(0.72, 0.30, 0.14), hot)) # the same at noon and at midnight
 	rs.global_shader_parameter_set("fog_range", Vector2(lerpf(a[6], b[6], f), lerpf(lerpf(a[7], b[7], f) * air[1] * sky_[1], 108.0, hot)) * (1.0 if owl == 1.0 else 1.3) * (0.45 if feel("eclipse") else 1.0))
 	var n := is_night() and mode != "wizard"
-	mood(dt, at, n)
+	mood(dt, at, n); mist(dt, at)
 	var ang := (fposmod(clock - 0.80, 1.0) / 0.41 if n else (clock - 0.21) / 0.59) * PI
 	sun_at = Vector3(cos(ang), maxf(sin(ang), 0.12) * 0.9, 0.42).normalized()
 	rs.global_shader_parameter_set("sun_dir", sun_at if mode != "wizard" else Vector3(0.45, 0.6, -0.75).normalized())
@@ -1272,7 +1294,7 @@ func light(dt: float) -> void:
 	for z in herd.all:
 		if z is Wild and z.visible and z.alive and z.lamp(): ls.append(z.lamp())
 	if demon.alive: ls.append([demon.global_position - demon.global_basis.z * 1.2 + Vector3(0, 0.6, 0), Color(0.75, 0.10, 0.05), 5.5])
-	ls += ossify.lamps(); ls += yard.lamps() + hoard.lamps()
+	ls += ossify.lamps() + broom.lamps(); ls += yard.lamps() + hoard.lamps()
 	ls.sort_custom(func(x, y): return x[0].distance_squared_to(eye) < y[0].distance_squared_to(eye))
 	for k in 6:
 		var l: Array = ls[k] if k < ls.size() else [Vector3(0, -999, 0), Color.BLACK, 1.0]
