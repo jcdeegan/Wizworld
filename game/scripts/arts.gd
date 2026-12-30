@@ -428,7 +428,7 @@ func cast(id: String, alt: bool, hit: Dictionary, at: Vector3, tip: Vector3) -> 
 		"call":
 			var n := 0
 			for b in main.herd.all:
-				if not b.tame or not b.alive or main.mount == b: continue
+				if not b.tame or not b.alive or main.mount == b or b.uid != "": continue
 				b.stay = alt; n += 1
 				if b is Wild: b.chore = "stay" if alt else "follow"; b.home = b.position; b.route.clear(); b.spot_ = {}
 				if alt or b.position.distance_to(pl.position) < 22 or pl.wet or main.sites.deck_under(pl.position) != Sites.NONE: continue

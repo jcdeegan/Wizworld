@@ -193,10 +193,12 @@ func paint_all() -> void:
 	if main.mode in Hobby.MODES: main.hobby.draw_mode(self, W, H)
 	elif not main.mode in ["store", "cauldron"] and page != "friends": bar(W, H)
 	if main.mode == "play": main.hobby.draw_play(self, W, H)
+	if main.mode == "play" and not main.photo.up: main.pals.draw(self, W, H)
 	if speech_t > 0 and is_instance_valid(talker) and main.mode == "play": bubble(W, H)
 	if main.mode == "play" and not main.photo.up: reticle(W, H)
 	watching(W, H); idea(W, H)
 	if main.wheel_on and main.mode == "play": pages.wheel(W, H)
+	if main.pals.wheel and main.mode == "play": main.pals.draw_wheel(self, W, H)
 	if sliding >= 0: slide()
 	if main.grab: caught(W, H)
 	match main.mode:
@@ -221,7 +223,7 @@ func paint_all() -> void:
 		var gx := W - gw - 12 + 60 * (1.0 - smoothstep(0.0, 0.2, 2.4 - g[2])) # slides in from the side
 		pill(Rect2(gx, y - 20, gw, 40), "p_dark", Color(1, 1, 1, a)); draw_texture_rect(Kit.tex("i_" + g[0]), Rect2(gx + 12, y - 17, 34, 34), false, Color(1, 1, 1, a)); text(t_, Vector2(gx + 50, y), 17, Color(1, 1, 1, a), false); y += 44
 	main.ossify.draw(self, W)
-	if fans and not main.ossify.bar() and main.mode in ["play", "name"] and not main.wheel_on: # it waits until you can see it
+	if fans and not main.ossify.bar() and main.mode in ["play", "name"] and not main.wheel_on and not main.pals.wheel: # it waits until you can see it
 		var f: Array = fans[0]
 		f[4] -= dt
 		var s := smoothstep(0.0, 0.3, 5.0 - f[4]) * smoothstep(0.0, 0.3, f[4])

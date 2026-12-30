@@ -70,14 +70,29 @@ var rested := 0.0
 var lost := 0.0
 var hurry := 1.0 # kin.gd makes it run
 var far := false # run by somebody else: only a puppet here
+# ---------- caught ones and fights: see pals.gd and moves.gd ----------
+var uid := "" # one of somebody's own, out of its jar
+var lv := 1
+var down := 0.0 # knocked out, for this long
+var act := {} # the move it is in the middle of
+var cd := [0.0, 1.5, 3.0, 6.0]
+var grudge: Variant = null # who hit it last
+var grudge_t := 0.0
+var jarred := false
+var born := 0.0
+var hard := 0.0
+var calm_t := 9.0
+var petted := 0.0
+var sulk := 0.0
 var who := "" # whose it is, when it is tame. "": the host's
 func facts() -> Array:
 	var a := [kind, v, home, alive, tame, called, stay, trust, roundi(hp), mood, who, gone_day, still > 0, iced]
 	if self is Wild: var w: Wild = self; a.append_array([w.id, w.chore, w.sack.duplicate(), w.loot, w.much, w.owed > 0, w.able, w.kept, w.ring, w.off, w.depth, w.hide_ > 0])
-	a.append(stall); return a
+	a.append([lv, down > 0, uid, jarred]); a.append(stall); return a
 func learn_facts(a: Array) -> void:
 	var was := alive
-	if a[-1] is Vector3: stall = a[-1]
+	stall = a[-1]; lv = a[-2][0]; uid = a[-2][2]; jarred = a[-2][3]
+	if a[-2][1] != (down > 0): down = 9.0 if a[-2][1] else 0.0; main.pals.stars(self, down > 0)
 	home = a[2]; tame = a[4]; called = a[5]; stay = a[6]; trust = a[7]
 	if a[8] < hp - 0.6: flash = 0.25
 	hp = a[8]; mood = a[9]; who = a[10]; gone_day = a[11]; iced = a[13]; still = maxf(still, 1.0) if a[12] else 0.0
@@ -86,7 +101,9 @@ func learn_facts(a: Array) -> void:
 		var w: Wild = self
 		w.id = a[14]; w.chore = a[15]; w.sack = a[16]; w.much = a[18]; w.able = a[20]; w.kept = a[21]; w.ring = a[22]; w.off = a[23]; w.depth = a[24]
 		if w.loot != a[17]: w.loot = a[17]; w.carry_look()
-	if was and not a[3]: go_limp(); alive = false; visible = false
+	if was and not a[3]:
+		if not jarred: go_limp()
+		alive = false; visible = false
 	elif not was and a[3]: alive = true; visible = true
 func pose() -> PackedFloat32Array: # how it holds itself right now
 	var out := PackedFloat32Array()
@@ -238,7 +255,7 @@ func shapes() -> void:
 
 # ---------- being hit ----------
 func hit_by(cam: Camera3D, far: float) -> bool:
-	if not alive or tame or stall != Vector3.INF: return false
+	if not alive or tame or jarred or stall != Vector3.INF: return false
 	var to := mid() - cam.global_position
 	var along := to.dot(-cam.global_basis.z)
 	return along > 0 and along < far + SIZE[kind] and (to + cam.global_basis.z * along).length() < SIZE[kind] + 0.12 + along * 0.03
@@ -247,9 +264,9 @@ func go_limp() -> void: # it falls the way you hit it
 	Limp.drop(main, self, away.normalized() * (3.2 if SIZE[kind] < 0.9 else 1.9) + push * 0.55 + Vector3(0, 2.6 if SIZE[kind] < 0.9 else 1.4, 0))
 func shove(w: Vector3) -> void: main.net.take_over(self); push = w * (0.35 if kind == "bigfoot" else 1.0)
 func hurt(n: float) -> void:
-	if not alive or tame or stall != Vector3.INF: return
+	if not alive or tame or jarred or stall != Vector3.INF or down > 0 and not main.pals.finish(self): return
 	main.net.take_over(self)
-	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0); hp -= n; flash = 0.25; mood = "angry"; mood_t = 12.0; think = 0.0
+	n = main.pals.land(self, n * main.pals.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0)); hp -= n; flash = 0.25; mood = "angry"; mood_t = 12.0; think = 0.0
 	if still > 0 and not iced: still = 0.0 # that woke it
 	main.magic.burst(mid(), GOO[v] if kind == "goohawk" else (Color(FAY[v % 5][0]) if kind == "fairy" else Color(0.8, 0.6, 0.45)), 7, 2.5)
 	match kind:
@@ -258,7 +275,8 @@ func hurt(n: float) -> void:
 		"bigfoot":
 			Kit.sfx("roar", 4, 1.0, mid(), main.player.position)
 			if hp < 80: mood = "flee"; mood_t = 14.0; hp = maxf(hp, 20.0) # nobody ever catches Bigfoot
-		"goohawk": Kit.sfx("squawk", 0, 1.0, mid(), main.player.position); mood = "flee"; mood_t = 10.0; trust = 0
+		"goohawk": Kit.sfx("squawk", 0, 1.0, mid(), main.player.position); mood = "angry" if main.pals.by or randf() < 0.6 else "flee"; mood_t = 10.0; trust = 0
+	if hp <= 0 and main.pals.floor_(self): return
 	if hp <= 0:
 		go_limp(); alive = false; visible = false; gone_day = main.days; main.magic.burst(mid(), Color.WHITE if kind == "fairy" else (GOO[v] if kind == "goohawk" else Color(0.9, 0.7, 0.6)), 22, 4.0)
 		if kind == "fairy": main.drop("fairydust", mid())
@@ -272,9 +290,11 @@ func _process(dt: float) -> void:
 	if far and main: main.net.puppet(self, dt); return
 	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
 	var p: Player = main.player
+	if uid != "": main.pals.run(self, dt); return
 	if not alive:
-		if main.days > gone_day and home.distance_to(p.position) > 45: alive = true; visible = true; hp = HP[kind]; mood = "calm"; position = home
+		if main.days > gone_day and home.distance_to(p.position) > 45: alive = true; jarred = false; visible = true; hp = main.pals.top(self); mood = "calm"; position = home
 		return
+	if jarred: return
 	var d := global_position.distance_to(p.position)
 	visible = d < 105
 	if d > 85 and not tame and kind != "bigfoot": return
@@ -283,15 +303,21 @@ func _process(dt: float) -> void:
 	dt = spare; spare = 0.0
 	t += dt; mood_t -= dt; think -= dt; bite -= dt; talk -= dt; flash -= dt; blocked -= dt; detour -= dt; chew -= dt
 	if mood_t <= 0 and mood != "calm": mood = "calm"; think = 0
-	if mood == "calm": hp = minf(hp + dt * 2, HP[kind])
+	if mood == "calm" and down <= 0: hp = minf(hp + dt * 2, main.pals.top(self))
 	if mood == "angry" and (main.safe or main.feel("shade") or main.mode == "dead"): mood = "calm"
 	push = push.lerp(Vector3.ZERO, 1.0 - exp(-dt * 3))
 	if stall != Vector3.INF: main.stable.tend(self, dt, p, d); return
+	if down > 0: main.pals.lie(self, dt); return
 	if still > 0 and not tame:
 		still -= dt; pace = 0.0
 		if grounded(): settle(dt); body.rotation.z = lerpf(body.rotation.z, 0.0 if iced else sin(t * 1.5) * 0.06, 1.0 - exp(-dt * 6))
 		apart(); return
 	if dread > 0 and not tame: dread -= dt; be_afraid(p)
+	if not tame and Moves.LIST.has(kind) and (act or grudge_t > 0 and mood != "flee" or mood == "angry" and kind != "lion"):
+		main.pals.brawl(self, dt)
+		if not act or act.get("solid", true): apart()
+		if not act: body.scale = Vector3.ONE * (1.0 + maxf(flash, 0) * 0.5)
+		return
 	call(kind, dt, p, d)
 	if d < 60: apart()
 	if self is Wild and flash <= 0: return # some of them breathe with it
@@ -301,10 +327,10 @@ const ROOM := {"lili": 0.6, "sporetail": 0.7, "teenster": 0.75, "eagle": 0.5, "f
 const SCHOOL := ["fish", "sunfish", "tropic"] # each has its own place in the school, so they never meet
 func grounded() -> bool: return not kind in ["fairy", "goohawk"] and not (kind == "eagle" and flying) and not (self is Wild and kind in Wild.WET)
 func apart() -> void: # nobody walks or flies through anybody
-	if kind in SCHOOL: return
+	if kind in SCHOOL or jarred: return
 	var still: bool = kind == "goohawk" and not flying or kind == "wiztrap" or main.mount == self
 	for o in main.herd.all:
-		if o == self or absf(o.position.x - position.x) > 2.7 or o.kind in SCHOOL or not o.alive or not o.visible: continue
+		if o == self or absf(o.position.x - position.x) > 2.7 or o.kind in SCHOOL or not o.alive or not o.visible or o.jarred: continue
 		var gap: float = ROOM[kind] + ROOM[o.kind]
 		var way: Vector3 = mid() - o.mid()
 		var d := way.length()
@@ -424,10 +450,11 @@ func fairy(dt: float, p: Player, d: float) -> void:
 # ---------- Goohawk ----------
 func say(id: String) -> void:
 	talk = randf_range(30, 80) if tame else randf_range(24, 55)
+	if kind != "goohawk": Kit.sfx("oink" if kind == "thig" else "twinkle", 0, 1.2, position, main.player.position); return
 	Kit.sfx("gv_" + id if LINES.has(id) else "squawk", 3 if LINES.has(id) else -4, 1.0 if LINES.has(id) else 1.25, position, main.player.position)
 	if position.distance_to(main.player.position) < 26: main.hud.speak(self, LINES.get(id, Kit.SPELLS[id][0] + "!" if Kit.SPELLS.has(id) else "?"))
 	head.rotation.z = randf_range(-0.35, 0.35)
-func title() -> String: return called if called != "" else "Goohawk"
+func title() -> String: return called if called != "" else kind.capitalize()
 func hop_to(q: Vector3) -> void: goal = q; flying = true; perched = Vector3.INF; grip = 0.4; Kit.sfx("flap", -6, 1.0, position, main.player.position)
 func spot() -> Vector3: # a branch, a boulder or the ground, not far from home, and nobody else's
 	var near: Array = main.nature.near(home, 26.0).filter(func(x): return x.gone < 0 and x.k in ["blueapple", "rock"] and not x.get("busy", false))
@@ -452,7 +479,7 @@ func held_up() -> bool: # is there still anything under those feet?
 	aboard = [deck, main.sites.up[deck].xf.affine_inverse() * position] if deck != Sites.NONE else []
 	return not under.is_empty()
 func scatter() -> void: # up and away
-	if kind != "goohawk" or not alive: return
+	if kind != "goohawk" or not alive or uid != "" or down > 0 or jarred: return
 	vel = Vector3(randf_range(-1, 1), 3.2, randf_range(-1, 1))
 	if not tame: mood = "flee"; mood_t = 2.5; think = randf_range(7, 14); hop_to(spot()); return
 	for i in 10: # yours only moves over
@@ -461,7 +488,7 @@ func scatter() -> void: # up and away
 	hop_to(spot())
 func beside(n: int) -> Vector3: # each of your own has its own place next to you
 	return Vector3([1.5, -1.5, 2.5, -2.5, 0.8, -0.8, 3.3, -3.3][n % 8], 0.0, [-1.7, -1.7, -0.5, -0.5, 2.3, 2.3, 1.0, 1.0][n % 8])
-func place_in_line() -> int: return main.herd.all.filter(func(b): return b.kind == "goohawk" and b.tame and not b.stay).find(self)
+func place_in_line() -> int: return main.herd.all.filter(func(b): return b.kind == "goohawk" and b.tame and b.uid == "" and not b.stay).find(self)
 func floor_at(q: Vector3) -> Vector3: # land or floorboards
 	var h: Dictionary = main.ray(q + Vector3(0, 1.4, 0), q - Vector3(0, 30, 0), 1 | 4)
 	return h.position if h else Vector3(q.x, main.land.y(q.x, q.z), q.z)
@@ -482,7 +509,7 @@ func order() -> void: # E on your own Goohawk
 			if q.kind == "perch" and q.p.distance_to(position) < 9 and not main.herd.taken(q.p + Vector3(0, 1.26, 0), self, 0.6): hop_to(q.p + Vector3(0, 1.26, 0)); break
 	else: say("hello")
 func hear(id: String) -> void: # it repeats things, like a parrot
-	if tame and position.distance_to(main.player.position) < 16 and randf() < 0.3 and echo_t <= 0: echo_id = id; echo_t = 0.9
+	if tame and kind == "goohawk" and uid == "" and position.distance_to(main.player.position) < 16 and randf() < 0.3 and echo_t <= 0: echo_id = id; echo_t = 0.9
 
 func goohawk(dt: float, p: Player, d: float) -> void:
 	var offered: bool = main.hand == "blueapple" and d < 18 and not tame and mood == "calm"

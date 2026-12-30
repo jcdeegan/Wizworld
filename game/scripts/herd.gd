@@ -22,7 +22,7 @@ const FIERCE := ["lili", "sporetail", "lion", "yeti", "wiztrap", "shark", "squid
 
 func add(k: String, v: int, at: Vector3) -> Beast:
 	var b: Beast = Wild.new() if Wild.NAMES.has(k) else Beast.new()
-	add_child(b); b.setup(main, k, v, at); all.append(b)
+	add_child(b); b.setup(main, k, v, at); b.lv = main.pals.wild_lv(k, at); b.hp = main.pals.top(b); all.append(b)
 	return b
 func ok(q: Vector3) -> bool: return main.land.y(q.x, q.z) > 1.0 and main.build.room_at(q) < 0 and not main.sites.holds(q, 1.0)
 func on_land(x: float, z: float) -> Vector3: return Vector3(x, main.land.y(x, z), z)
@@ -149,7 +149,7 @@ func populate(sd: int, s := {}) -> void:
 		var h: Vector3 = at.call(44.0, 72.0)
 		if h != Vector3.INF: var w: Wild = add("teenster", 0, h); w.id = "first,teen"
 func pack() -> Dictionary:
-	return {"hawks": all.filter(func(b): return b.kind == "goohawk").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "stall": b.stall, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
+	return {"hawks": all.filter(func(b): return b.kind == "goohawk" and b.uid == "").map(func(b): return {"v": b.v, "home": b.home, "tame": b.tame, "trust": b.trust, "name": b.called, "stay": b.stay, "who": b.who, "stall": b.stall, "p": b.position if not b.flying else b.floor_at(b.position)}), "gone": gone,
 		"kept": all.filter(func(b): return b.kept_() and b.alive).map(func(b): return {"kind": b.kind, "v": b.v, "home": b.home, "p": b.position, "id": b.id, "name": b.called, "tame": b.tame, "trust": b.trust, "stay": b.stay, "chore": b.chore, "sack": b.sack.duplicate(), "able": b.able, "owed": b.owed, "who": b.who, "stall": b.stall})}
 
 func startle(p: Vector3, r: float) -> void: # whatever they sat on broke, moved or shook
@@ -206,7 +206,7 @@ func _process(dt: float) -> void:
 				for i in 60:
 					var d: Dictionary = main.nature.all[randi() % main.nature.all.size()]
 					var far: float = d.p.distance_to(main.player.position)
-					if d.k == "pine" and far > 55 and far < 110 and ok(d.p): b.home = d.p; b.position = d.p; b.goal = d.p; b.hp = 200; break
+					if d.k == "pine" and far > 55 and far < 110 and ok(d.p): b.home = d.p; b.position = d.p; b.goal = d.p; b.hp = main.pals.top(b); break
 	for s in shots.duplicate():
 		s.t -= dt
 		var from: Vector3 = s.n.global_position

@@ -46,7 +46,7 @@ func can(id: String) -> bool: return wait.get(id, 0.0) <= 0.0
 func used(id: String) -> void:
 	var before := rank(id)
 	known[id] = known.get(id, 0) + 1
-	if id != "echo": arts.last = id
+	if id != "echo": arts.last = id; main.pals.last_spell = id
 	if id == "mold": deed("flat")
 	wait[id] = Kit.SPELLS[id][2] * (1.0 - 0.12 * (rank(id) - 1)) * (0.75 if id in Kit.ENERGY[main.look.staff.energy][3] else (1.3 if id in Kit.ENERGY[main.look.staff.energy][4] else 1.0))
 	wait[id] *= 1.0 - minf(0.08 * main.hobby.rune("quick"), 0.5)
@@ -65,6 +65,7 @@ func cast(id: String, alt: bool, first: bool) -> void:
 	var hit: Dictionary = main.aim(16.0, 1 | 2 | 4)
 	var at: Vector3 = hit.position if hit else pl.cam.global_position - pl.cam.global_basis.z * 14.0
 	var tip: Vector3 = pl.tip.global_position
+	main.pals.ty = Pals.SPELL.get(id, "")
 	match id:
 		"split":
 			burst(at, Color(1.0, 0.7, 0.35), 4, 2.0); Kit.sfx("cast", -10, 1.3)
@@ -230,8 +231,8 @@ func _process(dt: float) -> void:
 			done = true
 		if not done:
 			for f in main.ossify.targets() + main.net.rivals() + main.herd.all:
-				if f.alive and (f is Fiend or not f.tame) and Geometry3D.get_closest_point_to_segment(f.mid(), from, to).distance_to(f.mid()) < (f.fat if f is Fiend else f.SIZE[f.kind]) + 0.35:
-					if not b.has("flask"): f.hurt(b.dmg)
+				if f.alive and (f is Fiend or not f.tame and not (f is Beast and f.jarred)) and Geometry3D.get_closest_point_to_segment(f.mid(), from, to).distance_to(f.mid()) < (f.fat if f is Fiend else f.SIZE[f.kind]) + 0.35:
+					if not b.has("flask"): main.pals.ty = "Nature" if b.has("quill") else ("Stone" if b.has("prop") else ("Fantasy" if b.has("comet") else "Flame")); f.hurt(b.dmg)
 					done = true; break
 		var hit: Dictionary = main.ray(from, to, 1 | 2 | 4) if not done else {}
 		if hit: to = hit.position; done = true

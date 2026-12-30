@@ -52,7 +52,8 @@ const ITEMS := { # name, what it does when held
 	# old places. SUGGESTED
 	"mapscrap": ["Torn Map Piece", "tool"], "treasuremap": ["Treasure Map", "tool"],
 	# finding your way, 2026-12-28. SUGGESTED
-	"inkmap": ["Ink Map", "tool"], "broom": ["Flying Broom", "tool"], "stable": ["Stable", "place"]}
+	"inkmap": ["Ink Map", "tool"], "broom": ["Flying Broom", "tool"], "stable": ["Stable", "place"],
+	"beastjar": ["Beast Jar", "throw"]}
 const FOOD := { # health, boost, seconds, words
 	"skytonic": [20, "float", 300, "It tastes like a very long view. You weigh next to nothing"],
 	"cactusfruit": [9, "", 0, "Sweet, once you get past the outside"], "cactuswater": [22, "hard", 60, "Cold. Your skin toughens up"], "cactusjam": [26, "swift", 90, "Bright pink. Health, and quicker feet"],
@@ -99,7 +100,8 @@ const RECIPES := [ # a, b, result, how many
 	["arrow", "sunscale", "emberarrow", 4], ["arrow", "brightscale", "frostarrow", 4], ["arrow", "stormscale", "stormarrow", 4], ["spear", "moonbell", "homespear", 1], ["spear", "sharktooth", "sharkspear", 1], ["bow", "fairydust", "fairybow", 1], ["hammer", "goblinscale", "greedhammer", 1], ["rake", "livingbark", "vinerake", 1],
 	["cactusfruit", "jar", "cactuswater", 1], ["cactusfruit", "berry", "cactusjam", 1], ["cactusfruit", "clay", "pinkpaint", 3], ["cactusfruit", "fiber", "rope", 2], ["gold", "clay", "goldpaint", 4], ["gold", "glowstone", "star", 1], ["gold", "bench", "throne", 1], ["gold", "chime", "shipbell", 1], ["banner", "table", "easel", 1],
 	["proudfeather", "cider", "skytonic", 1], ["mullet", "stone", "eaglestatue", 1],
-	["lilivine", "lilivine", "rope", 4], ["lilivine", "table", "lilytable", 1], ["sporesac", "jar", "sporejar", 2], ["cleangel", "jar", "soapjar", 2], ["cleangel", "reddye", "whitedye", 1]]
+	["lilivine", "lilivine", "rope", 4], ["lilivine", "table", "lilytable", 1], ["sporesac", "jar", "sporejar", 2], ["cleangel", "jar", "soapjar", 2], ["cleangel", "reddye", "whitedye", 1],
+	["jar", "berry", "beastjar", 2]]
 const PAINT := {"goldpaint": Color(2.1, 1.6, 0.5), "redpaint": Color(1.25, 0.5, 0.45), "bluepaint": Color(0.55, 0.75, 1.4), "greenpaint": Color(0.6, 1.15, 0.5), "blackpaint": Color(0.3, 0.29, 0.34), "whitepaint": Color(1.7, 1.65, 1.55), "purplepaint": Color(0.95, 0.5, 1.35), "yellowpaint": Color(1.7, 1.35, 0.45), "pinkpaint": Color(1.7, 0.85, 1.1), "tealpaint": Color(0.45, 1.25, 1.2), "brownpaint": Color(0.75, 0.52, 0.38), "greypaint": Color(0.85, 0.86, 0.92), "orangepaint": Color(1.6, 0.8, 0.35), "fairypaint": Color(1.75, 1.45, 2.1)}
 const DYE := {"reddye": Color(1.45, 0.5, 0.45), "bluedye": Color(0.5, 0.75, 1.5), "yellowdye": Color(1.55, 1.3, 0.45), "whitedye": Color.WHITE, "greendye": Color(0.6, 1.25, 0.5), "purpledye": Color(1.0, 0.55, 1.4), "orangedye": Color(1.6, 0.85, 0.35), "blackdye": Color(0.35, 0.34, 0.4)}
 const SPELLS := { # name, glass colour, cooldown, what it does, hunch before you know it, deeds needed

@@ -328,3 +328,27 @@ JC picked: abandoned towns, pubs, mills and graveyards, buried treasure from tor
 - JC: "forget trophy wall for now and do 2 and 3". Pick 92 is set aside, not scrapped.
 - SUGGESTED, all of it: the chapters of the notes, the eight map marks, that M opens the map, the broom's parts, colours, speed and height, three stalls, the rested elk, who fights and who plays, that nobody is really hurt, and which lands have fog.
 - OPEN: Thig stables. Thigs cannot be tamed yet. OPEN: JC's own name for the Sporetail.
+
+## Creature collection (JC, December 29 and 30, 2026). This is the direction now
+JC: the focus of the game becomes collecting creatures, a bit like Pokemon and Palworld, but still survival, with everything already in it. Original beasts only, and JC invents every one of them. All of them should be unique, with very unique, very cool animations and different attacks.
+
+What JC picked:
+- **Catching** is hard. Knocking a beast out helps a lot. From behind, unhurt, there is a very low chance. How it was caught matters. Weather, sleep and spells help. The odds show as a colour. Failing has a price. Bigfoot is a legend.
+- **Party:** two out at once, about four more in reserve. They help with tasks that make sense for them. A wheel like GTA's, in the Spore style. Orders: attack, defend, stay, come. Knocked out, never dead. Some pairs are better together, rivals argue. A bond that grows.
+- **Fights:** real time, four moves each, types that are not only elements ("fantasy", "tech"), a signature move that fits the beast, riding and fighting. The wizard does about half of the damage.
+- **World:** no fixed order of places. Some beasts and bosses are far too strong at first and kill you at once until you are ready. Wild levels rise away from the crash.
+- **Bosses** live in their own structures and join you when beaten, at about a third of their strength. Ossify too, small. A boss counts as one of the two. The trophy wall is back.
+- Beasts teach spells, there are spells for beasts, and each boss gives a charm for the staff.
+- Jobs at home, buildings the size of beasts, a workshop for their gear, rare colours, elders on the ink map, field notes as the collection book, filled with your own photos and sketches.
+
+Build order:
+1. **Built December 30, 2026:** jars, knockouts, the party wheel, types and full fights with the Thig, the Goohawk and the Black Lion.
+2. The other land beasts, with danger levels, elders and rare colours. Riding and fighting.
+3. Ossify joining, the trophy wall, one new boss.
+4. Jobs, bigger buildings, the workshop, the collection book.
+5. Water beasts and the remaining bosses.
+JC plays each stage before the next one starts. The older list (shrinking, rewind, Medusa, battle tower, five biomes, shared house, arena, guide, seven approved beasts) waits behind this.
+
+SUGGESTED in stage 1, until JC has seen it: the Beast Jar and its recipe, the twelve types (Flame, Frost, Water, Storm, Nature, Goo, Stone, Shadow, Fantasy, Tech, Beast, Food) and who beats whom, every number, the keys T and Z, and all twelve moves. The signatures: Thornroll (Thig), Big Beak (Goohawk), Five Shadows (Black Lion).
+
+OPEN: who the bosses of the other biomes are. Whether demons can be caught. Whether Mothman, the lake monster and the leprechaun stay legends. JC's own name for the Sporetail.

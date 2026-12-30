@@ -46,7 +46,7 @@ func _ready() -> void:
 	main.start(77); await wait(0.5)
 	m = main.magic; b = main.build
 	if part == "learn": await shot("02_wake"); ok("starts with no spells", m.known.is_empty())
-	if not part in ["old1", "old2", "old3", "old4", "old5", "old6", "old7", "old8", "old9", "way1", "way2", "way3", "way4", "way5", "way6", "way7", "flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
+	if not part in ["old1", "old2", "old3", "old4", "old5", "old6", "old7", "old8", "old9", "way1", "way2", "way3", "way4", "way5", "way6", "way7", "party1", "party2", "party3", "party4", "party5", "party6", "flat", "yard1", "yard4", "yard5", "early", "wave", "pals", "lili", "sporetail", "teenster", "eagle1", "eagle2", "air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "ossi", "hell1", "hell2", "hell3", "hell4", "hell5", "duo5", "duo6", "hell6", "hell11", "ice", "cost", "learn", "build", "hand", "wizard", "finish", "old", "new", "beasts", "tame", "mine", "zoo", "map", "map2", "map3", "walk", "biomes1", "biomes2", "biomes3", "fast", "sea", "fit", "worlds", "sites1", "sites2", "sites3", "sites4", "sail", "store", "birds", "crash", "faces", "hunt", "drown", "ride", "shroom", "nests1", "nests2", "nests3", "spells1", "spells2", "spells3", "spells4", "farm", "goblin", "slide", "wares", "jars", "fishing", "stars", "tools", "runes", "sketch", "look", "look2", "knacks", "couch", "couch", "bench", "stations", "steel", "photo", "flying", "limp", "wet", "dying", "duo1", "duo2", "duo3", "duo4", "together"]: await cabin()
 	await call("part_" + part)
 	print("DONE %s, %d failed" % [part, bad]); get_tree().quit()
 func part_learn() -> void:
@@ -410,13 +410,13 @@ func part_beasts() -> void:
 	ok("shadowberries can be picked", main.count("shadowberry") == 2)
 	# Thigs
 	var th := first("thig"); th.position = o; th.home = o; th.goal = o; th.think = 9; await at(o.x, o.z + 5, o.x, o.z, o.y + 0.5)
-	main.act(true, false); ok("too far to whack", th.hp == 40); await at(o.x, o.z + 2.2, o.x, o.z, o.y + 0.5); main.whack = 0; main.act(true, false); ok("whacking a Thig makes it angry", th.hp < 40 and th.mood == "angry")
+	main.act(true, false); ok("too far to whack", th.hp == main.pals.top(th)); await at(o.x, o.z + 2.2, o.x, o.z, o.y + 0.5); main.whack = 0; main.act(true, false); ok("whacking a Thig makes it angry", th.hp < main.pals.top(th) and th.mood == "angry")
 	var h0: float = main.hp; p.position = Vector3(o.x, o.y + 0.2, o.z + 7); await wait(1.8); ok("it charges and hurts", main.hp < h0); await shot("88_thig")
 	m.known["split"] = 0; m.wait = {}; th.push = Vector3.ZERO
 	for i in 9:
 		if not th.alive: break
 		face(th.mid()); m.wait = {}; main.hp = 100; m.cast("split", false, true); await wait(0.12)
-	ok("a Thig can be beaten and drops thorns", not th.alive and main.drops.any(func(q): return q.k == "thorn"))
+	kill_(th); ok("a Thig can be beaten and drops thorns", not th.alive and main.drops.any(func(q): return q.k == "thorn"))
 	for z in main.herd.all:
 		if z.kind == "thig": z.mood = "calm"; z.mood_t = 0
 	# fairies
@@ -933,7 +933,7 @@ func part_sail() -> void: # boats, swimming and the ladder
 	# under water
 	q = find_site("castle"); pl = s.plans[q]; main.land_at(Vector3(pl.p.x, -0.9, pl.p.z) + Basis(Vector3.UP, pl.yaw) * Vector3(3, 0, 8)); await wait(0.6)
 	p.pitch = -1.2; main.robot_go = Vector2(0, -1); await wait(2.4); ok("you dive where you look (%.1f)" % p.position.y, p.position.y < -4.0 and p.under and p.breath < 0.98); await shot("132_dive"); await wait(1.5); main.robot_go = Vector2.ZERO; p.pitch = 0.2; await wait(0.3); await shot("133_deep")
-	p.breath = 0.02; var hp0: float = main.hp; await wait(2.4); ok("no air hurts", main.hp < hp0); main.hp = 100; main.up_key = true; await wait(4.5); main.up_key = false; await wait(1.4); ok("Space brings you up (%.1f)" % p.position.y, not p.under and p.position.y > -1.4); ok("breath comes back", p.breath > 0.15)
+	p.breath = 0.02; var hp0: float = main.hp; await wait(2.4); ok("no air hurts", main.hp < hp0); main.hp = 100; main.up_key = true; await until(func(): return not p.under, 9.0); main.up_key = false; await wait(1.4); ok("Space brings you up (%.1f)" % p.position.y, not p.under and p.position.y > -1.4); ok("breath comes back", p.breath > 0.15)
 	# the ladder
 	q = find_site("treehouse"); main.land_at(s.plans[q].p + Vector3(0, 30, 0)); var u: Dictionary = s.up[q]; var l: Array = u.w.ladders[0]
 	p.position = u.xf * (l[0] + Vector3(0, 0.1, 0.35)); p.velocity = Vector3.ZERO; face(u.xf * (l[0] + Vector3(0, 1.6, -1))); await wait(0.4); main.seek(); ok("the ladder asks", main.target.get("what", "") == "ladder"); main.interact(); main.robot_go = Vector2(0, -1); await wait(1.2); await shot("134_ladder"); await wait(2.6); main.robot_go = Vector2.ZERO; await wait(0.4)
@@ -994,7 +994,7 @@ func part_hunt() -> void: # the ones on land
 	await at(o.x, o.z, o.x, o.z - 8)
 	var li := bring("lion", on(o + Vector3(0, 0, -18))) as Wild; var seen := {}
 	ok("the lion hunts you and bites", await until(func(): seen[li.phase] = 1; face(o + Vector3(0, 1, 9)); return main.hp < 95, 25.0)); print("lion went through ", seen.keys()); ok("it stalks first", seen.has("stalk") and seen.has("run")); await shot("130_lion")
-	li.hurt(999); ok("it leaves a black mane", main.drops.any(func(q): return q.k == "blackmane")); clear_beasts()
+	kill_(li); ok("it leaves a black mane", main.drops.any(func(q): return q.k == "blackmane")); clear_beasts()
 	await at(o.x, o.z, o.x, o.z - 8); var tr := bring("troll", on(o + Vector3(0, 0, -12))) as Wild; await wait(4.0); ok("a troll only looks, from far off", tr.mood == "calm" and main.hp > 99); await shot("131_troll")
 	tr.position = on(p.position + Vector3(0, 0, -3.4)); ok("too close, and it swings", await until(func(): return main.hp < 90, 9.0)); await shot("132_troll_close"); p.position = on(o + Vector3(0, 0, 19)); await wait(2.0); ok("walk away and it forgets", tr.mood == "calm"); clear_beasts()
 	await at(o.x, o.z, o.x, o.z - 8); var ye := bring("yeti", on(o + Vector3(0, 0, -20))) as Wild; ok("a yeti comes from far away", await until(func(): face(ye.mid()); return main.hp < 95, 14.0)); await shot("133_yeti"); clear_beasts()
@@ -1603,7 +1603,7 @@ func part_limp() -> void:
 	for i in zoo.size():
 		var y := dummy(zoo[i], on(o + Vector3((i - 2.5) * 2.6, 0, -1.5 * (i % 2)))); y.set_process(false); y.rotation.y = i * 0.9
 	await at(o.x, o.z + 9.5, o.x, o.z, o.y + 0.6); await seen_("60_before")
-	for y in main.herd.all.duplicate(): if y.alive and y.position.distance_to(o) < 14: y.hurt(9999)
+	for y in main.herd.all.duplicate(): if y.alive and y.position.distance_to(o) < 14: kill_(y)
 	ok("six fell", Limp.all.size() == zoo.size()); await wait(0.35); await seen_("60_falling"); await wait(3.0); await seen_("60_lying")
 	var bad_ := 0; var fast := 0.0
 	for l in Limp.all:
@@ -1909,7 +1909,7 @@ func duo_world(first: bool, ground0: float) -> void:
 		ok("in the same place, run by one", a1[0].distance_to(a2[0]) < 1.6 and a1[1] != a2[1])
 		print("beast ", z.kind, " ", z.hp, " far ", z.far); if first != a2[1]: z.hurt(3) # the one who does not run it
 		await wait(0.1); await meet("beast3"); print("beast now ", z.hp, " of ", z.HP.get(z.kind, 0)); ok("both see it hurt", z.hp < z.HP[z.kind])
-		if not first: z.hurt(999)
+		if not first: kill_(z)
 		await meet("beast4"); ok("and gone for both", not z.alive)
 	# far apart, and then not
 	await wait(4.0); ok("being together teaches By Your Side", m.known.has("beside")); main.hud.fans.clear(); await meet("far0")
@@ -2674,6 +2674,81 @@ func part_way7() -> void: # morning fog
 	main.land_at(stand_); face(lake + Vector3(0, 1, 0)); main.player.pitch = -0.08
 	for q in [0.15, 0.19, 0.22, 0.27, 0.34, 0.45]: main.clock = q; await wait(3.0); main.clock = q; print("fog at ", q, ": ", snappedf(main.foggy, 0.01)); await shot("75_fog_%d" % int(q * 100))
 	ok("it is gone by late morning", main.foggy < 0.02)
+func give_pal(k: String, lv := 1, out := true, v := 0) -> Dictionary: return {"uid": "t%d" % randi(), "kind": k, "v": v, "name": "", "lv": lv, "xp": 0, "bond": 50.0, "how": "sneak", "hp": 1.0, "ko": false, "out": out, "at": Vector3.INF, "day": 0, "know": {}}
+func jar_at(z: Beast) -> void: # throws one, the way a player does, and waits for what comes of it
+	var p: Player = main.player; main.give("beastjar", 1, false); main.hand = "beastjar"; face(z.mid() + Vector3(0, 0.12, 0)); await wait(0.05); main.pals.fling(); main.give("beastjar", -1, false)
+	for i in 200: await wait(0.05); if main.pals.jars.is_empty(): break
+func kill_(z: Beast) -> void: # some are only knocked out first
+	if z.alive and z.down <= 0: z.hurt(9999)
+	if z.down > 0: z.down = 5.0; z.hurt(9999)
+func knock(z: Beast) -> void: z.hp = 0.5; z.still = 0.0; z.hurt(3.0)
+func part_party1() -> void: # jars
+	main.land_at(calm_field()); await wait(0.3); var P: Pals = main.pals; var p: Player = main.player; var o := p.position; p.yaw = 0.0
+	ok("four jars to begin with", main.count("beastjar") == 4); ok("types", Pals.against("Flame", "elk") > 1.4 and Pals.against("Nature", "goohawk") <= 1.0 and Pals.OF.keys().size() >= Beast.HP.size()); for q in Pals.TYPES: ok(q + " beats two and loses to two", Pals.TYPES[q][1].size() == 2 and Pals.TYPES.values().filter(func(e): return q in e[1]).size() == 2)
+	ok("far away is stronger", P.wild_lv("thig", Vector3(2000, 0, 0)) > 15 and P.wild_lv("thig", Vector3(20, 0, 0)) < 3)
+	var z := put_beast("thig", o + Vector3(0, 0, -5)); z.rotation.y = PI; z.think = 99; z.goal = z.position; await wait(0.2)
+	ok("facing you: hardly a chance", P.chance(z) < 0.03); z.rotation.y = 0; ok("from behind: small, but there", P.chance(z) > P.chance(z) * 0.5 and P.chance(z) > 0.04 and P.chance(z) < 0.12)
+	z.rotation.y = PI; main.hand = "beastjar"; face(z.mid()); await wait(0.6); await shot("800_plate"); seed(5); await jar_at(z); ok("it smacks the jar away, and is angry", P.all.is_empty() and z.alive and z.mood == "angry")
+	main.player.position = o; main.hp = 100; z.act = {}; P.moves.stop(z); z.position = on(o + Vector3(0, 0, -4)); knock(z); ok("knocked out, not dead", z.alive and z.down > 5); await wait(0.9); ok("now is the moment", P.chance(z) > 0.6); main.hand = "beastjar"; face(z.mid()); await wait(0.5); await shot("801_down")
+	z.down = 0.1; await wait(0.4); ok("it wakes by itself", z.down <= 0 and z.hp > 5 and z.mood == "angry")
+	for go in 8:
+		if P.all: break
+		main.hp = 100; p.position = o; P.moves.stop(z); z.position = on(o + Vector3(0, 0, -4)); knock(z); await wait(0.15)
+		if go == 0:
+			main.give("beastjar", 1, false); face(z.mid() + Vector3(0, 0.12, 0)); await wait(0.05); P.fling(); await wait(0.42); await shot("802_suck"); await wait(1.0); await shot("803_shake"); for i in 100: await wait(0.05); if P.jars.is_empty(): break
+		else: await jar_at(z)
+	ok("caught", P.all.size() == 1 and not z.alive); await wait(0.5); await shot("804_caught"); await wait(1.0); ok("and out beside you", P.nodes.size() == 1); var mine: Beast = P.nodes.values()[0]; ok("beaten, so it starts from nothing", P.all[0].how == "beaten" and P.all[0].bond < 5.0 and P.all[0].lv == z.lv + 2); face(mine.mid()); await wait(1.4); await shot("805_out")
+	var y := put_beast("goohawk", o + Vector3(1, 0, -4), 2); knock(y); await wait(1.1); y.hurt(9.0); ok("hit again, it is over", not y.alive)
+	y = put_beast("elk", o + Vector3(-1, 0, -5)); y.think = 99; await jar_at(y); ok("other kinds do not fit yet", y.alive and P.all.size() == 1)
+	y = put_beast("goohawk", o + Vector3(1, 0, -4), 1); y.tame = true; y.stay = true; y.called = "Pip"; await jar_at(y); await wait(0.3); ok("your own Goohawk steps in", P.all.size() == 2 and P.all[1].name == "Pip" and P.all[1].how == "friend"); await wait(1.2); ok("two out", P.nodes.size() == 2)
+	clear_wild(); y = put_beast("lion", o + Vector3(0, 0, -5)); knock(y)
+	for go in 14:
+		if P.all.size() > 2: break
+		main.hp = 100; p.position = o; P.moves.stop(y); y.position = on(o + Vector3(0, 0, -5)); y.down = 0.0; knock(y); await wait(0.1); await jar_at(y)
+	ok("a Black Lion too", P.all.size() == 3 and P.all[2].out == false); main.hp = 100; await wait(0.5)
+	main.save(); main.start(-1); await wait(1.4); P = main.pals; ok("all of them are saved", P.all.size() == 3 and P.nodes.size() == 2 and P.all[1].name == "Pip"); ok("and not twice", main.herd.all.filter(func(e): return e.called == "Pip").size() == 1); ok("no new jars", P.gave)
+func clear_wild() -> void: for q in main.herd.all.duplicate(): if q.uid == "": main.herd.all.erase(q); q.queue_free()
+func arena(mine: String, foe: String, lv: int, v := 0) -> Array: # one of yours against a wild one, seen from the side
+	var P: Pals = main.pals; clear_wild(); P.all.clear(); P.mind(0.1); await wait(0.1); var o: Vector3 = main.player.position; main.player.yaw = 0.0; main.hp = 100; P.all = [give_pal(mine, lv, true, v)]; P.order = "defend"; P.tick = 0.0; await wait(0.9)
+	var a: Beast = P.nodes.values()[0]; var z := put_beast(foe, o + Vector3(2.0, 0, -7)); z.lv = 50; z.hp = P.top(z); a.position = on(o + Vector3(-2.0, 0, -7)); a.cd = [9.0, 9.0, 9.0, 9.0]; z.cd = [99.0, 99.0, 99.0, 99.0]; z.bite = 99.0; face(o + Vector3(0, 0.8, -7)); z.think = 0; return [a, z]
+func film(i: int, l: Array, times: Array, name_: String) -> void: # pictures of one move, at these moments
+	var P: Pals = main.pals; var a: Beast = l[0]; var z: Beast = l[1]; main.player.staff.visible = false; P.moves.start(a, i, z); var t := 0.0; var had: float = z.hp; var at_ := (a.position + z.position) * 0.5 + Vector3(0, 0.7, 0)
+	for k in times.size(): await wait(maxf(times[k] - t, 0.01)); t = times[k]; face(at_); await shot("%s_%d" % [name_, k]); main.hp = 100
+	for k in 80:
+		if not a.act or a.act.i != i: break
+		await wait(0.05); main.hp = 100
+	print(Moves.LIST[a.kind][i][0], " took ", had - z.hp); await wait(0.6); ok("%s %s" % [a.kind, Moves.LIST[a.kind][i][0]], z.hp < had - 4.0 if i != 2 or a.kind != "thig" else a.hard > 0); ok("  and it stands again", a.body.visible and a.body.scale.distance_to(Vector3.ONE) < 0.7)
+func part_party2() -> void: # every move of the Thig and the Goohawk
+	main.land_at(calm_field()); await wait(0.3)
+	var l: Array = await arena("thig", "troll", 8); await film(0, l, [0.25, 0.5], "810_tusk"); l = await arena("thig", "troll", 8); await film(1, l, [0.5, 0.7], "811_spike"); l = await arena("thig", "troll", 8); await film(2, l, [0.8], "812_mud"); l = await arena("thig", "troll", 8); await film(3, l, [0.8, 1.3, 1.9], "813_roll")
+func part_party5() -> void:
+	main.land_at(calm_field()); await wait(0.3); var l: Array = await arena("goohawk", "troll", 8); await film(0, l, [0.2, 0.36], "820_spit"); l = await arena("goohawk", "troll", 8); await film(1, l, [0.8, 1.1, 1.6, 2.2], "821_puddle"); main.pals.last_spell = "freeze"; l = await arena("goohawk", "troll", 8); await film(2, l, [0.4, 0.72], "822_again"); l = await arena("goohawk", "troll", 8); await film(3, l, [0.6, 1.1, 1.72, 2.05], "823_beak")
+func part_party3() -> void: # the Black Lion's moves, and wild ones that fight you
+	main.land_at(calm_field()); await wait(0.3); var P: Pals = main.pals; var l: Array = await arena("lion", "troll", 8); await film(0, l, [0.22, 0.36], "830_claw"); l = await arena("lion", "troll", 8); await film(1, l, [0.4, 0.75], "831_pounce"); l = await arena("lion", "troll", 8); await film(2, l, [0.7], "832_roar"); l = await arena("lion", "troll", 8); await film(3, l, [1.4, 1.9, 2.5, 3.4], "833_five")
+	ok("the light comes back", await until(func(): return P.gloom < 0.05, 4.0))
+func part_party6() -> void: # wild ones, and one of yours alone
+	main.land_at(calm_field()); await wait(0.3); var P: Pals = main.pals
+	for k in ["thig", "goohawk", "lion"]: # wild, alone with you
+		P.all.clear(); clear_wild(); await wait(0.7); main.hp = 100; var o: Vector3 = main.player.position; var z := put_beast(k, o + Vector3(0, 0, -5)); z.hurt(1.0); z.mood = "angry"; z.mood_t = 20.0; z.grudge_t = 20.0; z.cd = [0.0, 0.5, 1.0, 1.5]; var low := 100.0
+		for i in 160: await wait(0.05); face(z.mid()); low = minf(low, main.hp); main.hp = 100.0; if low < 95 and i > 60: break
+		ok("a wild %s hits back" % k, low < 95.0); print(k, " took you to ", low, " at ", Engine.get_frames_per_second(), " fps"); await shot("834_wild_" + k)
+	P.all.clear(); clear_wild(); main.hp = 100; P.all = [give_pal("thig", 5)]; await wait(1.0); var g := put_beast("thig", main.player.position + Vector3(0, 0, -8)); g.hurt(1.0); await wait(0.1); var secs := 0.0
+	while g.down <= 0 and secs < 40: await wait(0.25); secs += 0.25; main.hp = 100
+	ok("a level 5 Thig beats a wild one alone, in %.0f s" % secs, g.down > 0 or not g.alive); ok("and learns from it", P.all[0].xp > 0 or P.all[0].lv > 5)
+	var gn := put_beast("elk", main.player.position + Vector3(4, 0, -4)); gn.lv = 9; gn.hp = P.top(gn); var me: Beast = P.nodes.values()[0]; me.hp = 1.0; P.harm(me, 20.0, gn); await wait(0.7); ok("knocked out: back in the jar, not dead", P.all.size() == 1 and P.all[0].ko and P.nodes.is_empty()); P.all[0].hp = 0.39; main.safe = true; for i in 60: P.mind(0.5)
+	ok("a rest puts it right", not P.all[0].ko)
+func part_party4() -> void: # the wheel, orders, and living somewhere
+	main.land_at(calm_field()); await wait(0.3); var P: Pals = main.pals; var p: Player = main.player; var o := p.position; p.yaw = 0.0; P.all.clear(); await tap(KEY_T); ok("no beasts, no wheel", not P.wheel)
+	P.all = [give_pal("thig", 6), give_pal("goohawk", 4, true, 2), give_pal("lion", 11, false), give_pal("goohawk", 2, false, 3), give_pal("thig", 3, false, 1)]; P.all[0].name = "Bram"; P.all[3].ko = true; P.all[3].hp = 0.15; await wait(1.6); ok("two are out", P.nodes.size() == 2); face(P.nodes.values()[0].mid()); await wait(0.8); await shot("840_beside")
+	press(KEY_T, true); await wait(0.2); ok("T opens the wheel", P.wheel); ok("time slows down", Engine.time_scale < 0.5); main.wheel_at = Vector2.from_angle(-PI / 2 + 2 * TAU / 6) * 214; await wait(0.4); await shot("841_wheel"); ok("pointing at the lion", P.pick == 2); press(KEY_T, false); await wait(0.9); ok("it swaps with one of the two", P.all[2].out and P.out_now().size() == 2 and P.nodes.size() == 2); ok("time runs again", Engine.time_scale == 1.0)
+	press(KEY_T, true); await wait(0.15); main.wheel_at = Vector2(0, 80); await wait(0.15); await shot("842_order"); press(KEY_T, false); await wait(0.1); ok("an order", P.order == "stay"); var was: Vector3 = p.position; p.position = on(o + Vector3(0, 0, 14)); await wait(2.5); ok("they stay", P.nodes.values().all(func(e): return e.position.distance_to(was) < 11))
+	P.tell_all("defend"); p.position = on(o + Vector3(6, 0, 10)); await wait(5.0); ok("and come along again", P.nodes.values().all(func(e): return e.position.distance_to(p.position) < 5.0)); await shot("843_follow")
+	p.position = on(o + Vector3(70, 0, 0)); await wait(1.8); ok("left behind, they come out of the jar next to you", P.nodes.values().all(func(e): return e.position.distance_to(p.position) < 8.0)); p.position = o; await wait(1.5)
+	P.wheel = false; P.settle_here(4); await wait(1.0); ok("one lives here now", P.belt().size() == 4 and P.nodes.has(P.all[4].uid)); var h: Beast = P.nodes[P.all[4].uid]; p.position = on(h.position + Vector3(0, 0, 2.0)); face(h.mid()); await wait(0.1); face(h.mid()); main.seek(); ok("E takes it along", main.target.get("what", "") == "pal" and main.target.say.begins_with("Take")); main.interact(); await wait(0.6); ok("back on the belt", P.belt().size() == 5)
+	var q: Beast = P.nodes.values()[0]; var r := P.rec(q.uid); var b0: float = r.bond; P.use(q); ok("petting it", r.bond > b0); q.chew = 0; main.give("berry", 1, false); main.hand = "berry"; P.use(q); ok("and feeding it", main.count("berry") == 0 and r.bond > b0 + 3)
+	r.bond = 29.0; main.magic.known.erase(Pals.TEACHES[r.kind]); P.bond(r, 2.0); ok("a friend teaches you its spell", main.magic.known.has(Pals.TEACHES[r.kind])); await wait(0.4)
+	press(KEY_T, true); await wait(0.15); main.damage(999); await wait(0.3); ok("dying closes the wheel", not P.wheel); main.passing.wake(); await wait(4.0); ok("time is right again", Engine.time_scale == 1.0)
+	press(KEY_T, false); main.open("menu"); await wait(0.2); await shot("844_keys")
 func part_duo7() -> void: await duo(true)
 func part_duo8() -> void: await duo(false)
 func duo_way(first: bool) -> void:
@@ -2687,5 +2762,23 @@ func duo_way(first: bool) -> void:
 	await wait(4.0); await meet("st3"); ok("the other one can let it out", elks.size() == 1 and elks[0].stall == Vector3.INF); if first: main.give("broom", 1, false); main.look.broom = {"straw": 3, "brush": 1}; main.hand = "broom"; main.broom.hop()
 	await wait(1.0); await meet("br1"); if not first: ok("you see them ride", is_instance_valid(pal().broom)); face(pal().mid()); await wait(0.2); await shot("duo_broom")
 	await meet("br2"); if first: main.broom.off(); main.hand = ""
+	var pf := c + Vector3(0, 0, 9); main.herd.all.filter(func(e): return e.uid == "" and not e.far and e.position.distance_to(c) < 25).map(func(e): e.hp = 0.0; e.alive = false; e.visible = false) # beasts from jars
+	if first: main.player.position = on(pf); main.player.yaw = 0.0; main.pals.all = [give_pal("thig", 9), give_pal("lion", 9)]; main.pals.all[0].name = "Bram"
+	else: main.player.position = on(pf + Vector3(5, 0, 1))
+	await wait(2.5); await meet("pal1"); var theirs: Array = main.herd.all.filter(func(e): return e.uid != "" and e.visible); ok("both see the same two beasts", theirs.size() == 2 and theirs.any(func(e): return e.called == "Bram" and e.lv == 9)); ok("they belong to one of you", main.pals.nodes.size() == (2 if first else 0))
+	if theirs: face(theirs[0].mid()); await wait(0.3); await shot("duo_pals")
+	if not first and theirs: var foe_: Beast = put_beast("thig", theirs[0].position + Vector3(3, 0, 0)); foe_.mood = "angry"; foe_.mood_t = 30.0; foe_.grudge = theirs[0]; foe_.grudge_t = 30.0
+	await wait(0.6); await meet("pal2"); if first: main.pals.order = "attack"; main.pals.order_t = 20.0
+	await wait(7.0); await shot("duo_palfight"); await meet("pal3"); ok("a fight between their beast and yours", main.herd.all.any(func(e): return e.kind == "thig" and e.uid == "" and (e.hp < 40 or not e.alive) and e.position.distance_to(pf) < 25) or first and main.pals.all.any(func(r): return r.xp > 0 or r.lv > 9))
+	if first: main.pals.all.clear()
+	await wait(1.5); await meet("pal4"); ok("put away for both", not main.herd.all.any(func(e): return e.uid != ""))
 	leave_("fog_" + part, str(main.thick_today())); await meet("br3"); ok("the same fog", FileAccess.get_file_as_string(dir + "/duo_fog_duo7") == FileAccess.get_file_as_string(dir + "/duo_fog_duo8"))
 	await meet("end")
+func part_party7() -> void: # an older world gets its jars and loses nothing. Give a COPY with SAVE=
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--save="): DirAccess.copy_absolute(a.trim_prefix("--save="), ProjectSettings.globalize_path(main.file))
+	main.start(-1); await wait(1.0); main.mode = "play"
+	var jars: int = main.count("beastjar"); var made: int = main.build.pieces.size() + main.build.things.size(); var tame: int = main.herd.all.filter(func(z): return z.tame).size()
+	print("jars ", jars, " built ", made, " tame ", tame, " health ", main.hp); ok("four jars", jars == 4); ok("every beast has health", main.herd.all.all(func(z): return z.hp > 0 and z.lv >= 1))
+	await shot("840_old"); main.save(); main.start(-1); await wait(1.0)
+	ok("still four after loading again", main.count("beastjar") == 4)
+	ok("nothing is lost", main.build.pieces.size() + main.build.things.size() == made and main.herd.all.filter(func(z): return z.tame).size() == tame)

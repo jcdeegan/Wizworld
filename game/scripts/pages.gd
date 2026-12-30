@@ -424,7 +424,7 @@ func worlds(W: float, H: float) -> void: # eight places on a shelf, with whoever
 	h.btn("w_back", Rect2(r.position.x + 24, r.end.y - 56, 170, 42), "Back", 18, "p_dark")
 	if main.free_slot() >= 0: h.btn("new", Rect2(r.end.x - 214, r.end.y - 56, 190, 42), "New world", 18, "p_green")
 	else: h.text("All eight are in use. Throw one away first", Vector2(r.end.x - 200, r.end.y - 34), 15, Color(1, 0.8, 0.6))
-const KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump, swim up"], ["X", "Sit low"], ["E", "Use what you look at"], ["1 to 9", "Your bar"], ["F", "Hold: pick a spell"], ["Tab", "Satchel"], ["V", "Spells"], ["B", "Build"], ["N", "Field notes"], ["M", "Your map"], ["C", "Wizard and staff"], ["G", "Carve runes"], ["P", "Photo album"], ["Q", "Empty your hands"], ["Z", "Undo a wall"]]
+const KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump, swim up"], ["X", "Sit low"], ["E", "Use what you look at"], ["1 to 9", "Your bar"], ["F", "Hold: pick a spell"], ["Tab", "Satchel"], ["V", "Spells"], ["B", "Build"], ["N", "Field notes"], ["M", "Your map"], ["C", "Wizard and staff"], ["G", "Carve runes"], ["P", "Photo album"], ["Q", "Empty your hands"], ["T", "Hold: your beasts"], ["Z", "Beasts, get it! Undo"]]
 func menu(W: float, H: float) -> void:
 	h.veil(Color(0.02, 0.02, 0.09, 0.6)); ribbon(W)
 	var a := Rect2(W / 2 - 540, 92, 480, H - 240)

@@ -92,25 +92,24 @@ func sees(p: Player, d: float, far: float) -> bool: # looked up a few times a se
 func scared() -> bool: return main.build.things.any(func(q): return q.kind == "scarebeast" and q.node.global_position.distance_to(position) < 9.5 or q.kind == "goblincandle" and kind == "goblin" and q.node.global_position.distance_to(position) < 13.0)
 func strike(n: float, force: float, up := 3.0) -> void:
 	var p: Player = main.player
-	main.damage(n); p.velocity += ((p.position - position) * Vector3(1, 0, 1)).normalized() * force + Vector3(0, up, 0)
+	main.damage(n * main.pals.fierce(self)); p.velocity += ((p.position - position) * Vector3(1, 0, 1)).normalized() * force + Vector3(0, up, 0)
 
 # ---------- being hit ----------
 func shove(w: Vector3) -> void: push = w * {"elk": 0.3, "troll": 0.15, "yeti": 0.35, "wiztrap": 0.0, "shark": 0.4, "squid": 0.3}.get(kind, 1.0)
 func hurt(n: float) -> void:
-	if not alive or tame or stall != Vector3.INF: return
+	if not alive or tame or jarred or stall != Vector3.INF or down > 0 and not main.pals.finish(self): return
 	main.net.take_over(self)
 	if kind == "crab" and hide_ > 0: n *= 0.3; Kit.sfx("clack", 0, 0.8, position, main.player.position)
-	n *= main.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0)
+	n = main.pals.land(self, n * main.pals.might() * (1.25 if main.hobby.drawn.has(kind) else 1.0))
 	if still > 0 and not iced: still = 0.0
 	hp -= n; flash = 0.25; think = 0.0; mood_t = 13.0; mood = "angry" if kind in FIERCE else "flee"; prank = 60; fright = 3.0
 	if kind == "elk" and hp < 30: mood = "flee"
 	if kind == "crab": hide_ = 3.0
-	if kind == "lion": phase = "leave"; think = 3.0
 	main.magic.burst(mid(), {"elk": Color(0.6, 0.45, 0.3), "gnome": Color(0.7, 0.7, 0.7), "shroomie": Color(0.75, 0.4, 1), "wiztrap": Color(0.5, 0.9, 0.35), "squid": Color(1, 0.55, 0.7), "lili": Color(0.5, 0.9, 0.35), "sporetail": Color(0.6, 0.25, 0.85)}.get(kind, Color(0.85, 0.35, 0.3)), 8, 2.5)
 	cry(1.1, 1)
 	if kind == "goblin": empty_sack()
 	elif loot != "": main.drop(loot, position + Vector3(0, 0.6, 0)); loot = ""; carry_look(); prank = 150.0
-	if hp <= 0: fall()
+	if hp <= 0 and not main.pals.floor_(self): fall()
 func fall() -> void:
 	go_limp(); alive = false; visible = false; gone_day = main.days; kept = false
 	if main.mount == self: main.climb_down()
@@ -124,6 +123,7 @@ func fall() -> void:
 func _process(dt: float) -> void:
 	if far and main: main.net.puppet(self, dt); return
 	if not main or not main.mode in ["play", "panel", "notes", "cauldron", "name", "store", "dead"] and not (main.net.on and not main.stopped()): return
+	if uid != "": fresh = 0.0; stun -= dt; wind -= dt; super._process(dt); return
 	fresh -= dt; sight -= dt; stun -= dt; slow -= dt; hide_ -= dt; fright -= dt; wind -= dt; rest -= dt; prank -= dt; door_t -= dt
 	if alive and main.mount == self: # you have the reins. player.gd moves it
 		t += dt; flash -= dt; gait(dt); return
@@ -135,6 +135,8 @@ func _process(dt: float) -> void:
 			return
 		if owed > 0: pay()
 	super._process(dt)
+	if jarred or down > 0: return
+	if grudge_t > 0 and alive and not Moves.LIST.has(kind): grudge_t -= dt; main.pals.bump(self)
 	if alive and grounded() and visible and stall == Vector3.INF: make_way(dt)
 func make_way(dt: float) -> void: # never stands inside you
 	var p: Player = main.player

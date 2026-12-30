@@ -131,3 +131,12 @@ Vertices snap to screen dots, so two surfaces less than a few centimetres apart 
 - Anything that moves or hurts beasts must leave those with `stall != Vector3.INF` alone.
 - A shader that calls fogged() must set v_wp, or it will not link.
 - Tests: tools/test.sh folder way1 to way7, and duo7 with duo8 together. nests1, yard1 and the duos can fail when the computer is very busy: run them again on their own first.
+
+## Catching beasts (December 30, 2026)
+- pals.gd and moves.gd. What each does is in updates/2026-12-30-jc-catching-beasts.md, the plan is at the end of Vision.md.
+- A beast with `uid != ""` belongs to somebody's belt. It is `tame`, but it is not saved with the world, does not go in a stable, and goes away with its player. Anything that loops over tame beasts should skip it unless you mean it.
+- `jarred` beasts are inside a jar, `down > 0` ones are knocked out: leave both alone.
+- To give another kind its fights: PLUCK, PACE and EASE in pals.gd, LIST and DO and its four functions in moves.gd, a case in gait(), and its look in show.gd's pose(). Animate only body, head and limbs, or friends will not see it. Everything else goes through moves.fx().
+- Time runs slowly while the wheel is open, only when you are alone. pals.gd puts it back.
+- Net.PROTO is 7.
+- Tests: tools/test.sh folder party1 to party6, and duo7 with duo8 together. To measure damage in a test, give the target a high level first: a calm beast's health is held down to what its level allows.

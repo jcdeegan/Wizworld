@@ -134,7 +134,18 @@ func face(id: String, l: Dictionary) -> Texture2D: # somebody's wizard, from the
 	faces[k] = l
 	if not k in queue and doing != k: queue.append(k)
 	return null
+func beast(kind: String, v: int) -> Texture2D: # one of your beasts, looking at you
+	var k := "beast:%s:%d" % [kind, v]
+	if pics.has(k): return pics[k]
+	if not k in queue and doing != k: queue.append(k)
+	return null
 func pose(k: String) -> void:
+	if k.begins_with("beast:"):
+		for c in small_turn.get_children(): c.free()
+		var q := k.split(":"); var b: Beast = main.pals.mini_(q[1], int(q[2]))
+		small_turn.add_child(b); small_turn.rotation.y = PI + 0.5
+		var s: float = {"thig": 0.82, "goohawk": 1.0, "lion": 0.6}.get(q[1], 0.6 / Beast.SIZE[q[1]])
+		b.scale = Vector3.ONE * s; b.position.y = -(Beast.MID[q[1]] + {"thig": 0.06, "goohawk": 0.1, "lion": 0.1}.get(q[1], 0.0)) * s; return
 	if not faces.has(k): put_on(small_turn, k); small_turn.rotation.y = 0.55; return
 	for c in small_turn.get_children(): c.free()
 	var w := Wizard.new()

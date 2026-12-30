@@ -4,12 +4,12 @@ class_name Net extends Node
 # other script has to announce what it did. A beast is run by one computer at a time (far = false there), usually
 # whoever is nearest, so its thoughts are always about the wizard it can see. The others show a puppet (far = true).
 # Alone, on is false and nothing in here does anything.
-const PROTO := 6 # raise this whenever a message or the world changes shape
+const PROTO := 7 # raise this whenever a message or the world changes shape
 const PORTS := [24870, 24871, 24872, 24873]
 const LAN := 24876
 const MOST := 3 # guests
 const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-const OWN := ["hp", "bag", "slots", "sel", "found", "home", "tips", "pos", "yaw", "notes", "known", "deeds", "mixes", "home_on", "tried", "stolen", "hobby", "photo", "craft", "look", "robe", "seen", "map"] # what is yours, not the world's
+const OWN := ["hp", "bag", "slots", "sel", "found", "home", "tips", "pos", "yaw", "notes", "known", "deeds", "mixes", "home_on", "tried", "stolen", "hobby", "photo", "craft", "look", "robe", "seen", "map", "pals"] # what is yours, not the world's
 const LOUD := ["cast", "ember", "thunder", "shatter", "quill", "zap", "splash", "mold", "whack", "fall", "door", "wall", "teleport", "flush", "rain", "shriek", "laugh", "roar", "growl", "squeal", "squawk", "twinkle", "squelch", "spew", "squirt", "puff", "teen", "wheeze", "creak", "crackle", "clack", "squeak", "chime", "bubble"]
 const DUEL := 0.5 # how much of a spell's strength another wizard feels. SUGGESTED
 var main: Node
@@ -220,6 +220,7 @@ func leave(why := "") -> void: # out of the shared world
 func clean() -> void:
 	if main.world and on:
 		on = false
+		for f in friends: drop_pals(f)
 		for z in main.herd.all: z.far = false; z.goal = z.position; z.think = 0.0
 		main.demon.far = false
 		for f in friends.values(): f.queue_free()
@@ -335,9 +336,11 @@ func went(id: int) -> void:
 		take_over(z)
 		if z.tame: z.who = g; z.stay = true; z.chore = "stay" if z is Wild else ""; z.home = z.position
 func drop_friend(id: int) -> void:
-	friends[id].queue_free(); friends.erase(id)
+	friends[id].queue_free(); friends.erase(id); drop_pals(id)
 	for k in ghosts.keys(): if k.begins_with("%d-" % id): fade_ghost(k)
 	for k in held_by.keys(): if held_by[k] == id: held_by.erase(k)
+func drop_pals(id: int) -> void: # their beasts go with them
+	for z in main.herd.all.duplicate(): if z.uid != "" and z.owner_ == id and z.far: main.herd.all.erase(z); poses.erase(z.nid); known.erase("b:" + z.nid); z.queue_free()
 func lost() -> void: # the host is gone
 	var was := state
 	hang_up(); clean()
@@ -437,6 +440,11 @@ func got(from: int, m: Array) -> void:
 			var d := find_drop(m[1])
 			if d: d.n.queue_free(); main.drops.erase(d)
 		"fx": play_fx(m[1])
+		"palfx": if near(200): main.pals.moves.fx(m[1], m[2], m[3], false)
+		"palhit":
+			var z := find_beast(m[1])
+			if z and z.uid != "" and not z.far: main.pals.harm(z, clampf(m[2], 0, 200), null)
+		"jar": main.pals.heard_jar(m[1], m[2], m[3])
 		"bolt": put_bolt(m)
 		"temp": put_ghost(m[1], m[2], m[3], m[4], m[5], m[6])
 		"notemp": fade_ghost(m[1])
@@ -458,7 +466,7 @@ func got(from: int, m: Array) -> void:
 		"hurt", "hold", "shove", "drag", "fumble", "swap": if f and dueling(f): struck_by(f, m)
 	quiet = false
 func arrived(id: int) -> void:
-	main.fanfare("s_star", "green", "%s is here" % called(id), "Press T to talk. Look at them and press E to give what you hold")
+	main.fanfare("s_star", "green", "%s is here" % called(id), "Press Enter to talk. Look at them and press E to give what you hold")
 	Kit.sfx("chime", -3)
 	if host:
 		for z in main.herd.all: if z.tame and z.who == who_is.get(id, "?"): hand_over(z, id) # their beasts know them again
@@ -855,7 +863,7 @@ func tell_poses() -> void:
 func puppet(z: Beast, dt: float) -> void: # move it the way its owner says
 	var q: Array = poses.get(z.nid, [])
 	var d: float = z.position.distance_to(main.player.position)
-	z.t += dt; z.flash -= dt; z.visible = z.alive and d < 105
+	z.t += dt; z.flash -= dt; z.visible = z.alive and d < 105 and not z.jarred
 	if not q or not z.alive: return
 	var k := 1.0 - exp(-dt * 11.0)
 	z.position = z.position.lerp(q[0], k) if z.position.distance_to(q[0]) < 8.0 else q[0]

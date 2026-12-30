@@ -73,7 +73,7 @@ static func called(z: Beast) -> String: return z.called if z.called != "" else {
 func waiting(t: Dictionary) -> Beast: # the nearest of yours that could go in
 	var best: Beast = null; var far := NEAR
 	for z in main.herd.all:
-		if not z.alive or not (z.tame or z.kept_()) or z.stall != Vector3.INF or z == main.mount or z.far and z.tame or main.grab.get("by") == z: continue
+		if not z.alive or z.uid != "" or not (z.tame or z.kept_()) or z.stall != Vector3.INF or z == main.mount or z.far and z.tame or main.grab.get("by") == z: continue
 		if main.net.friends.values().any(func(f): return f.mount == z.nid and z.nid != ""): continue
 		var d: float = z.position.distance_to(t.node.global_position)
 		if d < far: far = d; best = z
